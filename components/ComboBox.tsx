@@ -35,6 +35,7 @@ import {
   XIcon,
   type IconProp,
 } from "../icons";
+import { popUpMotion } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { fieldStyles, type FieldVariantProps } from "./field-styles";
 import { SelectItem } from "./Select";
@@ -70,9 +71,7 @@ const comboBoxStyles = tv({
     ],
     popover: [
       "min-w-(--trigger-width) rounded-shape-extra-small bg-surface-container py-2 shadow-elevation-2",
-      "data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:duration-short-4 data-entering:ease-emphasized-decelerate",
-      "data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:duration-short-3",
-      "motion-reduce:transition-none motion-reduce:data-entering:animate-none motion-reduce:data-exiting:animate-none",
+      popUpMotion,
     ],
     listBox: "max-h-[inherit] overflow-auto outline-none",
     // Same 48dp row as `MenuItem`, but inert: it is a message, not an option.
