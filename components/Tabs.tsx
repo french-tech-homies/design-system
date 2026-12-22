@@ -35,7 +35,7 @@ const styles = tv({
       "disabled:cursor-default",
     ],
     stateLayer:
-      "pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-short-4 group-hover/tab:state-opacity-hover group-data-focus-visible/tab:state-opacity-focus group-data-pressed/tab:state-opacity-pressed group-disabled/tab:opacity-0",
+      "pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity motion-reduce:transition-none duration-short-4 group-hover/tab:state-opacity-hover group-data-focus-visible/tab:state-opacity-focus group-data-pressed/tab:state-opacity-pressed group-disabled/tab:opacity-0",
     // Label and indicator share a grid so the primary indicator can be exactly
     // as wide as the content above it.
     content: "grid grid-rows-[1fr_auto] justify-items-center",
@@ -44,7 +44,7 @@ const styles = tv({
     iconBox: "relative flex shrink-0",
     icon: "size-6 shrink-0",
     label: "whitespace-nowrap",
-    indicator: "row-start-2 opacity-0 transition-opacity duration-short-4",
+    indicator: "row-start-2 opacity-0 transition-opacity motion-reduce:transition-none duration-short-4",
     // React Aria puts a panel in the tab order when nothing in it can take
     // focus, so it shows the ring like any stop. Drawn inside, as a table's
     // cells draw theirs: a panel runs to the edges of what holds it.

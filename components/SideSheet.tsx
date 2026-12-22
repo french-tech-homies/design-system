@@ -205,7 +205,7 @@ export default function SideSheet(props: SideSheetProps) {
   return (
     <div
       className={cn(
-        "duration-medium-2 ease-emphasized grid transition-[grid-template-columns]",
+        "duration-medium-2 ease-emphasized grid transition-[grid-template-columns] motion-reduce:transition-none",
         isOpen ? "grid-cols-[1fr]" : "grid-cols-[0fr]",
       )}
       aria-hidden={!isOpen}

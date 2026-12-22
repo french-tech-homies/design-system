@@ -64,7 +64,7 @@ export function RadioTile({
   return (
     <Radio
       {...props}
-      className={`rounded-shape-medium border-outline-variant data-selected:border-primary data-selected:bg-primary/8 min-w-40 flex-1 items-center gap-4 border py-1 ps-4 pe-4 transition-colors ${className}`}
+      className={`rounded-shape-medium border-outline-variant data-selected:border-primary data-selected:bg-primary/8 min-w-40 flex-1 items-center gap-4 border py-1 ps-4 pe-4 transition-colors motion-reduce:transition-none ${className}`}
     >
       <span className="flex flex-col py-1">
         <Title size="small" component="span" className="text-on-surface">

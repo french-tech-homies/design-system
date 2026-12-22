@@ -27,10 +27,10 @@ const styles = tv({
       focusRing(),
       // The root does not clip, so that the target of the two smaller sizes
       // may reach beyond it: the state layer takes the rounding itself.
-      "group/button relative inline-flex shrink-0 items-center justify-center transition-all duration-short-4 ease-standard",
+      "group/button relative inline-flex shrink-0 items-center justify-center transition-all motion-reduce:transition-none duration-short-4 ease-standard",
     ],
     stateLayer: [
-      "absolute inset-0 rounded-[inherit] transition pointer-events-none",
+      "absolute inset-0 rounded-[inherit] transition motion-reduce:transition-none pointer-events-none",
       "bg-primary opacity-0 group-hover/button:state-opacity-hover group-data-focus-visible/button:state-opacity-focus group-data-pressed/button:state-opacity-pressed group-data-dragging/button:state-opacity-dragged",
     ],
     content: "relative flex items-center justify-center",
@@ -420,10 +420,15 @@ function ButtonContent({
       <div data-slot="state-layer" className={stateLayer()} />
       <div className={content({ className: isExtendedFab ? "gap-2" : "" })}>
         {isLoading ? (
-          <SpinnerIcon
-            className={icon({ className: `animate-spin ${classNames?.icon ?? ""}` })}
-            size={iconSize}
-          />
+          // Named for the motion rule: one of the four parts that may repeat.
+          <span data-slot="button-spinner" className="inline-flex shrink-0">
+            <SpinnerIcon
+              className={icon({
+                className: `animate-spin motion-reduce:animate-none ${classNames?.icon ?? ""}`,
+              })}
+              size={iconSize}
+            />
+          </span>
         ) : (
           Icon && (
             <span data-slot="button-icon" className={icon({ className: `inline-flex ${classNames?.icon ?? ""}` })}>

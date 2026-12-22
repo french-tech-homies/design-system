@@ -12,17 +12,17 @@ const styles = tv({
     base: "relative inline-flex flex-col-reverse items-end gap-2",
     fab: [
       focusRing(),
-      "group/fab relative inline-flex shrink-0 items-center justify-center rounded-shape-full shadow-elevation-3 transition-all duration-short-4 ease-standard hover:shadow-elevation-4",
+      "group/fab relative inline-flex shrink-0 items-center justify-center rounded-shape-full shadow-elevation-3 transition-all motion-reduce:transition-none duration-short-4 ease-standard hover:shadow-elevation-4",
     ],
     list: "flex flex-col items-end gap-1",
     item: [
       focusRing(),
-      "group/item relative inline-flex h-14 items-center gap-2 rounded-shape-full px-6 shadow-none transition-shadow duration-short-4 ease-standard",
+      "group/item relative inline-flex h-14 items-center gap-2 rounded-shape-full px-6 shadow-none transition-shadow motion-reduce:transition-none duration-short-4 ease-standard",
       "text-title-medium font-title-medium",
       "hover:shadow-elevation-4 data-focus-visible:shadow-elevation-3 data-pressed:shadow-elevation-3",
     ],
     stateLayer:
-      "absolute inset-0 rounded-[inherit] pointer-events-none opacity-0 transition-opacity",
+      "absolute inset-0 rounded-[inherit] pointer-events-none opacity-0 transition-opacity motion-reduce:transition-none",
     icon: "relative inline-flex shrink-0",
     label: "relative whitespace-nowrap",
   },

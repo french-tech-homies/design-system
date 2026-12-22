@@ -33,10 +33,10 @@ const styles = tv({
   slots: {
     base: [
       focusRing(),
-      "group/chip h-8 rounded-shape-small border border-outline-variant inline-flex items-center relative overflow-hidden transition-colors duration-short-4",
+      "group/chip h-8 rounded-shape-small border border-outline-variant inline-flex items-center relative overflow-hidden transition-colors motion-reduce:transition-none duration-short-4",
     ],
     stateLayer: [
-      "absolute inset-0 transition pointer-events-none",
+      "absolute inset-0 transition motion-reduce:transition-none pointer-events-none",
       "opacity-0 group-hover/chip:state-opacity-hover group-data-focus-visible/chip:state-opacity-focus group-data-pressed/chip:state-opacity-pressed group-data-dragging/chip:state-opacity-dragged",
     ],
     icon: "px-2",
@@ -475,7 +475,7 @@ function InputChip({
         "group/part relative flex h-full items-center rounded-shape-small text-inherit -outline-offset-2",
     });
     const partLayer = cn(
-      "pointer-events-none absolute inset-0 bg-on-secondary-container opacity-0 transition",
+      "pointer-events-none absolute inset-0 bg-on-secondary-container opacity-0 transition motion-reduce:transition-none",
       "group-hover/part:state-opacity-hover group-data-focus-visible/part:state-opacity-focus group-data-pressed/part:state-opacity-pressed",
     );
     return (

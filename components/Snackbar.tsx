@@ -80,7 +80,7 @@ const styles = tv({
       "group/snackbar-action relative inline-flex h-10 shrink-0 items-center justify-center overflow-hidden rounded-shape-full px-3 text-label-large font-label-large text-inverse-primary",
     ],
     actionStateLayer: [
-      "absolute inset-0 bg-inverse-primary opacity-0 transition-opacity pointer-events-none",
+      "absolute inset-0 bg-inverse-primary opacity-0 transition-opacity motion-reduce:transition-none pointer-events-none",
       "group-hover/snackbar-action:state-opacity-hover group-data-focus-visible/snackbar-action:state-opacity-focus group-data-pressed/snackbar-action:state-opacity-pressed",
     ],
     close: [
@@ -88,7 +88,7 @@ const styles = tv({
       "group/snackbar-close relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-shape-full text-inverse-on-surface",
     ],
     closeStateLayer: [
-      "absolute inset-0 bg-inverse-on-surface opacity-0 transition-opacity pointer-events-none",
+      "absolute inset-0 bg-inverse-on-surface opacity-0 transition-opacity motion-reduce:transition-none pointer-events-none",
       "group-hover/snackbar-close:state-opacity-hover group-data-focus-visible/snackbar-close:state-opacity-focus group-data-pressed/snackbar-close:state-opacity-pressed",
     ],
   },
