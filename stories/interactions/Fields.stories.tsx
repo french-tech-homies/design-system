@@ -14,6 +14,8 @@ import { PhoneField } from "@french-tech-homies/design-system/components/PhoneFi
 import { Select, SelectItem } from "@french-tech-homies/design-system/components/Select";
 import { TextField } from "@french-tech-homies/design-system/components/TextField";
 
+import { arrived } from "./motion-reading";
+
 /**
  * Behaviour tests for the text-entry family. Every story here has a `play`
  * function; `npm run test-storybook` runs them in Chromium, and
@@ -243,7 +245,7 @@ export const SelectErrorStaysErrorOnFocusAndOpen: Story = {
     await expect(getComputedStyle(label).color).toBe(error);
 
     await userEvent.keyboard("{Enter}");
-    await expect(await screen.findByRole("listbox")).toBeVisible();
+    await expect(await arrived(screen.findByRole("listbox"))).toBeVisible();
     await expect(outline.outlineStyle).toBe("solid");
     await expect(outline.outlineWidth).toBe("3px");
     await waitFor(() => expect(outline.outlineColor).toBe(error));
@@ -340,7 +342,7 @@ export const InvalidFieldStaysErrorWhenFocusedUnderThePointer: Story = {
     // under the pointer from then on, so the trigger is no longer `:hover`.
     // What this proves is that the open, focused field stays `error`.
     await pointer.click(trigger);
-    await expect(await screen.findByRole("listbox")).toBeVisible();
+    await expect(await arrived(screen.findByRole("listbox"))).toBeVisible();
     await settled();
     await expect(getComputedStyle(trigger).outlineColor).toBe(error);
     await expect(color(select, '[data-slot="label"]')).toBe(error);
@@ -557,7 +559,9 @@ export const ComboBoxFilterAndSelect: Story = {
     await userEvent.keyboard("des");
 
     // The popover is portalled, so it is not inside canvasElement.
-    const option = await screen.findByRole("option", { name: /desserts/i });
+    const option = await arrived(
+      screen.findByRole("option", { name: /desserts/i }),
+    );
     await expect(option).toBeVisible();
     await expect(
       screen.queryByRole("option", { name: /starters/i }),
@@ -612,12 +616,12 @@ export const ComboBoxAsyncItems: Story = {
       canvas.getByRole("button", { name: /show options/i }),
     );
     await expect(input).toHaveAttribute("aria-expanded", "true");
-    await expect(await screen.findByText("No options")).toBeVisible();
+    await expect(await arrived(screen.findByText("No options"))).toBeVisible();
 
     // The query answers. The menu stays open and lists what arrived.
     window.dispatchEvent(new Event(LOAD_OPTIONS));
     await expect(
-      await screen.findByRole("option", { name: /desserts/i }),
+      await arrived(screen.findByRole("option", { name: /desserts/i })),
     ).toBeVisible();
     await expect(input).toHaveAttribute("aria-expanded", "true");
 
@@ -667,7 +671,7 @@ export const ComboBoxInScrollContainer: Story = {
     // view first, which is the very scroll this story is about.
     press(canvas.getByRole("button", { name: /show options/i }));
     await expect(
-      await screen.findByRole("option", { name: /desserts/i }),
+      await arrived(screen.findByRole("option", { name: /desserts/i })),
     ).toBeVisible();
     await expect(input).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{Escape}");
@@ -752,7 +756,7 @@ export const ComboBoxMultipleKeepsAChoiceOnTab: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Save" })).toHaveFocus();
     await expect(canvas.getByText("Mains")).toBeVisible();
-    await expect(screen.queryByRole("listbox")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   },
 };
 

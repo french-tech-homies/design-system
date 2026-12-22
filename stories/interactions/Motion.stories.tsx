@@ -645,10 +645,10 @@ function shownOf(el: HTMLElement): Box {
   const [top, right = top, bottom = top, left = right] = lengths as [string];
   const within = (at: number, whole: number) =>
     Math.min(Math.max(at, 0), whole);
-  const x1 = within(px(left!, box.width), box.width);
-  const x2 = within(box.width - px(right!, box.width), box.width);
+  const x1 = within(px(left, box.width), box.width);
+  const x2 = within(box.width - px(right, box.width), box.width);
   const y1 = within(px(top, box.height), box.height);
-  const y2 = within(box.height - px(bottom!, box.height), box.height);
+  const y2 = within(box.height - px(bottom, box.height), box.height);
   return { x: box.x + x1, y: box.y + y1, width: x2 - x1, height: y2 - y1 };
 }
 
@@ -707,13 +707,15 @@ async function expectUnrolls(
   await popUpGone();
 }
 
+const noop = () => undefined;
+
 /** Every pop-up of the kit that opens beside a control, but ContextMenu. */
 function PopUps() {
   return (
     <>
       <Menu
         triggerButton={<Button variant="outlined">Actions</Button>}
-        items={menuItems(() => {})}
+        items={menuItems(noop)}
       />
       <PopoverTrigger>
         <Button variant="outlined">Filters</Button>
@@ -810,7 +812,7 @@ export const FlippedPopUpsUnrollTheOtherWay: Story = {
             key={side}
             placement={side}
             triggerButton={<Button variant="outlined">To the {side}</Button>}
-            items={menuItems(() => {})}
+            items={menuItems(noop)}
           />
         ))}
       </div>
@@ -842,7 +844,7 @@ export const FlippedPopUpsUnrollTheOtherWay: Story = {
 export const ContextMenuUnrollsFromThePointer: Story = {
   render: () => (
     <div className="min-h-[600px] p-4">
-      <ContextMenu aria-label="Table actions" items={menuItems(() => {})}>
+      <ContextMenu aria-label="Table actions" items={menuItems(noop)}>
         <Button variant="outlined">Table 4</Button>
       </ContextMenu>
     </div>

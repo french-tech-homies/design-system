@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { checkDocRanges, readDocs, readPackage } from "./check-doc-ranges.mjs";
+import { RANGES_OUTSIDE_PACKAGE } from "./ranges.mjs";
 
 const pkg = readPackage();
 const shipped = readDocs();
@@ -54,7 +55,6 @@ test("the shipped docs hold the ranges this check is for", () => {
     "tailwind-variants",
     "tailwind-merge",
     "clsx",
-    "tw-animate-css",
     "react-phone-number-input",
   ]) {
     assert.ok(
@@ -78,17 +78,16 @@ test("a wrong range in the install command is refused, naming file, line, packag
 });
 
 test("a range outside package.json is held to RANGES_OUTSIDE_PACKAGE", () => {
-  const docs = planted(
-    "docs/installing.md",
-    '"tw-animate-css@^1.4.0"',
-    '"tw-animate-css@^2.0.0"',
-  );
-  const problems = checkDocRanges(docs, pkg);
-  assert.equal(problems.length, 1);
-  assert.match(
-    problems[0],
-    /tw-animate-css@\^2\.0\.0, write tw-animate-css@\^1\.4\.0/,
-  );
+  // The kit has no such package today: a made-up one, for this test's length.
+  RANGES_OUTSIDE_PACKAGE["made-up-css"] = "^1.4.0";
+  try {
+    const text = "npm i made-up-css@^1.4.0\nnpm i made-up-css@^2.0.0\n";
+    assert.deepEqual(checkDocRanges([{ path: "docs/x.md", text }], pkg), [
+      "docs/x.md:2: made-up-css@^2.0.0, write made-up-css@^1.4.0, the range the kit is tested on",
+    ]);
+  } finally {
+    delete RANGES_OUTSIDE_PACKAGE["made-up-css"];
+  }
 });
 
 test("a range written in prose is held too", () => {

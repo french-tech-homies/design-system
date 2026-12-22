@@ -10,15 +10,11 @@
    ========================================================================== */
 
 /** The range of a package the registry names and the kit's package.json
-    does not hold, each with why it is that one. */
-export const RANGES_OUTSIDE_PACKAGE = {
-  // The animate-in / animate-out, fade, zoom and slide utilities the
-  // overlays use, imported by the project's entry CSS. The catalog does not
-  // load it, so no version is tested here: the range is the major a fresh
-  // install took when ranges were first written (1.4.0, Nov 2026), which
-  // keeps an install as it was and stops a next major landing unasked.
-  "tw-animate-css": "^1.4.0",
-};
+    does not hold, each with why it is that one. None today. What goes here is
+    a package a project needs and this repository never loads, a style sheet
+    its entry CSS imports for one: no version of it is tested here, so the
+    range is the major a fresh install takes, and its comment says so. */
+export const RANGES_OUTSIDE_PACKAGE = {};
 
 /** The range the kit declares a package at, or undefined. */
 export const kitRange = (pkg, name) =>

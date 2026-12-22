@@ -229,12 +229,8 @@ const themeItem = {
   title: "MD3 theme",
   description:
     "The kit's theme files (through `tokens`) and the shadcn variable bridge. Writes only the bridge into your CSS (--background: var(--md-sys-color-background), …), never a palette value: import <ui>/ds/tokens/theme.css and theme.v4.css, or your own generated ones, from your entry CSS.",
-  dependencies: ["tw-animate-css"].map(pinned),
   registryDependencies: [`${NS}/${TOKENS}`, `${NS}/${LICENSE}`],
   cssVars: { light: bridge, dark: bridge },
-  css: {
-    '@import "tw-animate-css"': {},
-  },
   ...stamp,
 };
 
@@ -320,7 +316,7 @@ const components = [
     type: "registry:lib",
     title: "Overlay motion",
     description:
-      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, the others slide or fade, and nothing moves under reduced motion (client-only).",
+      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade, and nothing moves under reduced motion (client-only).",
     files: [file("motion.ts", "registry:lib")],
   }),
   item({
@@ -482,7 +478,7 @@ const components = [
       "A surface for any content beside its trigger, on React Aria Popover and Dialog: not modal, focus kept in, closed by Escape or a press outside. The rich tooltip's container.",
     files: [file("components/Popover.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "motion", "render-props"],
   }),
   item({
     name: "breadcrumbs",
@@ -539,7 +535,7 @@ const components = [
     description: "Popover menu from any trigger, items as data.",
     files: [file("components/Menu.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "menu-item"],
+    deps: ["utils", "motion", "menu-item"],
   }),
   item({
     name: "dialog-content",
@@ -562,7 +558,7 @@ const components = [
     title: "Modal",
     description: "Modal overlay with MD3 enter/exit motion.",
     files: [file("components/Modal.tsx")],
-    dependencies: [RAC, "tw-animate-css"],
+    dependencies: [RAC],
     deps: ["utils", "motion"],
   }),
   item({
@@ -595,7 +591,7 @@ const components = [
     description:
       "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or drag, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
     files: [file("components/BottomSheet.tsx")],
-    dependencies: [RAC, "tw-animate-css"],
+    dependencies: [RAC],
     deps: ["utils", "motion", "icons", "icon-button", "typography"],
   }),
   item({
@@ -612,8 +608,8 @@ const components = [
     description:
       "A non-modal popover that opens on hover, focus and long press and may hold interactive content — React Aria PreviewTrigger on a Material container surface. MD3 has no page for it; the doc comment says so and points at the rich tooltip for the simpler case.",
     files: [file("components/PreviewTrigger.tsx")],
-    dependencies: [RAC, "tw-animate-css"],
-    deps: ["utils"],
+    dependencies: [RAC],
+    deps: ["utils", "motion"],
   }),
   item({
     name: "tabs",
@@ -630,7 +626,7 @@ const components = [
     description:
       "One-at-a-time bottom snackbar on React Aria Toast: a global queue and snackbar(text, { action, close, timeout }) helper, auto-dismiss paused on hover / focus, persistent when actionable.",
     files: [file("components/Snackbar.tsx")],
-    dependencies: [RAC, "tw-animate-css"],
+    dependencies: [RAC],
     deps: ["utils", "motion", "icons", "render-props"],
   }),
   item({
@@ -665,7 +661,7 @@ const components = [
     description:
       "Material search: SearchBar on React Aria SearchField (56dp pill, Escape and a clear button empty it), and SearchView, the bar that opens a filtered list of suggestions on Autocomplete and ListBox, docked or full screen, divided or contained.",
     files: [file("components/Search.tsx")],
-    dependencies: [RAC, "tw-animate-css"],
+    dependencies: [RAC],
     deps: ["utils", "motion", "icons", "render-props"],
   }),
   item({
@@ -683,7 +679,7 @@ const components = [
     description:
       "The full-height destination list, standard (inline, elevation 0) and modal (scrim, focus trap, Escape, on React Aria Modal + Dialog). 360dp with 16dp trailing corners, 56dp full-pill active indicators, optional headlines and Divider-separated sections.",
     files: [file("components/NavigationDrawer.tsx")],
-    dependencies: [RAC, "tw-animate-css"],
+    dependencies: [RAC],
     deps: [
       "utils",
       "motion",
@@ -794,7 +790,7 @@ const components = [
     description: "Swatch trigger opening area, hue slider and hex field.",
     files: [file("components/color/ColorPicker.tsx")],
     dependencies: [RAC],
-    deps: ["color-area", "color-field", "color-slider", "color-swatch"],
+    deps: ["motion", "color-area", "color-field", "color-slider", "color-swatch"],
   }),
   item({
     name: "field-styles",
@@ -830,7 +826,7 @@ const components = [
       "Phone number field: E.164 value, as-you-type international formatting and a flag + calling-code country picker in the leading slot (react-phone-number-input on the text-field container).",
     files: [file("components/PhoneField.tsx")],
     dependencies: [RAC, "react-phone-number-input"],
-    deps: ["utils", "icons", "render-props", "field-styles", "menu-item"],
+    deps: ["utils", "motion", "icons", "render-props", "field-styles", "menu-item"],
   }),
   item({
     name: "image-field",
@@ -874,7 +870,7 @@ const components = [
       "Exposed dropdown menu: text-field-shaped trigger with floating label opening a menu of options.",
     files: [file("components/Select.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props", "field-styles", "menu-item"],
+    deps: ["utils", "motion", "icons", "render-props", "field-styles", "menu-item"],
   }),
   item({
     name: "date-picker-styles",
@@ -883,7 +879,7 @@ const components = [
     description:
       "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker.",
     files: [file("components/date-picker-styles.ts", "registry:lib")],
-    deps: ["utils"],
+    deps: ["utils", "motion"],
   }),
   item({
     name: "picker-dialog-styles",
@@ -937,7 +933,7 @@ const components = [
       'Autocomplete text field with a menu; selectionMode="multiple" renders the selection as input chips inline with the caret.',
     files: [file("components/ComboBox.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props", "field-styles", "select"],
+    deps: ["utils", "motion", "icons", "render-props", "field-styles", "select"],
   }),
   item({
     name: "react-hook-form-adapter",
@@ -1065,7 +1061,6 @@ const everything = {
       CHANGED,
     ],
   }),
-  dependencies: themeItem.dependencies,
   // Printed by the CLI after the install, a first one or an update: which
   // release it took, and the one thing left to do by hand.
   docs: [
@@ -1076,7 +1071,6 @@ const everything = {
     '  @import "tailwindcss";',
     '  @import "./components/ui/ds/tokens/theme.css";',
     '  @import "./components/ui/ds/tokens/theme.v4.css";',
-    '  @import "tw-animate-css";',
     "",
     "An update, or a theme of your own already imported (theme/theme.css, theme/theme.v4.css): keep your lines as they are.",
     "",
@@ -1100,7 +1094,6 @@ const base = {
   config: { style: "aria-nova", iconLibrary: "lucide" },
   registryDependencies: [`${NS}/theme`, `${NS}/utils`, `${NS}/${LICENSE}`],
   cssVars: themeItem.cssVars,
-  css: themeItem.css,
   ...stamp,
 };
 
