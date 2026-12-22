@@ -3,19 +3,21 @@
 import { createElement, useLayoutEffect, useRef } from "react";
 
 /**
- * How the kit's overlays come and go: a dialog and a modal side sheet grow
- * out of the control that opened them and shrink back into it, a pop-up
- * unrolls from the edge that touches its trigger, and the other overlays
- * slide or fade. The rule every part follows is `DESIGN.md`,
- * "Motion".
+ * How the kit's overlays come and go, and how its compact controls answer a
+ * press. A dialog and a modal side sheet grow out of the control that opened
+ * them and shrink back into it, a pop-up unrolls from the edge that touches
+ * its trigger, and the other overlays slide or fade; a button, a chip or a
+ * segment dips while it is pressed. The rule every part follows is
+ * `DESIGN.md`, "Motion".
  *
- * It is all CSS transitions on React Aria's `data-entering` and
- * `data-exiting`, which also keep an overlay mounted until its exit has
- * played. Every class is under `motion-safe:`, the start states included, so
+ * It is all CSS transitions, an overlay's on React Aria's `data-entering` and
+ * `data-exiting`, which also keep it mounted until its exit has played. Every
+ * class of an overlay is under `motion-safe:`, the start states included, so
  * that reduced motion draws each overlay at once and removes it at once.
  *
  * What this file holds, in order: which control opened a dialog, the layer
- * and the measures of the morph, and the classes the overlays share.
+ * and the measures of the morph, the classes the overlays share, and the
+ * press's.
  */
 
 const classes = (...parts: string[]) => parts.join(" ");
@@ -407,3 +409,74 @@ export const popUpMotion = classes(
   "motion-safe:data-[placement=right]:[clip-path:inset(-2rem_calc((100%+2rem)*var(--motion-rolled)-2rem)_-2rem_-2rem)]",
   "motion-safe:data-[placement=left]:[clip-path:inset(-2rem_-2rem_-2rem_calc((100%+2rem)*var(--motion-rolled)-2rem))]",
 );
+
+/* ---- the press --------------------------------------------------------- */
+
+// What says that a control is down is written in these three lines and
+// nowhere else. It is React Aria's `data-pressed`, as for the state layer: a
+// menu's button keeps it, and so stays dipped, for as long as its menu is
+// open.
+const dip = "motion-safe:data-pressed:scale-[0.97]";
+const undip = "motion-safe:data-pressed:before:scale-[calc(1/0.97)]";
+const rounding = "motion-safe:data-pressed:before:-m-[0.25px]";
+
+/**
+ * A compact control dips to 97 % while it is pressed, in `short-2`. Each is
+ * the control's whole transition: `scale` has its own time beside what the
+ * control already moves in `short-4`, and comes last, since the last mention
+ * of a property wins (`all` holds it too). Take the one that names what the
+ * control moves, and `pressArea` with it.
+ */
+export const pressMotion = {
+  all: classes(
+    "transition-[all,scale] motion-reduce:transition-none ease-standard",
+    "duration-[var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+    dip,
+  ),
+  shadow: classes(
+    "transition-[box-shadow,scale] motion-reduce:transition-none ease-standard",
+    "duration-[var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+    dip,
+  ),
+  colors: classes(
+    "transition-[color,background-color,border-color,scale] motion-reduce:transition-none ease-standard",
+    "duration-[var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+    dip,
+  ),
+  /** For a control that moves nothing else. */
+  alone: classes(
+    "transition-[scale] motion-reduce:transition-none ease-standard duration-short-2",
+    dip,
+  ),
+};
+
+const counter = classes(
+  "motion-safe:before:transition-[scale] motion-safe:before:duration-short-2 motion-safe:before:ease-standard",
+  undip,
+);
+
+/**
+ * The area that keeps the press. A control that shrinks slides out from under
+ * a pointer at its edge, and React Aria then drops the press. So its
+ * `::before` grows as the control shrinks, over the same time and curve, and
+ * what answers stays on the resting box at every moment and at any width.
+ * A quarter of a pixel is added: a browser snaps a box to whole pixels at
+ * rest, and otherwise while it is scaled. Half of one could add a scrollbar.
+ *
+ * - `own`: the control answers over its own box, and this draws the
+ *   `::before`. It is laid out inside the outline: a control with one says
+ *   how wide it is, in `--press-outline`, beside its border class.
+ * - `target`: the control already draws a `::before` for the 48 px target,
+ *   by its `inset` alone and at least as large as the control's own box,
+ *   outline included.
+ *
+ * The control does not clip, or its `::before` is cut at the dipped edge.
+ */
+export const pressArea = {
+  own: classes(
+    "before:absolute before:-inset-[var(--press-outline,0px)] before:rounded-[inherit] before:content-['']",
+    counter,
+    rounding,
+  ),
+  target: classes(counter, rounding),
+};

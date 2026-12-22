@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CalendarDate, Time } from "@internationalized/date";
 import { Plus } from "lucide-react";
 import React, { useState, type ReactNode } from "react";
+import { I18nProvider } from "react-aria-components";
 import {
   expect,
   fireEvent,
@@ -14,6 +15,8 @@ import {
 
 import BottomSheet from "@french-tech-homies/design-system/components/BottomSheet";
 import Button from "@french-tech-homies/design-system/components/Button";
+import { ButtonGroup } from "@french-tech-homies/design-system/components/ButtonGroup";
+import Chip from "@french-tech-homies/design-system/components/Chip";
 import ColorPicker from "@french-tech-homies/design-system/components/color/ColorPicker";
 import {
   ComboBox,
@@ -27,6 +30,7 @@ import {
   DisclosurePanel,
 } from "@french-tech-homies/design-system/components/Disclosure";
 import FabMenu from "@french-tech-homies/design-system/components/FabMenu";
+import IconButton from "@french-tech-homies/design-system/components/IconButton";
 import { Menu } from "@french-tech-homies/design-system/components/Menu";
 import {
   ModalDialog,
@@ -47,6 +51,10 @@ import {
   SearchViewItem,
 } from "@french-tech-homies/design-system/components/Search";
 import {
+  Segment,
+  SegmentedButton,
+} from "@french-tech-homies/design-system/components/SegmentedButton";
+import {
   Select,
   SelectItem,
 } from "@french-tech-homies/design-system/components/Select";
@@ -55,7 +63,14 @@ import {
   snackbar,
   SnackbarRegion,
 } from "@french-tech-homies/design-system/components/Snackbar";
+import { SplitButton } from "@french-tech-homies/design-system/components/SplitButton";
 import { Switch } from "@french-tech-homies/design-system/components/Switch";
+import {
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from "@french-tech-homies/design-system/components/Tabs";
 import { TimePicker } from "@french-tech-homies/design-system/components/TimePicker";
 import {
   Tooltip,
@@ -65,10 +80,12 @@ import {
 import { arrived, motionMisses } from "./motion-reading";
 
 /**
- * How the kit's overlays come and go (`motion.ts`): a dialog and a modal side
+ * How the kit's parts move (`motion.ts`, and `Tabs.tsx` for its own): a dialog and a modal side
  * sheet grow out of the control that opened them and shrink back into it, a
  * pop-up unrolls from the edge that touches its trigger, and the others take
- * the time their classes name.
+ * the time their classes name; one indicator glides to the selected tab, whose
+ * content slides the way the person went; a compact control dips while it is
+ * pressed.
  *
  * A moment is held rather than caught: every transition is paused as it
  * starts and put at the time asked for, so a test reads the first frame and
@@ -91,6 +108,13 @@ type Box = { x: number; y: number; width: number; height: number };
 const boxOf = (el: Element): Box => {
   const { x, y, width, height } = el.getBoundingClientRect();
   return { x, y, width, height };
+};
+/** The box `el` has when it is not pressed: a control dips about its centre,
+    and a menu's button stays pressed for as long as its menu is open. */
+const restingBoxOf = (el: HTMLElement): Box => {
+  const { x, y } = centreOf(boxOf(el));
+  const [width, height] = [el.offsetWidth, el.offsetHeight];
+  return { x: x - width / 2, y: y - height / 2, width, height };
 };
 const centreOf = ({ x, y, width, height }: Box) => ({
   x: x + width / 2,
@@ -174,7 +198,7 @@ async function expectGrowsFrom(
 ) {
   // A label is wider or narrower once its font has loaded.
   await document.fonts.ready;
-  const from = boxOf(trigger);
+  const from = restingBoxOf(trigger);
   let held = hold();
   try {
     await open();
@@ -1005,6 +1029,529 @@ export const LeavingPopUpsAnswerNothing: Story = {
       held.release();
     }
     await popUpGone();
+  },
+};
+
+/* ---- the tabs ---------------------------------------------------------- */
+
+const DIRECTIONS = [
+  { dir: "ltr", locale: "en-US" },
+  { dir: "rtl", locale: "ar" },
+] as const;
+type Dir = (typeof DIRECTIONS)[number]["dir"];
+const VARIANTS = ["primary", "secondary"] as const;
+
+/** Three tabs with labels of three widths over panels of three heights, which
+    are written in another order than the tabs. */
+function ThreeTabs({ variant }: { variant: (typeof VARIANTS)[number] }) {
+  return (
+    <Tabs variant={variant}>
+      <TabList aria-label={`Orders, ${variant}`} isScrollable={variant === "secondary"}>
+        <Tab id="day">Day</Tab>
+        <Tab id="week">The whole week</Tab>
+        <Tab id="month">This month</Tab>
+      </TabList>
+      <TabPanel id="month">
+        <p className="h-10">310 orders</p>
+      </TabPanel>
+      <TabPanel id="day">
+        <p className="h-24">42 orders</p>
+      </TabPanel>
+      <TabPanel id="week">
+        <p className="h-16">96 orders</p>
+      </TabPanel>
+    </Tabs>
+  );
+}
+
+function TabsBothWays() {
+  return (
+    <div className="flex flex-col gap-6">
+      {DIRECTIONS.map(({ dir, locale }) => (
+        <I18nProvider key={dir} locale={locale}>
+          <div dir={dir} data-testid={dir}>
+            {VARIANTS.map((variant) => (
+              <div key={variant} data-testid={`${dir} ${variant}`}>
+                <ThreeTabs variant={variant} />
+                <p className="text-on-surface">Below the tabs</p>
+              </div>
+            ))}
+          </div>
+        </I18nProvider>
+      ))}
+    </div>
+  );
+}
+
+/** One of the sets above, and what is read of it. */
+function tabsIn(root: HTMLElement, dir: Dir, variant: string) {
+  const set = within(root).getByTestId(`${dir} ${variant}`);
+  const one = (selector: string) => set.querySelector<HTMLElement>(selector)!;
+  return {
+    set,
+    tab: (name: string) => within(set).getByRole("tab", { name }),
+    selected: () => one('[role="tab"][aria-selected="true"]'),
+    /** The selected tab's: the others hold none. */
+    indicator: () =>
+      one('[aria-selected="true"] [data-slot="tab-indicator"]'),
+    leaving: () => one('[data-slot="tab-panel"][data-exiting]'),
+    shown: () => one('[data-slot="tab-panel"]:not([data-exiting])'),
+    below: () => within(set).getByText("Below the tabs"),
+  };
+}
+
+/** The transition of one property of `el`, by its delay and its time. */
+async function timingOf(el: Element, property: string) {
+  const running = () =>
+    el
+      .getAnimations()
+      .find((a) => (a as CSSTransition).transitionProperty === property);
+  await waitFor(() => {
+    if (!running())
+      throw new Error(`${property} does not move: ${el.outerHTML.slice(0, 200)}`);
+  });
+  const { delay, duration } = running()!.effect!.getComputedTiming();
+  return { delay, duration: Number(duration) };
+}
+
+/** The indicator sets off from under the old tab and ends under the new one,
+    by a click and by an arrow key, in both variants and both directions. */
+export const TabIndicatorGlides: Story = {
+  render: () => <TabsBothWays />,
+  play: async ({ canvasElement, step }) => {
+    await document.fonts.ready;
+    for (const { dir } of DIRECTIONS)
+      for (const variant of VARIANTS) {
+        const { set, tab, selected, indicator } = tabsIn(canvasElement, dir, variant);
+        const glides = async (to: string, go: () => Promise<unknown>) => {
+          const from = boxOf(indicator());
+          const held = hold();
+          try {
+            await go();
+            await waitFor(() => expect(selected()).toBe(tab(to)));
+            await timeOf(indicator());
+            held.at(0);
+            await expectSameBox(boxOf(indicator()), from);
+            await expect(await timeOf(indicator())).toBe(token("medium-1"));
+            held.at("end");
+            // As wide as the label, or as the whole tab.
+            const under = boxOf(
+              variant === "primary" ? indicator().parentElement! : tab(to),
+            );
+            const { x, width } = boxOf(indicator());
+            await expectSameBox({ ...under, x, width }, under);
+          } finally {
+            held.release();
+          }
+          await expect(
+            set.querySelectorAll('[data-slot="tab-indicator"]'),
+          ).toHaveLength(1);
+        };
+        await step(`${dir}, ${variant}`, async () => {
+          await glides("This month", press(tab("This month")));
+          const back = dir === "ltr" ? "{ArrowLeft}" : "{ArrowRight}";
+          await glides("The whole week", () => userEvent.keyboard(back));
+          await glides("Day", () => userEvent.keyboard(back));
+        });
+      }
+  },
+};
+
+/** The old content leaves against the way the person went, and the new one
+    comes from that way once it has gone. What is there from the start does
+    not play. */
+export const TabContentSlidesTheWayTheyWent: Story = {
+  render: function Render() {
+    const [isShown, setIsShown] = useState(false);
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <Button onPress={() => setIsShown(true)}>Show the orders</Button>
+        {isShown ? <TabsBothWays /> : null}
+      </div>
+    );
+  },
+  play: async ({ canvasElement, step }) => {
+    await step("nothing plays on first render", async () => {
+      const moved: string[] = [];
+      const note = (event: TransitionEvent) => {
+        const el = event.target as Element;
+        if (el.closest('[data-slot="tabs"]'))
+          moved.push(`${el.getAttribute("data-slot")} ${event.propertyName}`);
+      };
+      document.addEventListener("transitionrun", note, true);
+      const held = hold();
+      try {
+        await userEvent.click(within(canvasElement).getByRole("button"));
+        await find('[data-slot="tab-panel"]');
+        for (let frame = 0; frame < 3; frame++)
+          await new Promise((next) => requestAnimationFrame(next));
+        await expect(moved).toEqual([]);
+      } finally {
+        held.release();
+        document.removeEventListener("transitionrun", note, true);
+      }
+    });
+
+    for (const { dir } of DIRECTIONS)
+      await step(dir, async () => {
+        const { tab, leaving, shown } = tabsIn(canvasElement, dir, "primary");
+        for (const [to, way] of [
+          ["This month", "forward"],
+          ["The whole week", "back"],
+        ] as const) {
+          const { x } = boxOf(shown());
+          // Where the content of the tabs further on comes from.
+          const ahead = (way === "forward" ? 12 : -12) * (dir === "ltr" ? 1 : -1);
+          const held = hold();
+          try {
+            await userEvent.click(tab(to));
+            await waitFor(() => expect(leaving()).not.toBeNull());
+            await expect(await timingOf(leaving(), "translate")).toEqual({
+              delay: 0,
+              duration: token("short-2"),
+            });
+            await expect(await timingOf(shown(), "translate")).toEqual({
+              delay: token("short-2"),
+              duration: token("short-4"),
+            });
+            const read = () =>
+              [leaving(), shown()].map((panel) => ({
+                // Never a negative zero.
+                x: Math.round(boxOf(panel).x - x) + 0,
+                opacity: Math.round(Number(getComputedStyle(panel).opacity)),
+              }));
+            held.at(0);
+            await expect(read()).toEqual([
+              { x: 0, opacity: 1 },
+              { x: ahead, opacity: 0 },
+            ]);
+            held.at("end");
+            await expect(read()).toEqual([
+              { x: -ahead, opacity: 0 },
+              { x: 0, opacity: 1 },
+            ]);
+          } finally {
+            held.release();
+          }
+          await waitFor(() => expect(leaving()).toBeNull());
+        }
+      });
+  },
+};
+
+/** Both contents are on the page for a moment: the old one keeps its place,
+    whatever the order they are written in, and what is below the tabs stands
+    from the first frame where it will stay. */
+export const NothingBelowTheTabsJumps: Story = {
+  render: () => <TabsBothWays />,
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const { tab, leaving, shown, below } = tabsIn(canvasElement, "ltr", "primary");
+    for (const to of ["This month", "The whole week", "Day"]) {
+      const old = boxOf(shown());
+      const held = hold();
+      let first: Box;
+      try {
+        await userEvent.click(tab(to));
+        await waitFor(() => expect(leaving()).not.toBeNull());
+        await timeOf(leaving());
+        held.at(0);
+        first = boxOf(below());
+        await expectSameBox(boxOf(leaving()), old);
+        held.at("end");
+        await expectSameBox(boxOf(below()), first);
+        await expectSameBox({ ...boxOf(leaving()), x: old.x }, old);
+      } finally {
+        held.release();
+      }
+      await waitFor(() => expect(leaving()).toBeNull());
+      await expectSameBox(boxOf(below()), first);
+      await expect(first.y).toBeCloseTo(boxOf(shown()).y + shown().offsetHeight, 0);
+    }
+    // Gone back to at once, a content is in the flow again.
+    const { y } = boxOf(below());
+    const held = hold();
+    try {
+      await userEvent.click(tab("This month"));
+      await waitFor(() => expect(leaving()).not.toBeNull());
+      await userEvent.click(tab("Day"));
+    } finally {
+      held.release();
+    }
+    await waitFor(() => expect(leaving()).toBeNull());
+    await expect(getComputedStyle(shown()).position).not.toBe("absolute");
+    await expect(boxOf(below()).y).toBeCloseTo(y, 0);
+  },
+};
+
+/* ---- the press --------------------------------------------------------- */
+
+const fired = fn();
+const DIP = "0.97";
+
+/** Every kind of control that dips, by a name for the test. */
+function DippingControls() {
+  const on = (name: string) => () => void fired(name);
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center gap-8">
+        <Button size="xsmall" onPress={on("Button, xsmall")}>Button, xsmall</Button>
+        <Button variant="outlined" onPress={on("Button, outlined")}>Button, outlined</Button>
+        <Button size="medium" onPress={on("Button, medium")}>Button, medium</Button>
+        <Button size="large" variant="outlined" onPress={on("Button, large")}>Button, large</Button>
+        <Button variant="fab" icon={Plus} aria-label="FAB" onPress={on("FAB")} />
+        <Button variant="fab" size="small" icon={Plus} onPress={on("Extended FAB")}>Extended FAB</Button>
+        <IconButton icon={Plus} aria-label="IconButton" onPress={on("IconButton")} />
+        <IconButton icon={Plus} size="large" variant="outlined" aria-label="IconButton, large" onPress={on("IconButton, large")} />
+        <Chip onPress={on("Chip, assist")}>Chip, assist</Chip>
+        <Chip variant="filter" onPress={on("Chip, filter")}>Chip, filter</Chip>
+        <Chip variant="filter" isSelected onPress={on("Chip, selected")}>Chip, selected</Chip>
+        <Chip variant="input" onPress={on("Chip, input")}>Chip, input</Chip>
+        <Chip variant="input" onPress={on("Chip, two buttons")} onRemove={on("Remove Chip, two buttons")}>Chip, two buttons</Chip>
+        <SplitButton
+          menuLabel="More"
+          items={[{ id: "rename", label: "Rename" }]}
+          onPress={on("SplitButton")}
+          onOpenChange={on("More")}
+        >
+          SplitButton
+        </SplitButton>
+      </div>
+      <Button size="medium" className="w-full" onPress={on("Button, wide")}>Button, wide</Button>
+      <ButtonGroup variant="connected" selectionMode="single" aria-label="Side">
+        <IconButton isToggle id="a" variant="outlined" icon={Plus} aria-label="Connected, first" onPress={on("Connected, first")} />
+        <IconButton isToggle id="b" variant="outlined" icon={Plus} aria-label="Connected, last" onPress={on("Connected, last")} />
+      </ButtonGroup>
+      <SegmentedButton aria-label="Sort by">
+        <Segment id="a" onPress={on("Segment, first")}>Segment, first</Segment>
+        <Segment id="b" onPress={on("Segment, last")}>Segment, last</Segment>
+      </SegmentedButton>
+      <FabMenu
+        isOpen
+        aria-label="FabMenu"
+        icon={Plus}
+        onOpenChange={on("FabMenu")}
+        items={[{ id: "item", label: "FabMenu item", onAction: on("FabMenu item") }]}
+      />
+    </div>
+  );
+}
+
+type Point = { x: number; y: number };
+const at = ({ x, y }: Point) => document.elementFromPoint(x, y);
+
+/** The outermost whole pixels, where a mouse is, of what answers for `control`
+    at rest: its own box, or the target its `::before` draws around it. */
+function edgesOf(control: HTMLElement): Record<string, Point> {
+  const box = boxOf(control);
+  const centre = centreOf(box);
+  const before = getComputedStyle(control, "::before");
+  const half = (side: "width" | "height") =>
+    Math.max(box[side], parseFloat(before[side]) || 0) / 2;
+  const [x, y] = [Math.round(centre.x), Math.round(centre.y)];
+  /** The first pixel that answers, inwards from the edge at `edge`. */
+  const first = (edge: number, step: 1 | -1, point: (at: number) => Point) => {
+    const start = step > 0 ? Math.ceil(edge) : Math.ceil(edge) - 1;
+    // A neighbour's own target may cover this one's edge.
+    for (let d = start; Math.abs(d - start) < 9; d += step)
+      if (control.contains(at(point(d)))) return point(d);
+    throw new Error(`nothing answers near the edge of ${control.outerHTML.slice(0, 200)}`);
+  };
+  return {
+    left: first(centre.x - half("width"), 1, (x) => ({ x, y })),
+    right: first(centre.x + half("width"), -1, (x) => ({ x, y })),
+    top: first(centre.y - half("height"), 1, (y) => ({ x, y })),
+    bottom: first(centre.y + half("height"), -1, (y) => ({ x, y })),
+  };
+}
+
+/** A mouse whose button is held between two calls. */
+function mouse() {
+  const user = userEvent.setup();
+  const act = (keys: string) => (target: Element, { x, y }: Point) =>
+    user.pointer({ keys, target, coords: { clientX: x, clientY: y } });
+  return { down: act("[MouseLeft>]"), up: act("[/MouseLeft]") };
+}
+
+/** A control that shrinks slips from under a pointer at its edge. Pressed
+    there, each kind of control still has the pointer on it at every moment of
+    the dip, and answers once when it is let go. */
+export const PressAtTheEdgeFires: Story = {
+  render: () => <DippingControls />,
+  play: async ({ canvasElement, step }) => {
+    await document.fonts.ready;
+    const { down, up } = mouse();
+    const controls = [
+      ...canvasElement.querySelectorAll<HTMLElement>("button"),
+    ];
+    await expect(controls.length).toBeGreaterThan(20);
+    for (const control of controls) {
+      const name =
+        control.getAttribute("aria-label") === "Remove"
+          ? "Remove Chip, two buttons"
+          : (control.getAttribute("aria-label") ?? control.textContent);
+      await step(name, async () => {
+        control.scrollIntoView({ block: "center" });
+        for (const [edge, point] of Object.entries(edgesOf(control))) {
+          fired.mockClear();
+          const where = `${name}, ${edge}`;
+          const held = hold();
+          try {
+            await down(at(point)!, point);
+            const { duration } = await timingOf(control, "scale");
+            await expect(duration).toBe(token("short-2"));
+            held.at("end");
+            await expect(Number(getComputedStyle(control).scale)).toBeCloseTo(Number(DIP), 3);
+            // The trailing half of a split button opens its menu as it goes
+            // down: the press is taken, and the menu's layer is over it.
+            if (name === "More") {
+              await expect(fired.mock.calls).toEqual([[name]]);
+              held.release();
+              await up(control, point);
+              await userEvent.keyboard("{Escape}");
+              await popUpGone();
+              continue;
+            }
+            for (const time of [0, duration / 2, "end"] as const) {
+              held.at(time);
+              await expect({ where, time, holds: control.contains(at(point)) }).toEqual({
+                where,
+                time,
+                holds: true,
+              });
+            }
+            await up(at(point)!, point);
+            await expect(fired.mock.calls.filter(([by]) => by === name)).toEqual([[name]]);
+          } finally {
+            held.release();
+          }
+          await waitFor(() => expect(getComputedStyle(control).scale).toBe("none"));
+        }
+      });
+    }
+  },
+};
+
+/** The area that keeps the press is no larger than the control was at rest: a
+    button flush with a box that scrolls gives it nothing to scroll. */
+export const PressAddsNoScrollbar: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {(["small", "medium"] as const).map((size) => (
+        <div key={size} data-testid={size} className="h-16 w-80 overflow-auto">
+          <div className="flex h-16 items-end">
+            <Button size={size} variant="outlined" className="w-full" onPress={noop}>
+              Whole width, {size}
+            </Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const { down, up } = mouse();
+    for (const size of ["small", "medium"]) {
+      const box = within(canvasElement).getByTestId(size);
+      const button = within(box).getByRole("button");
+      const extent = () => [box.scrollWidth, box.scrollHeight];
+      const rest = extent();
+      const held = hold();
+      try {
+        await down(button, centreOf(boxOf(button)));
+        const { duration } = await timingOf(button, "scale");
+        for (const time of [0, duration / 2, "end"] as const) {
+          held.at(time);
+          await expect({ time, extent: extent() }).toEqual({ time, extent: rest });
+        }
+        await up(button, centreOf(boxOf(button)));
+      } finally {
+        held.release();
+      }
+    }
+  },
+};
+
+/** A standard group already answers by its width: Material widens the button
+    that is pressed, and it does not dip as well. */
+export const StandardGroupWidensAndDoesNotDip: Story = {
+  render: () => (
+    <ButtonGroup aria-label="Format">
+      <Button>Reply</Button>
+      <IconButton icon={Plus} aria-label="Add" />
+    </ButtonGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const { down, up } = mouse();
+    for (const button of within(canvasElement).getAllByRole("button")) {
+      const { width } = boxOf(button);
+      const held = hold();
+      try {
+        await down(button, centreOf(boxOf(button)));
+        await timeOf(button);
+        held.at("end");
+        await expect(boxOf(button).width).toBeCloseTo(width + 6, 0);
+        await expect(getComputedStyle(button).scale).toBe("none");
+        await up(button, centreOf(boxOf(button)));
+      } finally {
+        held.release();
+      }
+    }
+  },
+};
+
+/** A dialog's first frame is its button's resting box, not the dipped one the
+    press leaves. */
+export const DialogGrowsFromADippedButton: Story = {
+  render: () => (
+    <WithDialog>
+      {(open) => (
+        <Button className="w-60" onPress={open}>
+          Delete table
+        </Button>
+      )}
+    </WithDialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const trigger = within(canvasElement).getByRole("button");
+    const rest = boxOf(trigger);
+    const { down, up } = mouse();
+    await down(trigger, centreOf(rest));
+    await waitFor(() => expect(getComputedStyle(trigger).scale).toBe(DIP));
+    const held = hold();
+    try {
+      await up(trigger, centreOf(rest));
+      const panel = await dialogPanel();
+      await timeOf(panel);
+      held.at(0);
+      await expectSameBox(boxOf(panel), rest);
+    } finally {
+      held.release();
+    }
+    await userEvent.keyboard("{Escape}");
+    await gone();
+  },
+};
+
+/** A menu's button is pressed for as long as its menu is open, so it stays
+    dipped, as its state layer stays drawn. Left open to be looked at. */
+export const MenuButtonStaysDippedWhileOpen: Story = {
+  render: () => (
+    <div className="flex min-h-[220px] items-start gap-4">
+      <Menu
+        triggerButton={<Button size="medium">Actions</Button>}
+        items={menuItems(noop)}
+      />
+      <Button size="medium">At rest</Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", { name: "Actions" });
+    await userEvent.click(trigger);
+    await arrived(screen.findByRole("menuitem", { name: "Rename" }));
+    await waitFor(() => expect(getComputedStyle(trigger).scale).toBe(DIP));
   },
 };
 
