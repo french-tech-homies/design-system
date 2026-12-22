@@ -314,9 +314,9 @@ const components = [
   item({
     name: "motion",
     type: "registry:lib",
-    title: "Overlay motion",
+    title: "Overlay and press motion",
     description:
-      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade, and nothing moves under reduced motion (client-only).",
+      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
     files: [file("motion.ts", "registry:lib")],
   }),
   item({
@@ -350,7 +350,7 @@ const components = [
       "Filled, tonal, outlined, text, elevated and FAB variants, in Material's five sizes and two shapes, optionally toggleable.",
     files: [file("components/Button.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "button-group"],
+    deps: ["utils", "motion", "icons", "button-group"],
   }),
   item({
     name: "button-group",
@@ -367,7 +367,7 @@ const components = [
     description: "Single- and multi-select segmented buttons.",
     files: [file("components/SegmentedButton.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons"],
+    deps: ["utils", "motion", "icons"],
   }),
   item({
     name: "split-button",
@@ -383,7 +383,7 @@ const components = [
     description: "A FAB that opens two to six related actions.",
     files: [file("components/FabMenu.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons"],
+    deps: ["utils", "motion", "icons"],
   }),
   item({
     name: "icon-button",
@@ -392,7 +392,7 @@ const components = [
       "Standard, filled, tonal and outlined icon buttons in Material's five sizes, optionally toggleable.",
     files: [file("components/IconButton.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "state-layer", "icons", "button-group", "badge"],
+    deps: ["utils", "motion", "state-layer", "icons", "button-group", "badge"],
   }),
   item({
     name: "chip",
@@ -400,7 +400,7 @@ const components = [
     description: "Assist, filter and input chips.",
     files: [file("components/Chip.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "typography"],
+    deps: ["utils", "motion", "icons", "typography"],
   }),
   item({
     name: "card",

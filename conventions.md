@@ -92,7 +92,10 @@ Other scales, one utility family each:
   over `short-4`. An overlay takes its classes from `motion.ts`: one that
   is a dialog or a sheet beside the page grows from its trigger through
   `MorphLayer`, and a pop-up beside its trigger takes `popUpMotion`,
-  `short-4` in and `short-3` out. The story tests read this from every story
+  `short-4` in and `short-3` out. A compact control, one a person presses that
+  is not a row, a menu item or a tab, takes `pressMotion` and `pressArea` from
+  there too, writes its outline's width in `--press-outline` beside its border
+  class, and does not clip. The story tests read this from every story
   (`docs/catalog-and-tests.md`, "Motion").
 - State: `state-opacity-{hover,focus,pressed,dragged}` (8/10/10/16 %, read from
   `--md-sys-state-*`); `opacity-38` disabled content, `/12` disabled

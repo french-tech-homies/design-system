@@ -184,6 +184,19 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     stays on the page for those 150 ms: a test waits for it to go. For a
     pop-up of your own on React Aria's `Popover`, add `popUpMotion` from
     `<kit>/motion.ts` to its classes.
+  - **Tabs move by themselves**: one indicator glides to the selected tab, and
+    the content slides the way the person went. The old panel stays on the
+    page, inert, for 100 ms: a test that reads a panel by its text waits for
+    the old one to go.
+  - **A compact control dips to 97 % while it is pressed** (a button, an icon
+    button, a FAB, a chip, a segment), and while the menu it opened is open. A
+    row, a table row, a menu item and a tab do not, and a button in a standard
+    `ButtonGroup` widens instead. Lay no press effect of your own over
+    one. For a compact control of your own on a React Aria button, add
+    `pressMotion.all` and `pressArea.own` from `<kit>/motion.ts` to its
+    classes, with `relative`; where it has a border, add its width too, as
+    `[--press-outline:1px]`; and do not clip it (`overflow-hidden`): its
+    `::before` keeps a press at its edge.
 
 ## Interaction states
 

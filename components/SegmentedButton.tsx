@@ -8,6 +8,7 @@ import {
   type ToggleButtonGroupProps,
   composeRenderProps,
 } from "react-aria-components";
+import { pressArea, pressMotion } from "../motion";
 import { focusRing, tv } from "../utils";
 import { CheckIcon, type IconComponent } from "../icons";
 
@@ -23,10 +24,13 @@ const segmentStyles = tv({
       // pixel, so that one line divides them. The outer corners are full,
       // the inner ones square.
       "group/segment relative flex h-10 min-w-12 flex-1 basis-0 items-center justify-center px-3",
-      "border border-outline text-on-surface rounded-none not-first:-ms-px first:rounded-s-shape-full last:rounded-e-shape-full",
-      "transition-colors motion-reduce:transition-none duration-short-4 ease-standard data-focus-visible:z-10",
-      // A 40dp segment answers over Material's 48dp target.
-      "before:absolute before:inset-x-0 before:top-1/2 before:h-12 before:-translate-y-1/2 before:content-['']",
+      "border [--press-outline:1px] border-outline text-on-surface rounded-none not-first:-ms-px first:rounded-s-shape-full last:rounded-e-shape-full",
+      "data-focus-visible:z-10",
+      // A 40dp segment answers over Material's 48dp target, and as wide as
+      // it is drawn, outline included.
+      "before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']",
+      pressMotion.colors,
+      pressArea.target,
     ],
     stateLayer: [
       "absolute inset-0 rounded-[inherit] pointer-events-none bg-on-surface opacity-0 transition-opacity motion-reduce:transition-none",
@@ -92,6 +96,7 @@ export type SegmentedButtonProps = Omit<
  * `segment-label`, reached with `classNames`.
  *
  * Deviations, by name:
+ * - **Press**: a pressed segment dips to 97 % (`DESIGN.md`, "Motion").
  * - **Icon-only segments** keep their icon when selected: the container
  *   colour and the radio's or button's state say it.
  * - **Density** (each step 4dp shorter) is not built.

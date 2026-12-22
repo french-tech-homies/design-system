@@ -1,7 +1,8 @@
 # Design decisions worth knowing
 
-- **No ripple.** MD3's press ripple is approximated by the state-layer opacity
-  alone. Deliberate: it keeps every control free of JS animation.
+- **No ripple.** MD3's press ripple is approximated by the state-layer
+  opacity, with a dip to 97 % on the compact controls. Deliberate: it keeps
+  every control free of JS animation.
 - **No animation library.** Modal, ModalDialog, the modal sheets, the
   NavigationDrawer, Search and Tooltip move by CSS transitions on React Aria's
   `data-entering` / `data-exiting` states, and Snackbar by one from
@@ -30,6 +31,22 @@
   in it, and one that is then flipped above its trigger must start from the
   other edge. At rest the clip stays 2rem outside the pop-up, which holds the
   kit's largest shadow (26 px) and would cut a theme's wider glow.
+- **A dipping control keeps its press area.** One that shrinks slides out from
+  under a pointer at its edge, and React Aria then drops the press. The loss
+  grows with the width (10 px a side on a 700 px button), so a fixed margin
+  does not do, and one that did would give a scrolling box something to
+  scroll. The control's `::before` is scaled by the inverse of the dip, over
+  the same time and curve (`pressArea`, `motion.ts`): what answers stays on
+  the resting box throughout.
+- **A leaving tab panel is measured before the page changes.** React Aria puts
+  the new panel on the page in the commit that marks the old one as leaving,
+  so by the first effect the old one has moved. `Tabs` reads its place with
+  `getSnapshotBeforeUpdate`, the one hook React has for that and the reason
+  for a class component there, then takes it out of the flow at that place.
+  Both panels in one grid cell would hold the taller one's height, and what is
+  below would jump late. While a panel slides it is 12 px out of the tabs, so
+  they clip sideways for that long, or a box that scrolls would show a
+  scrollbar and jump; at rest they do not, and a ring or a shadow is whole.
 - **Snackbars are a global queue, not a hook.** `snackbar(text, options)`
   works from any module (a mutation callback, a store); `<SnackbarRegion />`
   renders once per layout. One snackbar at a time, the newest replacing the

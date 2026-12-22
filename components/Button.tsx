@@ -11,6 +11,7 @@ import {
   type ToggleButtonProps as AriaToggleButtonProps,
   composeRenderProps,
 } from "react-aria-components";
+import { pressArea, pressMotion } from "../motion";
 import { announce, focusRing, tv } from "../utils";
 import { type IconComponent, SpinnerIcon } from "../icons";
 import {
@@ -46,7 +47,7 @@ const styles = tv({
       // `md.comp.button.outlined.*`: an outline-variant outline round
       // on-surface-variant content.
       outlined: {
-        base: "border border-outline-variant bg-transparent text-on-surface-variant",
+        base: "border [--press-outline:1px] border-outline-variant bg-transparent text-on-surface-variant",
         stateLayer: "bg-on-surface-variant",
       },
       text: {
@@ -69,12 +70,12 @@ const styles = tv({
     // and label role. The FAB's sizes are its own (compounds below).
     size: {
       xsmall: {
-        base: "h-8 px-3 before:absolute before:top-1/2 before:left-1/2 before:h-12 before:w-[max(100%,3rem)] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']",
+        base: "h-8 px-3 before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']",
         content: "gap-1",
         label: "text-label-large font-label-large",
       },
       small: {
-        base: "h-10 px-4 before:absolute before:top-1/2 before:left-1/2 before:h-12 before:w-[max(100%,3rem)] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']",
+        base: "h-10 px-4 before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']",
         content: "gap-2",
         label: "text-label-large font-label-large",
       },
@@ -134,8 +135,8 @@ const styles = tv({
     },
     { color: "error", variant: "outlined", class: { base: "border-error" } },
     // The outline's width follows the size.
-    { variant: "outlined", size: "large", class: { base: "border-2" } },
-    { variant: "outlined", size: "xlarge", class: { base: "border-3" } },
+    { variant: "outlined", size: "large", class: { base: "border-2 [--press-outline:2px]" } },
+    { variant: "outlined", size: "xlarge", class: { base: "border-3 [--press-outline:3px]" } },
     // Toggle colours, `md.comp.button.<variant>.(un)selected.*`.
     {
       variant: "filled",
@@ -350,6 +351,12 @@ export type ButtonProps = StandardButtonProps | ToggleButtonProps;
  * and takes `className`.
  *
  * Deviations, by name:
+ * - **Press.** A pressed button dips to 97 % (`DESIGN.md`, "Motion"), which
+ *   Material does not ask for. It stays dipped while a menu or a popover it
+ *   opened is open. In a standard `ButtonGroup` it widens, as Material's
+ *   does, and does not dip. The dip and the area that keeps the press are its
+ *   `scale`, `transition` and `::before`: a `className` that sets one of
+ *   these replaces the kit's.
  * - **Shape motion.** Material morphs corners on a spring (stiffness 1400,
  *   damping 0.9); here they ease with `ease-standard` over
  *   `duration-short-4`.
@@ -370,7 +377,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
 Button.displayName = "Button";
 
-/** The size, shape and group a button draws with. */
+/** The size, shape and group a button draws with, and its dip: a standard
+ *  group widens the button that is pressed instead, but not a FAB. */
 function useButtonLayout(
   variant: CommonVariant | "fab",
   sizeProp: ButtonSize | undefined,
@@ -388,7 +396,13 @@ function useButtonLayout(
         : `${cornerStyles[shape][size]} ${
           group?.variant === "standard" ? standardPressedButtonStyles[size] : ""
         }`;
-  return { size, corners };
+  const press =
+    group?.variant === "standard" && !isFab
+      ? ""
+      : `${pressMotion.all} ${
+          size === "xsmall" || size === "small" ? pressArea.target : pressArea.own
+        }`;
+  return { size, layout: `${corners} ${press}` };
 }
 
 type ContentProps = {
@@ -512,7 +526,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
 
     const isFab = variant === "fab";
     const isExtendedFab = isFab && children !== undefined;
-    const { size, corners } = useButtonLayout(variant, sizeProp, shape);
+    const { size, layout } = useButtonLayout(variant, sizeProp, shape);
 
     const baseStyles = composeRenderProps(
       className,
@@ -524,7 +538,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
           isDisabled: renderProps.isDisabled,
         }).base({
           className: [
-            corners,
+            layout,
             isExtendedFab
               ? "rounded-shape-large w-auto h-auto min-h-14 px-4 py-2"
               : "",
@@ -629,7 +643,7 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
       isSelected,
       ...toggleProps
     } = props;
-    const { size, corners } = useButtonLayout(variant, sizeProp, shape);
+    const { size, layout } = useButtonLayout(variant, sizeProp, shape);
 
     const baseStyles = composeRenderProps(
       className,
@@ -639,7 +653,7 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
           size,
           isDisabled: renderProps.isDisabled,
           selection: renderProps.isSelected ? "selected" : "unselected",
-        }).base({ className: [corners, className] }),
+        }).base({ className: [layout, className] }),
     );
 
     return (
