@@ -80,8 +80,10 @@ matter and one CSS block.
   points at another role (below). `medium-2` times a dialog, a sheet, a drawer
   and a search view as they open, `short-4` as they close; `short-4` times a
   pop-up (a menu, a select's options, a preview card) as it opens, `short-3`
-  as it closes: keep every duration
-  a component uses at 350 ms or less, and every easing free of overshoot. That
+  as it closes; `medium-1` times the tabs' indicator, `short-2` a press and a
+  tab's old content as it leaves, then `short-4` the new one: keep every
+  duration a component uses at 350 ms or less, `short-2` and `short-4` together
+  too, and every easing free of overshoot. That
   is the kit's motion rule, and nothing checks it in a project. Reduced motion
   needs nothing here: the kit then draws everything at once. A pop-up is
   clipped 2rem (32 px) outside its box: keep a shadow or a glow within that,
@@ -234,7 +236,7 @@ are relative to the entry CSS; here it is `src/index.css`):
   `releases` folder beside them where an adapter or the preset brought one.
   The theme files still reach the build through the imports. Leave
   `<kit>/utils.ts` and `<kit>/motion.ts` scanned: they hold the focus ring's
-  classes and the overlays' motion.
+  classes, and the overlays' and the press's motion.
 
 Build the project, then look at it in both schemes.
 

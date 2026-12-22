@@ -108,9 +108,26 @@ under the focused element when a key asked for it. A pop-up is clipped 32 px
 outside its box, at rest too: a shadow or a glow that reaches further is cut
 there.
 
+One indicator glides to the selected tab in 250 ms (`medium-1`, `standard`).
+The old content slides 12 px against the way the person went and fades in
+100 ms (`short-2`, `standard-accelerate`), then the new one comes 12 px from
+that way in 200 ms (`short-4`, `standard-decelerate`). Right-to-left, both are
+mirrored. What is below the tabs does not jump, and nothing plays on first
+render.
+
+A compact control (a button, an icon button, a FAB, a FAB menu's item, a chip,
+a split button's half, a segment) dips to 97 % while it is pressed, in 100 ms
+(`short-2`, `standard`), together with its state layer, and stays dipped while
+a menu or a popover it opened is open. A press at its very edge is kept. A
+button in a standard group widens instead. A row, a menu item, a tab and a
+table row keep their state layer alone.
+
 Where this departs from Material:
 
 - **A basic dialog grows from its control.** Material gives that to a
   full-screen dialog and to a sheet (a container transform), and a basic
   dialog a plain enter and exit.
+- **A tab's content fades as it slides.** Material slides it without a fade.
+- **A pressed control dips.** Material changes its state layer, its corners and
+  a standard group's widths, and scales nothing.
 - **Reduced motion drops the fades too.** Material keeps subtle ones.
