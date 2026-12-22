@@ -29,6 +29,7 @@ import {
 } from "react-aria-components";
 
 import { ArrowBackIcon, renderIcon, SearchIcon, XIcon, type IconProp } from "../icons";
+import { fadeMotion } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { cn, focusRing, tv } from "../utils";
 
@@ -66,13 +67,11 @@ const viewStyles = tv({
     popover: [
       "w-(--trigger-width) outline-none",
       "before:pointer-events-none before:fixed before:inset-0 before:bg-scrim/32 before:content-['']",
-      "data-entering:animate-in data-entering:fade-in-0 data-entering:duration-medium-2 data-entering:ease-emphasized-decelerate",
-      "data-exiting:animate-out data-exiting:fade-out-0 data-exiting:duration-short-4 data-exiting:ease-emphasized-accelerate",
+      fadeMotion,
     ],
     overlay: [
       "fixed inset-0 z-50",
-      "data-entering:animate-in data-entering:fade-in-0 data-entering:duration-medium-2 data-entering:ease-emphasized-decelerate",
-      "data-exiting:animate-out data-exiting:fade-out-0 data-exiting:duration-short-4 data-exiting:ease-emphasized-accelerate",
+      fadeMotion,
     ],
     modal: "fixed inset-0 flex",
     dialog: "relative flex flex-col text-on-surface outline-none",
