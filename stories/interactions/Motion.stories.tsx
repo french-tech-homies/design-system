@@ -139,26 +139,30 @@ const token = (name: string) => {
 
 /** Pauses each transition as it starts, until `release` lets them end. */
 function hold() {
+  // Kept: one put past its own end is no longer among the page's, and what
+  // waits for it to finish would wait for ever.
+  const paused = new Set<Animation>();
   const pause = () => {
-    for (const animation of document.getAnimations())
+    for (const animation of document.getAnimations()) {
       if (animation.playState !== "paused") animation.pause();
+      paused.add(animation);
+    }
   };
   document.addEventListener("transitionrun", pause, true);
   return {
-    /** Puts what is held at `time` ms, or at its last moment if sooner. */
+    /** Puts what is held at `time` ms, or at its last moment. */
     at(time: number | "end") {
-      for (const animation of document.getAnimations()) {
-        // Never past its own end: a transition put there is no longer among
-        // the page's, and could not be let go.
-        const last =
-          Number(animation.effect!.getComputedTiming().endTime) - 0.01;
-        animation.currentTime = time === "end" ? last : Math.min(time, last);
-      }
+      for (const animation of document.getAnimations())
+        animation.currentTime =
+          time === "end"
+            ? Number(animation.effect!.getComputedTiming().endTime) - 0.01
+            : time;
     },
     release() {
       document.removeEventListener("transitionrun", pause, true);
-      for (const animation of document.getAnimations())
-        if (animation instanceof CSSTransition) animation.finish();
+      for (const animation of new Set([...paused, ...document.getAnimations()]))
+        if (animation instanceof CSSTransition && animation.playState !== "idle")
+          animation.finish();
     },
   };
 }
