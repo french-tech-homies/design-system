@@ -24,6 +24,8 @@ import { ProgressIndicator } from "@french-tech-homies/design-system/components/
 import { LoadingIndicator } from "@french-tech-homies/design-system/components/LoadingIndicator";
 import { Meter } from "@french-tech-homies/design-system/components/Meter";
 
+import { arrived } from "./motion-reading";
+
 /**
  * Behaviour tests for the table and for the feedback surfaces. See
  * `stories/interactions/Fields.stories.tsx` for why these live apart from the
@@ -579,11 +581,11 @@ export const SnackbarQueueAndDismiss: Story = {
     for (const t of [...snackbarQueue.visibleToasts]) snackbarQueue.close(t.key);
 
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(await screen.findByText("Changes saved")).toBeVisible();
+    await expect(await arrived(screen.findByText("Changes saved"))).toBeVisible();
 
     // maxVisibleToasts is 1: the second replaces the first rather than stacking.
     await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
-    await expect(await screen.findByText("Email archived")).toBeVisible();
+    await expect(await arrived(screen.findByText("Email archived"))).toBeVisible();
     await waitFor(() => expect(screen.queryByText("Changes saved")).toBeNull());
 
     const close = await screen.findByRole("button", { name: /close/i });
@@ -607,7 +609,7 @@ export const SnackbarAutoDismissAndPause: Story = {
 
     // 1. Left alone, it goes away on its own.
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(await screen.findByText("Changes saved")).toBeVisible();
+    await expect(await arrived(screen.findByText("Changes saved"))).toBeVisible();
     await waitFor(
       () => expect(screen.queryByText("Changes saved")).toBeNull(),
       { timeout: SNACKBAR_TIMEOUT + 2000 },

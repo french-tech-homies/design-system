@@ -33,7 +33,7 @@ are its own is listed once: `README.md`, "The kit's own".
 ## Layout
 
 - `components/`, `primitives/`, `adapters/`, `icons.tsx`, `utils.ts`,
-  `render-props.ts`, `index.ts`: the kit, as a project receives it. Imports
+  `render-props.ts`, `motion.ts`, `index.ts`: the kit, as a project receives it. Imports
   between kit files are relative.
 - `tokens/`: the theme (`theme.css`, `theme.v4.css`), the DESIGN.md
   derivation and generator (`design-md.mjs`, `generate-theme.mjs`), the

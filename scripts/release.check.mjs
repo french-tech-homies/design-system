@@ -93,6 +93,7 @@ test("one release label passes; two are refused; `internal` on a kit file is ref
   const internal = judge({ labels: ["internal"], files: ["stories/a.tsx", "tokens/theme.css"] });
   assert.equal(internal.ok, false);
   assert.match(internal.message, /tokens\/theme\.css/);
+  assert.equal(judge({ labels: ["internal"], files: ["motion.ts"] }).ok, false, "a file at the kit's root");
   assert.equal(judge({ labels: ["internal"], files: ["CLAUDE.md", "scripts/a.mjs"] }).ok, true);
 });
 

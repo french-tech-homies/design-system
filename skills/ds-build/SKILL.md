@@ -166,6 +166,18 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
 - **Motion**: `duration-short-1` to `duration-long-4`, `ease-standard`,
   `ease-emphasized` and their `-accelerate` / `-decelerate` forms. Enter with
   `ease-emphasized-decelerate`, exit with `ease-emphasized-accelerate`.
+  - **The rule**: every change a person causes moves once, from its cause.
+    Nothing lasts past 350 ms with its delay, loops or overshoots. Under
+    reduced motion everything is drawn at once, fades included: write
+    `motion-reduce:transition-none` beside each `transition-*` class.
+  - **Four parts may repeat**, to say that something is under way:
+    `LoadingIndicator`, the indeterminate `ProgressIndicator`, `Skeleton` and
+    the loading `Button`'s spinner. All four are still under reduced motion.
+  - **A dialog and a modal side sheet grow out of the control that opened
+    them** and shrink back into it. The kit finds that control by itself: write
+    nothing for it, and open the dialog from the press (`onPress`), since one
+    opened more than 300 ms after it only fades in. Lay no entrance of your
+    own over a kit overlay.
 
 ## Interaction states
 
@@ -292,7 +304,7 @@ and the project's identity lives in the first two.
 | :---------------- | :-------------------------------------------------------------------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------------ |
 | **Tokens**        | the project's `DESIGN.md` and its generated `theme/`                                          | change anything, through `DESIGN.md` (the `ds-theme` skill) | never touches them                                            |
 | **Style modules** | `<kit>/components/field-styles.ts`, the field container behind every text-like field          | edit the file                                                | replaces it, keeping slot and variant names; the edit is put back by hand |
-| **Behaviour**     | every other kit file: the components, `<kit>/utils.ts`, `<kit>/render-props.ts`, `<kit>/icons.tsx` | edit a file, at the price above                              | replaces them, with Material's and accessibility's fixes, keeping no name; the edit is put back by hand |
+| **Behaviour**     | every other kit file: the components, `<kit>/utils.ts`, `<kit>/render-props.ts`, `<kit>/motion.ts`, `<kit>/icons.tsx` | edit a file, at the price above                              | replaces them, with Material's and accessibility's fixes, keeping no name; the edit is put back by hand |
 
 - **A token change is free.** Colours, type, corners, elevation, motion,
   state opacities, dark mode and the component tokens all come from

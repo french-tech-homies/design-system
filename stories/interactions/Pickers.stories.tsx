@@ -13,6 +13,8 @@ import { TimePicker } from "@french-tech-homies/design-system/components/TimePic
 // from Google Fonts while the story runs: its screenshot is drawn offline.
 import michroma from "@fontsource/michroma/files/michroma-latin-400-normal.woff2?url";
 
+import { arrived } from "./motion-reading";
+
 /**
  * Behaviour tests for the date and time pickers. Every story has a `play`
  * function; `npm run test-storybook` runs them in Chromium under both
@@ -64,7 +66,7 @@ export const DockedPicksADay: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const grid = within(dialog).getByRole("grid");
     await expect(grid).toHaveAccessibleName(/June 2026/);
 
@@ -89,7 +91,7 @@ export const DockedKeyboard: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await waitFor(() =>
       expect(
         within(dialog).getByRole("button", { name: /June 15, 2026/ }),
@@ -131,7 +133,7 @@ export const DockedMonthMenu: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
 
     const month = within(dialog).getByRole("button", { name: /choose month/i });
     await userEvent.click(month);
@@ -170,7 +172,7 @@ export const ModalCancelAndOk: Story = {
     const open = canvas.getByRole("button", { name: /open calendar/i });
 
     await userEvent.click(open);
-    let dialog = await screen.findByRole("dialog");
+    let dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: /Saturday, June 20, 2026/ }),
     );
@@ -181,7 +183,7 @@ export const ModalCancelAndOk: Story = {
     await expect(fieldText(canvasElement)).toContain("6/15/2026");
 
     await userEvent.click(open);
-    dialog = await screen.findByRole("dialog");
+    dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: /Saturday, June 20, 2026/ }),
     );
@@ -201,7 +203,7 @@ export const ModalYearGrid: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: /choose year, june 2026/i }),
     );
@@ -231,7 +233,7 @@ export const ModalInputTyped: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Switch to text input" }),
     );
@@ -263,7 +265,7 @@ export const FullscreenSaveAndClose: Story = {
     const open = canvas.getByRole("button", { name: /open calendar/i });
 
     await userEvent.click(open);
-    let dialog = await screen.findByRole("dialog");
+    let dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: /June 22, 2026/ }),
     );
@@ -272,7 +274,7 @@ export const FullscreenSaveAndClose: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
 
     await userEvent.click(open);
-    dialog = await screen.findByRole("dialog");
+    dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: /June 22, 2026/ }),
     );
@@ -296,7 +298,7 @@ export const RangePicksStartAndEnd: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
 
     await userEvent.click(
       within(dialog).getByRole("button", { name: /Monday, June 22, 2026/ }),
@@ -355,7 +357,7 @@ export const TodaySelectedIsRead: Story = {
       const opener = canvas.getAllByRole("button", { name: /open calendar/i })[index];
       if (!opener) throw new Error("no calendar button");
       await userEvent.click(opener);
-      const dialog = await screen.findByRole("dialog");
+      const dialog = await arrived(screen.findByRole("dialog"));
       const cell = await waitFor(() => {
         const found = dialog.querySelector("[data-today][data-selected]");
         if (!found) throw new Error("today is not drawn as selected");
@@ -384,7 +386,7 @@ export const RangeInputReversed: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const end = within(dialog).getAllByRole("spinbutton", { name: /day/i })[1]!;
     await userEvent.click(end);
     await userEvent.keyboard("10");
@@ -411,7 +413,7 @@ export const DockedClearsHelperText: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const helper = canvas.getByText("MM/DD/YYYY").getBoundingClientRect();
     const popover = dialog.closest("[data-slot=date-picker-popover]")!;
     await waitFor(() =>
@@ -439,7 +441,7 @@ export const ModalInvalidDraft: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const ok = within(dialog).getByRole("button", { name: "OK" });
     await expect(ok).toBeDisabled();
     // The calendar opens on June, the first month the minimum allows.
@@ -468,7 +470,7 @@ export const RangeScrollsBack: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const list = dialog.querySelector<HTMLElement>(
       "[data-slot=date-range-picker-months]",
     )!;
@@ -521,7 +523,7 @@ export const RangeGrowsFromItsWindow: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const list = dialog.querySelector<HTMLElement>(
       "[data-slot=date-range-picker-months]",
     )!;
@@ -579,7 +581,7 @@ export const RangeKeyboardPastTheEnd: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /open calendar/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const list = dialog.querySelector<HTMLElement>(
       "[data-slot=date-range-picker-months]",
     )!;
@@ -656,7 +658,7 @@ export const TimeDialKeyboard: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /alarm/i }));
-    const dialog = await screen.findByRole("dialog", { name: "Select time" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Select time" }));
     await expect(
       within(dialog).getByRole("button", { name: "Hour 7 of 12" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -703,7 +705,7 @@ export const TimeDialPointer: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /alarm/i }));
-    const dialog = await screen.findByRole("dialog", { name: "Select time" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Select time" }));
     const dial = dialog.querySelector<HTMLElement>("[data-slot=time-picker-dial]")!;
     const three = within(dialog)
       .getByRole("button", { name: "Hour 3 of 12" })
@@ -741,7 +743,7 @@ export const TimePeriod: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /alarm/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const group = within(dialog).getByRole("radiogroup", { name: "AM or PM" });
     await expect(within(group).getByRole("radio", { name: "AM" })).toBeChecked();
     await userEvent.click(within(group).getByRole("radio", { name: "PM" }));
@@ -764,7 +766,7 @@ export const Time24h: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /start/i }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await expect(within(dialog).queryByRole("radiogroup")).toBeNull();
     within(dialog).getByRole("button", { name: "Hour 13 of 24" }).focus();
     await userEvent.keyboard("{Enter}");
@@ -789,11 +791,11 @@ export const TimeInputTyped: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: /alarm/i });
     await userEvent.click(trigger);
-    let dialog = await screen.findByRole("dialog");
+    let dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Toggle input picker" }),
     );
-    dialog = await screen.findByRole("dialog", { name: "Enter time" });
+    dialog = await arrived(screen.findByRole("dialog", { name: "Enter time" }));
     const hour = within(dialog).getByRole("spinbutton", { name: /hour/i });
     await expect(hour).toHaveFocus();
     await userEvent.keyboard("0930");
@@ -805,7 +807,7 @@ export const TimeInputTyped: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(new Time(9, 30));
 
     await userEvent.click(trigger);
-    dialog = await screen.findByRole("dialog");
+    dialog = await arrived(screen.findByRole("dialog"));
     within(dialog).getByRole("button", { name: "Hour 3 of 12" }).focus();
     await userEvent.keyboard("{Enter}{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -846,7 +848,7 @@ export const TimeMaterialSizes: Story = {
     const material = globals.preset !== "editorial";
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /alarm/i }));
-    let dialog = await screen.findByRole("dialog", { name: "Select time" });
+    let dialog = await arrived(screen.findByRole("dialog", { name: "Select time" }));
     await document.fonts.ready;
     for (const { box, digits } of timeBoxes(dialog)) {
       if (material) {
@@ -864,7 +866,7 @@ export const TimeMaterialSizes: Story = {
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Toggle input picker" }),
     );
-    dialog = await screen.findByRole("dialog", { name: "Enter time" });
+    dialog = await arrived(screen.findByRole("dialog", { name: "Enter time" }));
     for (const name of [/hour/i, /minute/i]) {
       const field = within(dialog).getByRole("spinbutton", { name });
       const { width, height } = field.getBoundingClientRect();
@@ -912,7 +914,7 @@ export const TimeWideDisplayFace: Story = {
     );
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /alarm/i }));
-    let dialog = await screen.findByRole("dialog", { name: "Select time" });
+    let dialog = await arrived(screen.findByRole("dialog", { name: "Select time" }));
     await document.fonts.ready;
     for (const { box, digits } of timeBoxes(dialog)) {
       // The face is wide enough to matter: wider than Material's box.
@@ -926,7 +928,7 @@ export const TimeWideDisplayFace: Story = {
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Toggle input picker" }),
     );
-    dialog = await screen.findByRole("dialog", { name: "Enter time" });
+    dialog = await arrived(screen.findByRole("dialog", { name: "Enter time" }));
     await document.fonts.load("45px Michroma");
     for (const name of [/hour/i, /minute/i]) {
       await expect(
@@ -958,7 +960,7 @@ export const TimeWideDisplayFaceHorizontal: Story = {
     );
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /alarm/i }));
-    const dialog = await screen.findByRole("dialog", { name: "Select time" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Select time" }));
     await document.fonts.ready;
     const [hour, minute] = timeBoxes(dialog);
     for (const { box, digits } of [hour!, minute!]) {

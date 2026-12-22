@@ -49,7 +49,7 @@ const menuStyles = tv({
       "min-w-(--trigger-width) rounded-shape-extra-small bg-surface-container py-2 shadow-elevation-2",
       "data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:duration-short-4 data-entering:ease-emphasized-decelerate",
       "data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:duration-short-3",
-      "motion-reduce:data-entering:animate-none motion-reduce:data-exiting:animate-none",
+      "motion-reduce:transition-none motion-reduce:data-entering:animate-none motion-reduce:data-exiting:animate-none",
     ],
     listBox: "max-h-[inherit] overflow-auto outline-none",
   },

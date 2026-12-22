@@ -10,7 +10,6 @@ import {
   waitFor,
   within,
 } from "storybook/test";
-import { commands } from "vitest/browser";
 
 import BottomSheet from "@french-tech-homies/design-system/components/BottomSheet";
 import Button from "@french-tech-homies/design-system/components/Button";
@@ -44,13 +43,6 @@ import {
 } from "@french-tech-homies/design-system/components/Tooltip";
 
 import { motionMisses } from "./motion-reading";
-
-declare module "vitest/browser" {
-  interface BrowserCommands {
-    /** `vitest.config.ts`. */
-    reducedMotion: (on: boolean) => Promise<void>;
-  }
-}
 
 /**
  * How the kit's overlays come and go (`motion.ts`): a dialog and a modal side
@@ -740,13 +732,13 @@ export const MotionReaderRefuses: Story = {
   play: async ({ canvasElement }) => {
     /** What the reader says of an element drawn with `style`, inline: a
         preset's own durations are shorter. */
-    const read = (style: string, slot?: string) => {
+    const read = (style: string, slot?: string, reduced = false) => {
       const el = document.createElement("div");
       el.style.cssText = style;
       if (slot) el.dataset.slot = slot;
       canvasElement.append(el);
       try {
-        return motionMisses(el);
+        return motionMisses(el, { reduced });
       } finally {
         el.remove();
       }
@@ -768,13 +760,11 @@ export const MotionReaderRefuses: Story = {
     await expect(read("transition: opacity 300ms")).toEqual([]);
     await expect(read(endless, "skeleton")).toEqual([]);
 
-    await commands.reducedMotion(true);
-    try {
-      await refused(read("transition: opacity 50ms"), /reduced motion/);
-      await refused(read(endless, "skeleton"), /reduced motion/);
-      await expect(read("transition: none")).toEqual([]);
-    } finally {
-      await commands.reducedMotion(false);
-    }
+    await refused(
+      read("transition: opacity 50ms", undefined, true),
+      /reduced motion/,
+    );
+    await refused(read(endless, "skeleton", true), /reduced motion/);
+    await expect(read("transition: none", undefined, true)).toEqual([]);
   },
 };

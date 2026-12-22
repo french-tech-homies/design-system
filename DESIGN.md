@@ -78,3 +78,32 @@ both schemes.
 One family, Inter, on Material's 15-role scale at Material's own sizes,
 weights and tracking. The file writes only the family; a DESIGN.md that
 writes no type at all gets Roboto from the generator.
+
+## Motion
+
+Every change a person causes moves once, from its cause. Nothing moves by
+itself.
+
+- **Short.** Nothing lasts past 350 ms with its delay, loops or overshoots.
+- **Still when asked.** Under `prefers-reduced-motion: reduce` everything is
+  drawn at once, fades included.
+- **Four exceptions, by name.** LoadingIndicator, the indeterminate
+  ProgressIndicator, Skeleton and the loading Button's spinner repeat, because
+  the movement is what says that something is under way. All four are still
+  under reduced motion.
+
+A dialog and a modal side sheet grow out of the control that opened them, over
+300 ms (`medium-2`, `emphasized-decelerate`), and shrink back into it over
+200 ms (`short-4`, `emphasized-accelerate`). With no such control a basic
+dialog fades and zooms in slightly, a full-screen one fades, and a side sheet
+slides from its edge. A bottom sheet, a navigation drawer and a search view
+keep their own slide or fade, over the same times. A tooltip takes 150 ms.
+The lists and cards that open beside a control (a select's options, a docked
+calendar, a preview card) do not follow these times yet.
+
+Where this departs from Material:
+
+- **A basic dialog grows from its control.** Material gives that to a
+  full-screen dialog and to a sheet (a container transform), and a basic
+  dialog a plain enter and exit.
+- **Reduced motion drops the fades too.** Material keeps subtle ones.

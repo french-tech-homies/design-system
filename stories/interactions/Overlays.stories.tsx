@@ -38,6 +38,8 @@ import {
   PreviewTrigger,
 } from "@french-tech-homies/design-system/components/PreviewTrigger";
 
+import { arrived } from "./motion-reading";
+
 /**
  * Behaviour tests for everything that opens over the page. What matters here
  * is the contract every overlay owes a keyboard user: Escape closes it, focus
@@ -83,7 +85,7 @@ export const ModalDialogEscapeReturnsFocus: Story = {
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
 
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveTextContent("Delete this table?");
     // Focus moved into the dialog.
@@ -103,7 +105,7 @@ export const ModalDialogActionCloses: Story = {
     const trigger = canvas.getByRole("button", { name: /delete table/i });
 
     await userEvent.click(trigger);
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: /cancel/i }),
     );
@@ -164,7 +166,7 @@ export const ModalDialogHoldsWhileARequestRuns: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Delete account" }),
     );
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const content = dialog.querySelector("[data-slot=dialog-content]")!;
     await expect(content.getBoundingClientRect().width).toBeLessThanOrEqual(
       560,
@@ -235,7 +237,7 @@ export const ModalDialogWithAFormKeepsItsActions: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Rename the folder" }),
     );
-    const dialog = await screen.findByRole("dialog", { name: "Rename" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Rename" }));
     await expect(
       within(dialog).getByRole("heading", { name: "Rename" }),
     ).toBeVisible();
@@ -292,10 +294,10 @@ function ModalHarness() {
  * `data-slot="modal-overlay"`, the panel `data-slot="modal"`, and the panel is
  * inside the scrim — closing removes both.
  *
- * The exit *animation* is deliberately not asserted: `tw-animate-css` honours
- * `prefers-reduced-motion`, which a headless run has on, so React Aria
- * unmounts immediately there and any `data-exiting` assertion would be
- * testing the runner rather than the kit.
+ * How it comes and goes is not asserted here: the panel grows out of its
+ * button and shrinks back into it, which `Motion.stories.tsx` reads frame by
+ * frame. A headless run asks for no reduced motion, so the exit does play, and
+ * the scrim is waited for.
  */
 export const ModalScrimAndPanel: Story = {
   render: () => <ModalHarness />,
@@ -308,7 +310,7 @@ export const ModalScrimAndPanel: Story = {
     ).toBeNull();
 
     await userEvent.click(trigger);
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     const overlay = document.querySelector<HTMLElement>(
       '[data-slot="modal-overlay"]',
     );
@@ -377,7 +379,7 @@ export const EscapeLeavesAListWhoseSelectionStays: Story = {
   play: async ({ canvasElement }) => {
     const opener = within(canvasElement).getByRole("button", { name: "Open folders" });
     await userEvent.click(opener);
-    const sheet = await screen.findByRole("dialog", { name: "Folders" });
+    const sheet = await arrived(screen.findByRole("dialog", { name: "Folders" }));
     within(sheet).getByRole("row", { name: /Finance/ }).focus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -423,7 +425,7 @@ export const ModalSideSheetFitsAPhone: Story = {
       await userEvent.click(
         within(canvasElement).getByRole("button", { name: "Open the member" }),
       );
-      const sheet = await screen.findByRole("dialog", { name: "Member details" });
+      const sheet = await arrived(screen.findByRole("dialog", { name: "Member details" }));
       await waitFor(async () => {
         const box = sheet.getBoundingClientRect();
         await expect(Math.round(box.right)).toBe(400);
@@ -711,7 +713,7 @@ export const TooltipOnFocus: Story = {
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
     await expect(
-      await screen.findByText("Scans in the last 7 days"),
+      await arrived(screen.findByText("Scans in the last 7 days")),
     ).toBeVisible();
 
     const tooltip = screen.getByRole("tooltip");
@@ -741,7 +743,7 @@ export const TooltipArrowWhenAsked: Story = {
   ),
   play: async () => {
     await userEvent.tab();
-    const tooltip = await screen.findByRole("tooltip");
+    const tooltip = await arrived(screen.findByRole("tooltip"));
     const arrows = tooltip.querySelectorAll('[data-slot="tooltip-arrow"]');
     await expect(arrows).toHaveLength(1);
     await expect(arrows[0]).toHaveClass("fill-primary");
@@ -827,7 +829,7 @@ export const TooltipVariantAskedForIsDrawn: Story = {
 
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Rich" })).toHaveFocus();
-    const rich = await screen.findByRole("tooltip");
+    const rich = await arrived(screen.findByRole("tooltip"));
     await expect(rich).toHaveAttribute("data-variant", "rich");
     await expect(rich).toHaveTextContent("Scans in the last 7 days");
     const content = rich.querySelector('[data-slot="tooltip-content"]');
@@ -867,7 +869,7 @@ export const TooltipCornerPlacement: Story = {
     const trigger = canvas.getByRole("button");
 
     await userEvent.tab();
-    const tooltip = await screen.findByRole("tooltip");
+    const tooltip = await arrived(screen.findByRole("tooltip"));
     await waitFor(() =>
       expect(tooltip).toHaveAttribute("data-placement", "bottom"),
     );
@@ -922,7 +924,7 @@ export const TooltipOnFocusableReadsRows: Story = {
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
 
-    const tooltip = await screen.findByRole("tooltip");
+    const tooltip = await arrived(screen.findByRole("tooltip"));
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toHaveAttribute("data-variant", "rich");
     await expect(trigger).toHaveAttribute("aria-describedby", tooltip.id);
@@ -996,7 +998,7 @@ export const AlertDialogDoesNotLightDismiss: Story = {
     const trigger = canvas.getByRole("button", { name: /delete your account/i });
 
     await userEvent.click(trigger);
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await arrived(screen.findByRole("alertdialog"));
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute("data-role", "alertdialog");
 
@@ -1111,7 +1113,7 @@ export const BottomSheetHandleIsFirstAndCycles: Story = {
       canvas.getByRole("button", { name: /photo actions/i }),
     );
 
-    const dialog = await screen.findByRole("dialog", { name: "Photo actions" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Photo actions" }));
     await waitFor(() =>
       expect(dialog.contains(document.activeElement)).toBe(true),
     );
@@ -1187,7 +1189,7 @@ export const BottomSheetNotDismissableKeepsScrim: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: /photo actions/i }),
     );
-    const dialog = await screen.findByRole("dialog", { name: "Photo actions" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Photo actions" }));
 
     const overlay = document.querySelector<HTMLElement>(
       '[data-slot="bottom-sheet-overlay"]',
@@ -1214,7 +1216,7 @@ export const BottomSheetReopensAtItsOpeningHeight: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: /photo actions/i });
     await userEvent.click(trigger);
-    let dialog = await screen.findByRole("dialog", { name: "Photo actions" });
+    let dialog = await arrived(screen.findByRole("dialog", { name: "Photo actions" }));
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Drag handle" }),
     );
@@ -1226,7 +1228,7 @@ export const BottomSheetReopensAtItsOpeningHeight: Story = {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
     await userEvent.click(trigger);
-    dialog = await screen.findByRole("dialog", { name: "Photo actions" });
+    dialog = await arrived(screen.findByRole("dialog", { name: "Photo actions" }));
     await expect(dialog).toHaveAttribute("data-height", "partial");
     await expect(
       within(dialog).queryByRole("button", { name: "Close" }),
@@ -1241,7 +1243,7 @@ export const BottomSheetSingleHeightHandleCloses: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: /photo actions/i });
     await userEvent.click(trigger);
-    const dialog = await screen.findByRole("dialog", { name: "Photo actions" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Photo actions" }));
 
     await userEvent.tab();
     await expect(
@@ -1265,7 +1267,7 @@ export const BottomSheetNamedDialog: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: /photo actions/i }),
     );
-    const dialog = await screen.findByRole("dialog", { name: "Photo actions" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Photo actions" }));
     await expect(dialog).toHaveAttribute("data-slot", "bottom-sheet");
     await expect(dialog).toHaveAttribute("data-variant", "modal");
     await expect(bottomSheet()).toBe(dialog);
@@ -1282,7 +1284,7 @@ export const BottomSheetNamedByAriaLabel: Story = {
       canvas.getByRole("button", { name: /photo actions/i }),
     );
     await expect(
-      await screen.findByRole("dialog", { name: "Sort files" }),
+      await arrived(screen.findByRole("dialog", { name: "Sort files" })),
     ).toBeVisible();
   },
 };
@@ -1388,9 +1390,9 @@ export const PopoverOpensKeepsFocusAndReturnsIt: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     await userEvent.keyboard("{Enter}");
-    const dialog = await screen.findByRole("dialog", {
+    const dialog = await arrived(screen.findByRole("dialog", {
       name: "Rename the file",
-    });
+    }));
     await expect(dialog).not.toHaveAttribute("aria-modal", "true");
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
 
@@ -1405,7 +1407,7 @@ export const PopoverOpensKeepsFocusAndReturnsIt: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
 
     await userEvent.keyboard("{Enter}");
-    const again = await screen.findByRole("dialog");
+    const again = await arrived(screen.findByRole("dialog"));
     await userEvent.click(within(again).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(trigger).toHaveFocus());

@@ -34,6 +34,8 @@ import {
   SearchViewItem,
 } from "@french-tech-homies/design-system/components/Search";
 
+import { arrived } from "./motion-reading";
+
 /**
  * Behaviour tests for the navigation family. A navigation bar is not a tab
  * set: Tab moves between destinations (the spec's own keyboard table), Space
@@ -313,7 +315,7 @@ export const ModalDrawerTrapsAndReturnsFocus: Story = {
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
 
-    const dialog = await screen.findByRole("dialog", { name: "Venue" });
+    const dialog = await arrived(screen.findByRole("dialog", { name: "Venue" }));
     await expect(dialog).toBeVisible();
     await waitFor(() =>
       expect(dialog.contains(document.activeElement)).toBe(true),
@@ -329,7 +331,7 @@ export const ModalDrawerTrapsAndReturnsFocus: Story = {
 
     // Choosing a destination also closes it.
     await userEvent.click(trigger);
-    const reopened = await screen.findByRole("dialog", { name: "Venue" });
+    const reopened = await arrived(screen.findByRole("dialog", { name: "Venue" }));
     await userEvent.click(
       within(reopened).getByRole("button", { name: "Menus" }),
     );
@@ -805,9 +807,9 @@ export const SearchViewFiltersAndChooses: Story = {
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    const dialog = await screen.findByRole("dialog", {
+    const dialog = await arrived(screen.findByRole("dialog", {
       name: "Search the garden shop",
-    });
+    }));
     const box = within(dialog).getByRole("searchbox");
     await waitFor(() => expect(box).toHaveFocus());
     await expect(within(dialog).getAllByRole("option")).toHaveLength(4);
@@ -834,7 +836,7 @@ export const SearchViewFiltersAndChooses: Story = {
 
     // Escape empties the field first, then closes.
     await userEvent.keyboard("{Enter}");
-    const again = await screen.findByRole("dialog");
+    const again = await arrived(screen.findByRole("dialog"));
     const field = within(again).getByRole("searchbox");
     await waitFor(() => expect(field).toHaveFocus());
     await expect(field).toHaveValue("pla");
@@ -861,7 +863,7 @@ export const SearchViewEmptyStateAndSubmit: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Search the garden shop" }),
     );
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await waitFor(() =>
       expect(within(dialog).getByRole("searchbox")).toHaveFocus(),
     );
@@ -891,7 +893,7 @@ export const SearchViewFullScreenBackCloses: Story = {
       name: "Search the garden shop",
     });
     await userEvent.click(trigger);
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await arrived(screen.findByRole("dialog"));
     await waitFor(() =>
       expect(within(dialog).getByRole("searchbox")).toHaveFocus(),
     );

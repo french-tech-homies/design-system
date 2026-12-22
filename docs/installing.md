@@ -279,7 +279,8 @@ Exclude them, with the path from your entry CSS to the copy (here
 
 They go below every `@import`. `tokens/` is excluded as a source of class
 names only: its stylesheets still reach the build through your `@import`
-lines. Do not exclude `utils.ts`: it holds `focusRing`'s classes. Its
+lines. Do not exclude `motion.ts`, which holds the overlays' motion, nor
+`utils.ts`, which holds `focusRing`'s classes. The latter's
 tailwind-merge configuration names four class groups as strings, so the scan
 emits `.rounded-t`, `.rounded-l`, `.rounded-r` and `.rounded-b` (about 300
 bytes) whether or not you use them. They are harmless.

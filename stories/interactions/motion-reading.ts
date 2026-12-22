@@ -13,7 +13,8 @@
  * exists only under a hover, or in a part no story shows, is not read.
  *
  * Used two ways: `.storybook/motion.setup.ts` asks it of every story, and a
- * `play` function asks it of what it opened (`motionMisses`).
+ * `play` function asks it of what it opened (`motionMisses`). A `play` that
+ * reads an overlay at rest waits for its entrance with `arrived`.
  */
 import { describeControl } from "./visible-focus";
 
@@ -112,10 +113,14 @@ const pauseSheets = () =>
 
 /**
  * Everything in `root` that breaks the rule, each by a line that names it.
- * The page is left as it was found.
+ * `reduced` says that the browser was asked for reduced motion, where nothing
+ * may move: it is said and not asked of `matchMedia`, which a story may stand
+ * in for. The page is left as it was found.
  */
-export function motionMisses(root: Element = document.body): string[] {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+export function motionMisses(
+  root: Element = document.body,
+  { reduced = false }: { reduced?: boolean } = {},
+): string[] {
   const misses = new Set<string>();
   const read = (el: Element, state = "") => {
     const mayLoop = el.closest(MAY_LOOP) !== null;
@@ -154,4 +159,29 @@ export function motionMisses(root: Element = document.body): string[] {
     for (const sheet of paused) sheet.disabled = false;
   }
   return [...misses];
+}
+
+const frame = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/**
+ * What was found, once the entrance it is part of has ended: its box is then
+ * the one it rests in, and it can be seen.
+ *
+ *   const dialog = await arrived(screen.findByRole("dialog"));
+ */
+export async function arrived<T extends Element>(found: Promise<T>) {
+  const el = await found;
+  for (;;) {
+    // An overlay is placed in one frame and set off in the next.
+    await frame();
+    await frame();
+    const moving: Animation[] = [];
+    for (let at: Element | null = el; at; at = at.parentElement)
+      moving.push(
+        ...at.getAnimations().filter((a) => a instanceof CSSTransition),
+      );
+    if (!moving.length && !el.closest("[data-entering]")) return el;
+    await Promise.allSettled(moving.map((a) => a.finished));
+  }
 }

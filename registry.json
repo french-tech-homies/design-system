@@ -331,6 +331,27 @@
       }
     },
     {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Overlay motion",
+      "description": "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, the others slide or fade, and nothing moves under reduced motion (client-only).",
+      "registryDependencies": [
+        "@ds/license"
+      ],
+      "files": [
+        {
+          "path": "motion.ts",
+          "type": "registry:lib",
+          "target": "@ui/ds/motion.ts"
+        }
+      ],
+      "meta": {
+        "kit": "french-tech-homies/design-system",
+        "version": "0.12.0",
+        "license": "MIT"
+      }
+    },
+    {
       "name": "icons",
       "type": "registry:lib",
       "title": "Icon contract",
@@ -1052,6 +1073,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/license"
       ],
       "files": [
@@ -1127,6 +1149,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/icon-button",
         "@ds/typography",
@@ -1156,6 +1179,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/icon-button",
         "@ds/typography",
@@ -1184,6 +1208,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/typography",
         "@ds/license"
       ],
@@ -1266,6 +1291,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/license"
@@ -1372,6 +1398,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/license"
@@ -1429,6 +1456,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/state-layer",
         "@ds/typography",
@@ -2260,6 +2288,7 @@
       "registryDependencies": [
         "@ds/utils",
         "@ds/render-props",
+        "@ds/motion",
         "@ds/icons",
         "@ds/typography",
         "@ds/state-layer",

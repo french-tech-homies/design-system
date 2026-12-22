@@ -50,7 +50,7 @@ afterEach(async (context) => {
   const misses = motionMisses();
   await commands.reducedMotion(true);
   try {
-    misses.push(...motionMisses());
+    misses.push(...motionMisses(document.body, { reduced: true }));
   } finally {
     await commands.reducedMotion(false);
   }

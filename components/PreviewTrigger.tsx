@@ -49,7 +49,7 @@ const styles = tv({
     "max-w-[min(28rem,calc(100vw-2rem))] p-4 outline-hidden",
     "data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:duration-medium-2 data-entering:ease-emphasized-decelerate",
     "data-exiting:animate-out data-exiting:fade-out-0 data-exiting:duration-short-4",
-    "motion-reduce:data-entering:animate-none motion-reduce:data-exiting:animate-none",
+    "motion-reduce:transition-none motion-reduce:data-entering:animate-none motion-reduce:data-exiting:animate-none",
   ],
 });
 

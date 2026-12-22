@@ -77,7 +77,11 @@ matter and one CSS block.
 - **`## Reference CSS`** in the body: elevation (a glow instead of a shadow, a
   hairline, `none`), state layer opacities, easings, durations, and
   `--md3-dark-mode: class` or `system`, and the component tokens a departure
-  points at another role (below).
+  points at another role (below). `medium-2` times a dialog, a sheet, a drawer
+  and a search view as they open, `short-4` as they close: keep every duration
+  a component uses at 350 ms or less, and every easing free of overshoot. That
+  is the kit's motion rule, and nothing checks it in a project. Reduced motion
+  needs nothing here: the kit then draws everything at once.
 - **`## Where we differ from Material`** in the body: Material gives a project
   a structure (which part does which job, its anatomy, its states, which role
   goes on which surface) and a default look. Keep the first and make the
@@ -226,7 +230,8 @@ are relative to the entry CSS; here it is `src/index.css`):
   `<kit>/RELEASE.json`, `<kit>/changed.mjs`, `<kit>/LICENSE`, and the
   `releases` folder beside them where an adapter or the preset brought one.
   The theme files still reach the build through the imports. Leave
-  `<kit>/utils.ts` scanned: it holds the focus ring's classes.
+  `<kit>/utils.ts` and `<kit>/motion.ts` scanned: they hold the focus ring's
+  classes and the overlays' motion.
 
 Build the project, then look at it in both schemes.
 

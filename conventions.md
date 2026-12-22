@@ -83,8 +83,16 @@ Other scales, one utility family each:
   chips `small`, cards `medium`, dialogs `extra-large`.
 - Elevation: `shadow-elevation-1` … `shadow-elevation-5`.
 - Motion: `duration-short-1 … duration-long-4`, `ease-standard*`,
-  `ease-emphasized*`. Enter with `emphasized-decelerate`, exit with
-  `emphasized-accelerate`/`short-4`.
+  `ease-emphasized*`. The rule is `DESIGN.md`, "Motion": a change moves once,
+  from its cause, for at most 350 ms with its delay, with no loop and no
+  overshoot; under reduced motion everything is drawn at once. So **every
+  `transition*` class carries `motion-reduce:transition-none`**, under the same
+  variant where it is under one, or is itself under `motion-safe:`. Enter with
+  `emphasized-decelerate` over `medium-2`, exit with `emphasized-accelerate`
+  over `short-4`. An overlay takes its classes from `motion.ts`, and one that
+  is a dialog or a sheet beside the page grows from its trigger through
+  `MorphLayer`. The story tests read this from every story
+  (`docs/catalog-and-tests.md`, "Motion").
 - State: `state-opacity-{hover,focus,pressed,dragged}` (8/10/10/16 %, read from
   `--md-sys-state-*`); `opacity-38` disabled content, `/12` disabled
   containers. Never Tailwind's numeric `opacity-8` for a state layer — it
@@ -151,7 +159,7 @@ is invited to touch only the first two:
   variant names are API**: renaming or
   removing one is a breaking change, changing what a slot contains is not.
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
-  `icons.tsx`. An update replaces them and promises no name in them. An app's
+  `motion.ts`, `icons.tsx`. An update replaces them and promises no name in them. An app's
   edit of one is allowed, priced and rarely needed; an app that needs
   different behaviour is better served by its own component on React Aria
   beside the kit.
