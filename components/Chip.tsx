@@ -39,8 +39,9 @@ const styles = tv({
       pressArea.own,
     ],
     // The row clips what does not fit, and not the root: the root would cut
-    // the area that keeps a press as the chip dips.
-    row: "relative flex h-full min-w-0 items-center overflow-hidden",
+    // the area that keeps a press as the chip dips. A pixel wider than its
+    // content on each side, or it shaves the last letter.
+    row: "relative -mx-px flex h-full min-w-0 items-center overflow-hidden px-px",
     stateLayer: [
       "absolute inset-0 rounded-[inherit] transition motion-reduce:transition-none pointer-events-none",
       "opacity-0 group-hover/chip:state-opacity-hover group-data-focus-visible/chip:state-opacity-focus group-data-pressed/chip:state-opacity-pressed group-data-dragging/chip:state-opacity-dragged",

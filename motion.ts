@@ -172,9 +172,10 @@ function writeFrom(
   const box = control.getBoundingClientRect();
   // The control's resting size about its centre, so that one drawn smaller
   // while it is pressed does not shrink the start. `offset*` rounds to whole
-  // pixels: a control drawn at its own size keeps its exact one.
+  // pixels, so by half of one at most: a control drawn that close to it is at
+  // its own size, and keeps its exact one.
   const resting = (offset: number, drawn: number) =>
-    offset && Math.abs(offset - drawn) >= 1 ? offset : drawn;
+    offset && Math.abs(offset - drawn) > 0.5 ? offset : drawn;
   const w = resting(control.offsetWidth, box.width);
   const h = resting(control.offsetHeight, box.height);
   // The panel's by `offset*`, which its own transform does not change.
