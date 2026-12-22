@@ -2,14 +2,25 @@
 
 - **No ripple.** MD3's press ripple is approximated by the state-layer opacity
   alone. Deliberate: it keeps every control free of JS animation.
-- **No animation library.** Modal, ModalDialog, the modal SideSheet and the
-  modal BottomSheet animate through React Aria's `data-entering` /
-  `data-exiting` states plus `tw-animate-css`; the standard SideSheet
+- **No animation library.** Modal, ModalDialog, the modal sheets, the
+  NavigationDrawer, Search and Tooltip move by CSS transitions on React Aria's
+  `data-entering` / `data-exiting` states, and Snackbar by one from
+  `@starting-style`, their classes in `motion.ts`. `tw-animate-css` still
+  draws the pop-ups: the lists of Select, ComboBox and PhoneField, the docked
+  date picker and the preview card. The standard SideSheet
   collapses via a `grid-template-columns: 1fr → 0fr` transition, and the
   standard BottomSheet slides on a `transform` transition. Render them
   unconditionally and drive with `isOpen` — React Aria keeps the element
   mounted through the exit. ProgressIndicator and LoadingIndicator carry their
   keyframes in a `<style>` of their own.
+- **A dialog grows out of the control that opened it**, and so does a modal
+  side sheet. A caller drives a dialog with `isOpen` and says nothing of a
+  trigger, so the kit finds it: `motion.ts` keeps the last press (pointer
+  down, Enter or Space), and a panel that opens while it is held, or within
+  300 ms of its end, takes its control. Later than that, something else opened
+  the dialog. As the panel mounts and as it leaves, `MorphLayer` measures both
+  boxes and writes the transform on the panel; the classes do the rest. A
+  control that is gone, hidden or scrolled away is not gone back to.
 - **Snackbars are a global queue, not a hook.** `snackbar(text, options)`
   works from any module (a mutation callback, a store); `<SnackbarRegion />`
   renders once per layout. One snackbar at a time, the newest replacing the

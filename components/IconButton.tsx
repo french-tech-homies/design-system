@@ -27,7 +27,7 @@ const styles = tv({
   slots: {
     base: [
       focusRing(),
-      "relative inline-flex shrink-0 items-center justify-center rounded-shape-full transition-all duration-short-4 ease-standard p-0",
+      "relative inline-flex shrink-0 items-center justify-center rounded-shape-full transition-all motion-reduce:transition-none duration-short-4 ease-standard p-0",
     ],
     // Positioned, so a badge is anchored on the icon's corner.
     icon: "relative inline-flex",

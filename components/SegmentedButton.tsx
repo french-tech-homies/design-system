@@ -24,12 +24,12 @@ const segmentStyles = tv({
       // the inner ones square.
       "group/segment relative flex h-10 min-w-12 flex-1 basis-0 items-center justify-center px-3",
       "border border-outline text-on-surface rounded-none not-first:-ms-px first:rounded-s-shape-full last:rounded-e-shape-full",
-      "transition-colors duration-short-4 ease-standard data-focus-visible:z-10",
+      "transition-colors motion-reduce:transition-none duration-short-4 ease-standard data-focus-visible:z-10",
       // A 40dp segment answers over Material's 48dp target.
       "before:absolute before:inset-x-0 before:top-1/2 before:h-12 before:-translate-y-1/2 before:content-['']",
     ],
     stateLayer: [
-      "absolute inset-0 rounded-[inherit] pointer-events-none bg-on-surface opacity-0 transition-opacity",
+      "absolute inset-0 rounded-[inherit] pointer-events-none bg-on-surface opacity-0 transition-opacity motion-reduce:transition-none",
       "group-hover/segment:state-opacity-hover group-data-focus-visible/segment:state-opacity-focus group-data-pressed/segment:state-opacity-pressed",
     ],
     content: "relative flex min-w-0 items-center gap-2",

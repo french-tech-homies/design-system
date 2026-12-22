@@ -127,6 +127,33 @@ arrow keys passed both.
 The walk is `.storybook/focus.setup.ts`. It adds about two thirds to the
 suite's time.
 
+### Motion — nothing outlasts the rule
+
+What each story would animate is read once it has played, under both presets
+and twice: as it is, and under `prefers-reduced-motion: reduce`. Read are the
+computed transition and animation of every element, of its `::before` and
+`::after`, and of what an overlay does as it leaves. A story fails, naming the
+element, on a change that lasts past 350 ms with its delay, that repeats or
+that overshoots, and on anything that would still move under reduced motion.
+The rule is `DESIGN.md`, "Motion". Each read first proves that it can see, on
+a 400 ms transition of its own: a style sheet that stopped every transition
+would otherwise pass every story.
+
+- **Four parts may repeat**, and are named by `data-slot` in the reader:
+  `loading-indicator`, `progress-indicator` with no value, `skeleton` and
+  `button-spinner`. Under reduced motion they are held to the rule as well.
+- **A story that moves longer on purpose** carries the tag `no-motion-check`
+  and its reason in `parameters.motion.reason`: the demonstrations of the
+  duration tokens.
+- **What is not read**: a part no story leaves on the page, a transition
+  written under a hover alone, and what `tw-animate-css` draws, which the
+  catalog does not load.
+- **What a dialog's frames are** is asked by the tests of
+  `MD3/Interactions/Motion`, which hold the first and the last.
+
+The check is `.storybook/motion.setup.ts`, and its reader
+`stories/interactions/motion-reading.ts`.
+
 ### Screenshots — every story has a baseline
 
 ```bash

@@ -93,6 +93,12 @@ function Row({
 
 /** Twelve named durations, 50 ms → 600 ms. Hover to run each. */
 export const Durations: Story = {
+  tags: ["no-motion-check"],
+  parameters: {
+    motion: {
+      reason: "shows every duration token, those longer than the kit's 350 ms too",
+    },
+  },
   render: () => (
     <div className="bg-surface [container-type:inline-size] p-4">
       {(Object.keys(tokens.motion.duration) as Duration[]).map((d) => (
@@ -109,6 +115,10 @@ export const Durations: Story = {
 
 /** Six easing curves, all at duration-long-2 (500 ms) so the shape shows. */
 export const Easing: Story = {
+  tags: ["no-motion-check"],
+  parameters: {
+    motion: { reason: "runs each curve over 500 ms, slow enough to be seen" },
+  },
   render: () => (
     <div className="bg-surface [container-type:inline-size] p-4">
       {(Object.keys(tokens.motion.easing) as Easing[]).map((e) => (
@@ -135,7 +145,7 @@ export const EnterExit: Story = {
         Hover the card to preview the enter curve; move away for the exit.
       </Body>
       <div className="group bg-surface-container-low rounded-shape-large flex h-40 w-80 items-center justify-center">
-        <div className="bg-surface-container-high rounded-shape-extra-large shadow-elevation-3 ease-emphasized-accelerate duration-short-4 group-hover:ease-emphasized-decelerate group-hover:duration-medium-2 flex h-24 w-56 scale-95 items-center justify-center opacity-0 transition-[opacity,transform] group-hover:scale-100 group-hover:opacity-100">
+        <div className="bg-surface-container-high rounded-shape-extra-large shadow-elevation-3 ease-emphasized-accelerate duration-short-4 group-hover:ease-emphasized-decelerate group-hover:duration-medium-2 flex h-24 w-56 scale-95 items-center justify-center opacity-0 transition-[opacity,scale] motion-reduce:transition-none group-hover:scale-100 group-hover:opacity-100">
           <Label size="large" className="text-on-surface">
             Dialog
           </Label>

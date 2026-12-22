@@ -104,7 +104,11 @@ export function ReadingCarousel({
     if (!el || !slide) return;
     const rtl = getComputedStyle(el).direction === "rtl";
     const width = slide.getBoundingClientRect().width + 16;
-    el.scrollBy({ left: by * width * (rtl ? -1 : 1), behavior: "smooth" });
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({
+      left: by * width * (rtl ? -1 : 1),
+      behavior: still ? "instant" : "smooth",
+    });
   };
 
   // A button pressed up to an end is disabled under the focus and would

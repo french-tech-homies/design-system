@@ -1,0 +1,796 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { CalendarDate, Time } from "@internationalized/date";
+import { Plus } from "lucide-react";
+import React, { useState, type ReactNode } from "react";
+import {
+  expect,
+  fireEvent,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
+
+import BottomSheet from "@french-tech-homies/design-system/components/BottomSheet";
+import Button from "@french-tech-homies/design-system/components/Button";
+import { ContextMenu } from "@french-tech-homies/design-system/components/ContextMenu";
+import { DatePicker } from "@french-tech-homies/design-system/components/DatePicker";
+import {
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+} from "@french-tech-homies/design-system/components/Disclosure";
+import FabMenu from "@french-tech-homies/design-system/components/FabMenu";
+import { Menu } from "@french-tech-homies/design-system/components/Menu";
+import {
+  ModalDialog,
+  type ModalDialogProps,
+} from "@french-tech-homies/design-system/components/ModalDialog";
+import { NavigationDrawer } from "@french-tech-homies/design-system/components/NavigationDrawer";
+import {
+  SearchView,
+  SearchViewItem,
+} from "@french-tech-homies/design-system/components/Search";
+import SideSheet from "@french-tech-homies/design-system/components/SideSheet";
+import {
+  snackbar,
+  SnackbarRegion,
+} from "@french-tech-homies/design-system/components/Snackbar";
+import { Switch } from "@french-tech-homies/design-system/components/Switch";
+import { TimePicker } from "@french-tech-homies/design-system/components/TimePicker";
+import {
+  Tooltip,
+  TooltipTrigger,
+} from "@french-tech-homies/design-system/components/Tooltip";
+
+import { motionMisses } from "./motion-reading";
+
+/**
+ * How the kit's overlays come and go (`motion.ts`): a dialog and a modal side
+ * sheet grow out of the control that opened them and shrink back into it, and
+ * the others take the time their classes name.
+ *
+ * A moment is held rather than caught: every transition is paused as it
+ * starts and put at the time asked for, so a test reads the first frame and
+ * the last, and never waits for a clock.
+ *
+ * That nothing lasts past 350 ms, and that nothing moves under reduced
+ * motion, is asked of every story by `.storybook/motion.setup.ts`, not here.
+ */
+const meta = {
+  title: "MD3/Interactions/Motion",
+  parameters: { layout: "padded" },
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/* ---- holding a moment -------------------------------------------------- */
+
+type Box = { x: number; y: number; width: number; height: number };
+const boxOf = (el: Element): Box => {
+  const { x, y, width, height } = el.getBoundingClientRect();
+  return { x, y, width, height };
+};
+const centreOf = ({ x, y, width, height }: Box) => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
+/** The two boxes are one, within a pixel. */
+async function expectSameBox(actual: Box, wanted: Box) {
+  const off = (Object.keys(wanted) as (keyof Box)[]).filter(
+    (side) => Math.abs(actual[side] - wanted[side]) > 1,
+  );
+  await expect({ off, actual, wanted }).toEqual({ off: [], actual, wanted });
+}
+
+/** A named duration, as the theme drawn now writes it. */
+const token = (name: string) => {
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(`--md3-duration-${name}`)
+    .trim();
+  return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+};
+
+/** Pauses each transition as it starts, until `release` lets them end. */
+function hold() {
+  const pause = () => {
+    for (const animation of document.getAnimations())
+      if (animation.playState !== "paused") animation.pause();
+  };
+  document.addEventListener("transitionrun", pause, true);
+  return {
+    /** Puts what is held at `time` ms, or at its last moment. */
+    at(time: number | "end") {
+      for (const animation of document.getAnimations())
+        animation.currentTime =
+          time === "end"
+            ? Number(animation.effect!.getComputedTiming().endTime) - 0.01
+            : time;
+    },
+    release() {
+      document.removeEventListener("transitionrun", pause, true);
+      for (const animation of document.getAnimations())
+        if (animation instanceof CSSTransition) animation.finish();
+    },
+  };
+}
+
+/** How long `el` itself moves, once it has started to. */
+async function timeOf(el: Element) {
+  await waitFor(() => {
+    if (!el.getAnimations().length)
+      throw new Error(`${el.outerHTML.slice(0, 200)} does not move`);
+  });
+  return Math.max(
+    ...el
+      .getAnimations()
+      .map((a) => Number(a.effect!.getComputedTiming().endTime)),
+  );
+}
+
+const PANEL = '[data-slot="modal"]';
+const find = async (selector: string) => {
+  await waitFor(() =>
+    expect(document.querySelector(selector)).not.toBeNull(),
+  );
+  return document.querySelector<HTMLElement>(selector)!;
+};
+/** The box a side sheet is moved in: its own panel is not named. */
+const sheetPanel = async () =>
+  (await find('[data-slot="side-sheet"][role="dialog"]')).parentElement!;
+const dialogPanel = () => find(PANEL);
+const gone = () =>
+  waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+/** Opens and closes one panel, and reads that it comes from `trigger`'s box
+    and goes back to it, and gives the focus back. */
+async function expectGrowsFrom(
+  trigger: HTMLElement,
+  open: () => Promise<unknown>,
+  panelOf: () => Promise<HTMLElement> = dialogPanel,
+  focused = trigger,
+) {
+  // A label is wider or narrower once its font has loaded.
+  await document.fonts.ready;
+  const from = boxOf(trigger);
+  let held = hold();
+  try {
+    await open();
+    const panel = await panelOf();
+    await expect(await timeOf(panel)).toBe(token("medium-2"));
+    held.at(0);
+    await expectSameBox(boxOf(panel), from);
+    held.release();
+    await waitFor(() => expect(boxOf(panel).height).toBe(panel.offsetHeight));
+
+    held = hold();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel).toHaveAttribute("data-exiting"));
+    await expect(await timeOf(panel)).toBe(token("short-4"));
+    held.at("end");
+    await expectSameBox(boxOf(panel), from);
+  } finally {
+    held.release();
+  }
+  await gone();
+  await waitFor(() => expect(focused).toHaveFocus());
+}
+
+/** Opens one panel and reads that it plays the plain entrance: no control is
+    taken for its trigger. */
+async function expectPlain(open: () => Promise<unknown>) {
+  const held = hold();
+  try {
+    await open();
+    const panel = await dialogPanel();
+    await timeOf(panel);
+    held.at(0);
+    await expect(panel).not.toHaveAttribute("data-morph");
+    await expect(getComputedStyle(panel).opacity).toBe("0");
+    await expect(boxOf(panel).width / panel.offsetWidth).toBeCloseTo(0.95, 2);
+  } finally {
+    held.release();
+  }
+  await userEvent.keyboard("{Escape}");
+  await gone();
+}
+
+const press = (el: HTMLElement) => () => userEvent.click(el);
+const enterOn = (el: HTMLElement) => async () => {
+  el.focus();
+  await userEvent.keyboard("{Enter}");
+};
+
+/* ---- what is opened ---------------------------------------------------- */
+
+/** A page with one dialog; `children` draws what opens it. */
+function WithDialog({
+  children,
+  variant,
+}: {
+  children: (open: () => void) => ReactNode;
+  variant?: ModalDialogProps["variant"];
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const close = () => setIsOpen(false);
+  return (
+    <>
+      {children(() => setIsOpen(true))}
+      <ModalDialog
+        isOpen={isOpen}
+        onClose={close}
+        variant={variant}
+        title="Delete this table?"
+        supportingText="The QR code printed for it stops working."
+        actions={{
+          cancel: { label: "Cancel", onPress: close },
+          confirm: { label: "Delete", onPress: close },
+        }}
+      />
+    </>
+  );
+}
+
+function WithSheet({ align }: { align: "left" | "right" }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button onPress={() => setIsOpen(true)}>Filters, {align}</Button>
+      <SideSheet
+        variant="modal"
+        align={align}
+        isOpen={isOpen}
+        title="Filters"
+        onClose={() => setIsOpen(false)}
+      >
+        Only the tables in use.
+      </SideSheet>
+    </>
+  );
+}
+
+/* ---- the morph --------------------------------------------------------- */
+
+/** A dialog's first frame is its button's box, by the mouse and by the
+    keyboard, and so is its last; then the focus is on the button. */
+export const DialogGrowsFromItsButton: Story = {
+  render: () => (
+    <WithDialog>
+      {(open) => <Button onPress={open}>Delete table</Button>}
+    </WithDialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button");
+    await expectGrowsFrom(trigger, press(trigger));
+    await expectGrowsFrom(trigger, enterOn(trigger));
+  },
+};
+
+/** The same for a modal side sheet, from both edges. */
+export const SideSheetGrowsFromItsButton: Story = {
+  render: () => (
+    <div className="flex gap-4">
+      <WithSheet align="left" />
+      <WithSheet align="right" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const trigger of within(canvasElement).getAllByRole("button")) {
+      await expectGrowsFrom(trigger, press(trigger), sheetPanel);
+      await expectGrowsFrom(trigger, enterOn(trigger), sheetPanel);
+    }
+  },
+};
+
+/** A full-screen dialog, and the pickers' dialogs, which open themselves. */
+export const FullscreenAndPickerDialogsGrow: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      <WithDialog variant="fullscreen">
+        {(open) => <Button onPress={open}>New event</Button>}
+      </WithDialog>
+      <DatePicker
+        label="Date"
+        layout="modal"
+        className="w-80"
+        defaultValue={new CalendarDate(2026, 6, 15)}
+      />
+      <TimePicker
+        label="Alarm"
+        className="w-80"
+        hourCycle={12}
+        defaultValue={new Time(7, 0)}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const trigger of [
+      canvas.getByRole("button", { name: "New event" }),
+      canvas.getByRole("button", { name: /open calendar/i }),
+      canvasElement.querySelector<HTMLElement>(
+        '[data-slot="time-picker-trigger"]',
+      )!,
+    ])
+      await expectGrowsFrom(trigger, press(trigger));
+  },
+};
+
+/** The content waits for the first fifth, and the button's colour is gone by
+    the first quarter. */
+export const MorphShowsTheContentAfterAFifth: Story = {
+  render: DialogGrowsFromItsButton.render,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button");
+    const held = hold();
+    try {
+      await userEvent.click(trigger);
+      const panel = await dialogPanel();
+      await timeOf(panel);
+      const layer = await find('[data-slot="morph-layer"]');
+      const content = () =>
+        Number(getComputedStyle(screen.getByRole("dialog")).opacity);
+      const colour = () => Number(getComputedStyle(layer, "::before").opacity);
+      const whole = token("medium-2");
+
+      held.at(0);
+      await expect(colour()).toBe(1);
+      await expect(getComputedStyle(layer, "::before").backgroundColor).toBe(
+        getComputedStyle(trigger).backgroundColor,
+      );
+      held.at(whole / 5);
+      await expect(content()).toBe(0);
+      await expect(colour()).toBeGreaterThan(0);
+      held.at(whole / 4);
+      await expect(content()).toBeGreaterThan(0);
+      await expect(colour()).toBe(0);
+    } finally {
+      held.release();
+    }
+    await userEvent.keyboard("{Escape}");
+    await gone();
+  },
+};
+
+/* ---- which control opened it ------------------------------------------- */
+
+const menuItems = (open: () => void) => [
+  { id: "delete", label: "Delete table", onAction: open },
+  { id: "rename", label: "Rename" },
+];
+
+/** A menu closes as its item is chosen: the button that opened it stands for
+    the item. A context menu has no such button. In an open section, a button
+    is itself, not the section's header. A switch is its whole label, whose
+    hidden input is what the keyboard presses. */
+export const MenuItemsStandForTheirButton: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      <WithDialog>
+        {(open) => (
+          <Menu
+            triggerButton={<Button variant="outlined">Actions</Button>}
+            items={menuItems(open)}
+          />
+        )}
+      </WithDialog>
+      <WithDialog>
+        {(open) => (
+          <ContextMenu aria-label="Table actions" items={menuItems(open)}>
+            <Button variant="text">Table 4</Button>
+          </ContextMenu>
+        )}
+      </WithDialog>
+      <WithDialog>
+        {(open) => <Switch onChange={open}>Close the table</Switch>}
+      </WithDialog>
+      <Disclosure defaultExpanded className="w-80">
+        <DisclosureHeader>Danger zone</DisclosureHeader>
+        <DisclosurePanel>
+          <WithDialog>
+            {(open) => <Button onPress={open}>Delete venue</Button>}
+          </WithDialog>
+        </DisclosurePanel>
+      </Disclosure>
+      <div className="fixed end-4 bottom-4">
+        <WithDialog>
+          {(open) => (
+            <FabMenu
+              aria-label="Create"
+              icon={Plus}
+              items={[
+                { id: "table", label: "New table", onAction: open },
+                { id: "menu", label: "New menu" },
+              ]}
+            />
+          )}
+        </WithDialog>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const actions = canvas.getByRole("button", { name: "Actions" });
+
+    await userEvent.click(actions);
+    await expectGrowsFrom(
+      actions,
+      press(await screen.findByRole("menuitem", { name: "Delete table" })),
+    );
+    await enterOn(actions)();
+    const item = await screen.findByRole("menuitem", { name: "Delete table" });
+    await waitFor(() => expect(item).toHaveFocus());
+    await expectGrowsFrom(actions, () => userEvent.keyboard("{Enter}"));
+
+    const file = canvas.getByRole("button", { name: "Table 4" });
+    const { left, top } = file.getBoundingClientRect();
+    await fireEvent.contextMenu(file, { clientX: left + 9, clientY: top + 9 });
+    await expectPlain(
+      press(await screen.findByRole("menuitem", { name: "Delete table" })),
+    );
+
+    const input = canvas.getByRole("switch");
+    const label = input.closest("label")!;
+    const spaceOnSwitch = async () => {
+      input.focus();
+      await userEvent.keyboard(" ");
+    };
+    await expectGrowsFrom(label, press(label), dialogPanel, input);
+    await expectGrowsFrom(label, spaceOnSwitch, dialogPanel, input);
+
+    const venue = canvas.getByRole("button", { name: "Delete venue" });
+    await expectGrowsFrom(venue, press(venue));
+
+    const fab = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="fab-menu-fab"]',
+    )!;
+    await userEvent.click(fab);
+    await expectGrowsFrom(
+      fab,
+      press(await screen.findByRole("button", { name: "New table" })),
+    );
+  },
+};
+
+/** Opened long after a press, by a shortcut, or by Enter in a field, a
+    dialog has no trigger: it fades and zooms in where it stands. */
+export const NothingPressedMeansNoMorph: Story = {
+  render: () => (
+    <WithDialog>
+      {(open) => (
+        <div
+          className="flex flex-col items-start gap-4"
+          onKeyDown={(e) => {
+            if (e.key === "k") open();
+          }}
+        >
+          <Button onPress={() => setTimeout(open, 600)}>Check the table</Button>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              open();
+            }}
+          >
+            <input aria-label="Table" className="border-outline border p-2" />
+            <button type="submit">Go</button>
+          </form>
+        </div>
+      )}
+    </WithDialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Check the table" });
+    await expectPlain(press(button));
+
+    button.focus();
+    await expectPlain(() => userEvent.keyboard("k"));
+
+    canvas.getByRole("textbox").focus();
+    await expectPlain(() => userEvent.keyboard("{Enter}"));
+  },
+};
+
+/** Closed while its trigger is removed, hidden or scrolled out of view, a
+    dialog goes where it stands, and a side sheet off its edge. */
+export const ClosesInPlaceWithoutItsTrigger: Story = {
+  tags: ["no-screenshot"],
+  parameters: {
+    screenshot: { reason: "the play scrolls the window and removes a button" },
+  },
+  render: function Render() {
+    const [isThere, setIsThere] = useState(true);
+    return (
+      <div className="flex h-[1600px] flex-col items-start gap-4">
+        <WithDialog>
+          {(open) => (
+            <>
+              {isThere && <Button onPress={open}>Removed</Button>}
+              <Button onPress={open}>Hidden</Button>
+              <Button onPress={open}>Scrolled away</Button>
+              <div
+                data-testid="scroller"
+                // A box that scrolls is a tab stop where nothing in it is.
+                tabIndex={0}
+                className="h-24 w-60 overflow-auto"
+              >
+                <div className="h-96">
+                  <Button onPress={open}>In a list</Button>
+                </div>
+              </div>
+            </>
+          )}
+        </WithDialog>
+        <WithSheet align="right" />
+        <button data-testid="remove" onClick={() => setIsThere(false)}>
+          Remove the first
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const named = (name: string) => canvas.getByRole("button", { name });
+    const root = document.documentElement;
+    const scrollWindow = () => {
+      // The open dialog locks the page's scroll; a page can still be moved.
+      root.style.overflow = "visible";
+      window.scrollTo({ top: 700, behavior: "instant" });
+    };
+
+    /** The panel at the end of its way out, after `lose` took its trigger. */
+    const lastBox = async (
+      trigger: HTMLElement,
+      lose: () => void,
+      panelOf = dialogPanel,
+    ) => {
+      await userEvent.click(trigger);
+      const panel = await panelOf();
+      await expect(panel).toHaveAttribute("data-morph");
+      await Promise.all(panel.getAnimations().map((a) => a.finished));
+      const rest = boxOf(panel);
+      lose();
+      const held = hold();
+      try {
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(panel).toHaveAttribute("data-exiting"));
+        await timeOf(panel);
+        held.at("end");
+        await expect(panel).not.toHaveAttribute("data-morph");
+        return { rest, last: boxOf(panel) };
+      } finally {
+        held.release();
+        await gone();
+        root.style.overflow = "";
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    };
+
+    const hidden = named("Hidden");
+    const scroller = canvas.getByTestId("scroller");
+    const cases: [HTMLElement, () => void][] = [
+      [named("Removed"), () => canvas.getByTestId("remove").click()],
+      [hidden, () => (hidden.style.display = "none")],
+      [named("Scrolled away"), scrollWindow],
+      [named("In a list"), () => (scroller.scrollTop = 200)],
+    ];
+    for (const [trigger, lose] of cases) {
+      const { rest, last } = await lastBox(trigger, lose);
+      const [a, b] = [centreOf(rest), centreOf(last)];
+      await expect(Math.abs(a.x - b.x)).toBeLessThan(1);
+      await expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+    }
+
+    const { rest, last } = await lastBox(
+      named("Filters, right"),
+      scrollWindow,
+      sheetPanel,
+    );
+    await expect(last.width).toBe(rest.width);
+    await expect(last.x).toBeGreaterThan(window.innerWidth - 1);
+  },
+};
+
+/* ---- the other overlays ------------------------------------------------ */
+
+function OtherOverlays() {
+  const [open, setOpen] = useState<"sheet" | "drawer" | null>(null);
+  const close = () => setOpen(null);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <SnackbarRegion />
+      <Button onPress={() => setOpen("sheet")}>Share</Button>
+      <BottomSheet
+        variant="modal"
+        isOpen={open === "sheet"}
+        onClose={close}
+        title="Share"
+      >
+        By link or by code.
+      </BottomSheet>
+      <Button onPress={() => setOpen("drawer")}>Navigation</Button>
+      <NavigationDrawer
+        variant="modal"
+        isOpen={open === "drawer"}
+        onClose={close}
+        items={[{ id: "live", label: "Live", icon: Plus }]}
+        defaultSelectedKey="live"
+        aria-label="Venue"
+      />
+      {(["docked", "full-screen"] as const).map((layout) => (
+        <SearchView
+          key={layout}
+          layout={layout}
+          placeholder={`Search, ${layout}`}
+          className="w-80"
+        >
+          <SearchViewItem id="plants" label="Plants" />
+        </SearchView>
+      ))}
+      <TooltipTrigger delay={0} closeDelay={0}>
+        <Button variant="text">Help</Button>
+        <Tooltip>What this does</Tooltip>
+      </TooltipTrigger>
+      <Button onPress={() => snackbar("Table deleted")}>Tell me</Button>
+    </div>
+  );
+}
+
+/** Each other overlay takes the time its classes name, in and out: a sheet,
+    a drawer and a search view 300 and 200 ms, a tooltip 150. A snackbar
+    leaves at once. */
+export const EntrancesTakeTheirWrittenTime: Story = {
+  render: () => <OtherOverlays />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = (name: string | RegExp) =>
+      canvas.getByRole("button", { name });
+    const parentOf = async (selector: string) =>
+      (await find(selector)).parentElement!;
+
+    /** Opens, reads each part's time in, closes, reads its time out. */
+    const expectTimes = async (
+      open: () => Promise<unknown>,
+      parts: (() => Promise<HTMLElement>)[],
+      enter: string,
+      exit?: { close: () => Promise<unknown>; time: string },
+    ) => {
+      let held = hold();
+      try {
+        await open();
+        const drawn = [];
+        for (const part of parts) drawn.push(await part());
+        for (const el of drawn)
+          await expect(await timeOf(el)).toBe(token(enter));
+        held.release();
+        await expect(motionMisses(drawn[0])).toEqual([]);
+        if (!exit) return;
+        held = hold();
+        await exit.close();
+        for (const el of drawn) {
+          await waitFor(() => expect(el).toHaveAttribute("data-exiting"));
+          await expect(await timeOf(el)).toBe(token(exit.time));
+        }
+      } finally {
+        held.release();
+      }
+      await gone();
+    };
+    const escape = {
+      close: () => userEvent.keyboard("{Escape}"),
+      time: "short-4",
+    };
+
+    await expectTimes(
+      press(button("Share")),
+      [
+        () => find('[data-slot="bottom-sheet-overlay"]'),
+        () => parentOf('[data-slot="bottom-sheet"]'),
+      ],
+      "medium-2",
+      escape,
+    );
+    await expectTimes(
+      press(button("Navigation")),
+      [
+        () => find('[data-slot="navigation-drawer-overlay"]'),
+        () => parentOf('[role="dialog"]'),
+      ],
+      "medium-2",
+      escape,
+    );
+    await expectTimes(
+      press(button(/docked/)),
+      [() => find('[data-slot="search-view-popover"]')],
+      "medium-2",
+      escape,
+    );
+    await expectTimes(
+      press(button(/full-screen/)),
+      // The window's own layer, two above the dialog.
+      [async () => (await parentOf('[role="dialog"]')).parentElement!],
+      "medium-2",
+      escape,
+    );
+    await expectTimes(
+      async () => {
+        // Shown at once for the keyboard's focus.
+        button(/full-screen/).focus();
+        await userEvent.tab();
+      },
+      [() => find('[data-slot="tooltip"]')],
+      "short-3",
+      { ...escape, time: "short-3" },
+    );
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    await expectTimes(
+      press(button("Tell me")),
+      [() => find('[data-slot="snackbar"]')],
+      "medium-2",
+    );
+    snackbar("Done").close();
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="snackbar"]')).toBeNull(),
+    );
+  },
+};
+
+/* ---- the reader -------------------------------------------------------- */
+
+/** What `.storybook/motion.setup.ts` asks of every story does refuse: too
+    long, delayed too long, endless, overshooting, and moving under reduced
+    motion, a named exception included; and it does not pass a page it cannot
+    see. */
+export const MotionReaderRefuses: Story = {
+  render: () => <p className="text-on-surface">Read by the test.</p>,
+  play: async ({ canvasElement }) => {
+    /** What the reader says of an element drawn with `style`, inline: a
+        preset's own durations are shorter. */
+    const read = (style: string, slot?: string, reduced = false) => {
+      const el = document.createElement("div");
+      el.style.cssText = style;
+      if (slot) el.dataset.slot = slot;
+      canvasElement.append(el);
+      try {
+        return motionMisses(el, { reduced });
+      } finally {
+        el.remove();
+      }
+    };
+    const endless = "animation: md3-fixture 1s linear infinite";
+    const refused = async (misses: string[], why: RegExp) => {
+      await expect(misses).toHaveLength(1);
+      await expect(misses[0]).toMatch(why);
+    };
+
+    await refused(read("transition: opacity 400ms"), /400 ms/);
+    await refused(read("transition: opacity 200ms 200ms"), /400 ms/);
+    await refused(read("animation: md3-fixture 400ms"), /400 ms/);
+    await refused(read(endless), /repeats/);
+    await refused(
+      read("transition: scale 200ms cubic-bezier(0.3, 1.6, 0.6, 1)"),
+      /overshoots/,
+    );
+    await expect(read("transition: opacity 300ms")).toEqual([]);
+    await expect(read(endless, "skeleton")).toEqual([]);
+
+    await refused(
+      read("transition: opacity 50ms", undefined, true),
+      /reduced motion/,
+    );
+    await refused(read(endless, "skeleton", true), /reduced motion/);
+    await expect(read("transition: none", undefined, true)).toEqual([]);
+
+    // Where a sheet stops every transition, it says so and passes nothing.
+    const still = document.createElement("style");
+    still.textContent = "*, *::before { transition: none !important }";
+    document.head.append(still);
+    try {
+      await expect(() => read("transition: opacity 400ms")).toThrow(/sees no/);
+    } finally {
+      still.remove();
+    }
+  },
+};

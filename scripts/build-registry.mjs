@@ -316,6 +316,14 @@ const components = [
     deps: ["utils"],
   }),
   item({
+    name: "motion",
+    type: "registry:lib",
+    title: "Overlay motion",
+    description:
+      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, the others slide or fade, and nothing moves under reduced motion (client-only).",
+    files: [file("motion.ts", "registry:lib")],
+  }),
+  item({
     name: "icons",
     type: "registry:lib",
     title: "Icon contract",
@@ -555,7 +563,7 @@ const components = [
     description: "Modal overlay with MD3 enter/exit motion.",
     files: [file("components/Modal.tsx")],
     dependencies: [RAC, "tw-animate-css"],
-    deps: ["utils"],
+    deps: ["utils", "motion"],
   }),
   item({
     name: "modal-dialog",
@@ -579,7 +587,7 @@ const components = [
     description: "Standard (inline) or modal side sheet.",
     files: [file("components/SideSheet.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "icon-button", "typography"],
+    deps: ["utils", "motion", "icons", "icon-button", "typography"],
   }),
   item({
     name: "bottom-sheet",
@@ -588,7 +596,7 @@ const components = [
       "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or drag, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
     files: [file("components/BottomSheet.tsx")],
     dependencies: [RAC, "tw-animate-css"],
-    deps: ["utils", "icons", "icon-button", "typography"],
+    deps: ["utils", "motion", "icons", "icon-button", "typography"],
   }),
   item({
     name: "tooltip",
@@ -596,7 +604,7 @@ const components = [
     description: "Plain and rich tooltips.",
     files: [file("components/Tooltip.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "typography"],
+    deps: ["utils", "motion", "typography"],
   }),
   item({
     name: "preview-trigger",
@@ -623,7 +631,7 @@ const components = [
       "One-at-a-time bottom snackbar on React Aria Toast: a global queue and snackbar(text, { action, close, timeout }) helper, auto-dismiss paused on hover / focus, persistent when actionable.",
     files: [file("components/Snackbar.tsx")],
     dependencies: [RAC, "tw-animate-css"],
-    deps: ["utils", "icons", "render-props"],
+    deps: ["utils", "motion", "icons", "render-props"],
   }),
   item({
     name: "bottom-navigation",
@@ -658,7 +666,7 @@ const components = [
       "Material search: SearchBar on React Aria SearchField (56dp pill, Escape and a clear button empty it), and SearchView, the bar that opens a filtered list of suggestions on Autocomplete and ListBox, docked or full screen, divided or contained.",
     files: [file("components/Search.tsx")],
     dependencies: [RAC, "tw-animate-css"],
-    deps: ["utils", "icons", "render-props"],
+    deps: ["utils", "motion", "icons", "render-props"],
   }),
   item({
     name: "navigation-rail",
@@ -678,6 +686,7 @@ const components = [
     dependencies: [RAC, "tw-animate-css"],
     deps: [
       "utils",
+      "motion",
       "icons",
       "state-layer",
       "typography",

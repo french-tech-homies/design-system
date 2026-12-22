@@ -17,6 +17,7 @@
 @source "../primitives";
 @source "../adapters";
 @source "../icons.tsx";
+@source "../motion.ts";
 @source "../blocks";
 @source "../stories";
 
