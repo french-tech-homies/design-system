@@ -36,6 +36,7 @@ import {
   snackbar,
   SnackbarRegion,
 } from "@french-tech-homies/design-system/components/Snackbar";
+import { Switch } from "@french-tech-homies/design-system/components/Switch";
 import { TimePicker } from "@french-tech-homies/design-system/components/TimePicker";
 import {
   Tooltip,
@@ -149,6 +150,7 @@ async function expectGrowsFrom(
   trigger: HTMLElement,
   open: () => Promise<unknown>,
   panelOf: () => Promise<HTMLElement> = dialogPanel,
+  focused = trigger,
 ) {
   // A label is wider or narrower once its font has loaded.
   await document.fonts.ready;
@@ -173,7 +175,7 @@ async function expectGrowsFrom(
     held.release();
   }
   await gone();
-  await waitFor(() => expect(trigger).toHaveFocus());
+  await waitFor(() => expect(focused).toHaveFocus());
 }
 
 /** Opens one panel and reads that it plays the plain entrance: no control is
@@ -361,7 +363,8 @@ const menuItems = (open: () => void) => [
 
 /** A menu closes as its item is chosen: the button that opened it stands for
     the item. A context menu has no such button. In an open section, a button
-    is itself, not the section's header. */
+    is itself, not the section's header. A switch is its whole label, whose
+    hidden input is what the keyboard presses. */
 export const MenuItemsStandForTheirButton: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-4">
@@ -379,6 +382,9 @@ export const MenuItemsStandForTheirButton: Story = {
             <Button variant="text">Table 4</Button>
           </ContextMenu>
         )}
+      </WithDialog>
+      <WithDialog>
+        {(open) => <Switch onChange={open}>Close the table</Switch>}
       </WithDialog>
       <Disclosure defaultExpanded className="w-80">
         <DisclosureHeader>Danger zone</DisclosureHeader>
@@ -424,6 +430,15 @@ export const MenuItemsStandForTheirButton: Story = {
     await expectPlain(
       press(await screen.findByRole("menuitem", { name: "Delete table" })),
     );
+
+    const input = canvas.getByRole("switch");
+    const label = input.closest("label")!;
+    const spaceOnSwitch = async () => {
+      input.focus();
+      await userEvent.keyboard(" ");
+    };
+    await expectGrowsFrom(label, press(label), dialogPanel, input);
+    await expectGrowsFrom(label, spaceOnSwitch, dialogPanel, input);
 
     const venue = canvas.getByRole("button", { name: "Delete venue" });
     await expectGrowsFrom(venue, press(venue));
@@ -726,7 +741,8 @@ export const EntrancesTakeTheirWrittenTime: Story = {
 
 /** What `.storybook/motion.setup.ts` asks of every story does refuse: too
     long, delayed too long, endless, overshooting, and moving under reduced
-    motion, a named exception included. */
+    motion, a named exception included; and it does not pass a page it cannot
+    see. */
 export const MotionReaderRefuses: Story = {
   render: () => <p className="text-on-surface">Read by the test.</p>,
   play: async ({ canvasElement }) => {
@@ -766,5 +782,15 @@ export const MotionReaderRefuses: Story = {
     );
     await refused(read(endless, "skeleton", true), /reduced motion/);
     await expect(read("transition: none", undefined, true)).toEqual([]);
+
+    // Where a sheet stops every transition, it says so and passes nothing.
+    const still = document.createElement("style");
+    still.textContent = "*, *::before { transition: none !important }";
+    document.head.append(still);
+    try {
+      await expect(() => read("transition: opacity 400ms")).toThrow(/sees no/);
+    } finally {
+      still.remove();
+    }
   },
 };

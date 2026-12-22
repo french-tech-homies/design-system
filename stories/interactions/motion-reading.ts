@@ -101,15 +101,26 @@ function judge(style: CSSStyleDeclaration, mayLoop: boolean, reduced: boolean) {
   return wrong.slice(0, 1);
 }
 
-/** Storybook's own style sheet, which stops every transition and animation
-    once a story has played, and is still there when a test reads the page. */
-const pauseSheets = () =>
-  [...document.head.querySelectorAll("style")].filter(
-    ({ textContent }) =>
-      /animation-play-state:\s*paused/.test(textContent) &&
-      /transition:\s*none/.test(textContent) &&
-      textContent.length < 1000,
-  );
+/**
+ * Throws where the reader cannot see: a transition of 400 ms, added for the
+ * length of the read, must be reported. Storybook stops every transition by a
+ * style sheet while axe reads the page, and takes it away before the tests'
+ * own hooks. Left there by an update, it would make every page read as still
+ * and every story pass.
+ */
+function expectToSee(reduced: boolean) {
+  const el = document.createElement("div");
+  el.style.transition = "opacity 400ms";
+  document.body.append(el);
+  try {
+    if (!judge(getComputedStyle(el), false, reduced).length)
+      throw new Error(
+        "the motion reader sees no transition on this page: a style sheet stops them all, Storybook's perhaps",
+      );
+  } finally {
+    el.remove();
+  }
+}
 
 /**
  * Everything in `root` that breaks the rule, each by a line that names it.
@@ -134,9 +145,8 @@ export function motionMisses(
     }
   };
 
-  const paused = pauseSheets().map((style) => style.sheet!);
   const before = new Set(document.getAnimations());
-  for (const sheet of paused) sheet.disabled = true;
+  expectToSee(reduced);
   try {
     const all = [root, ...root.querySelectorAll("*")].filter(
       (el) => !el.closest(STORYBOOKS_OWN),
@@ -156,7 +166,6 @@ export function motionMisses(
     for (const animation of document.getAnimations())
       if (animation instanceof CSSTransition && !before.has(animation))
         animation.cancel();
-    for (const sheet of paused) sheet.disabled = false;
   }
   return [...misses];
 }

@@ -57,9 +57,20 @@ function standIn(el: HTMLElement | null): HTMLElement | null {
   }
 }
 
+/** The control `target` is in. A switch, a checkbox and a radio are drawn by
+    their pressable label, while the key and assistive technology press the
+    hidden input in it: the label is the control. */
+function controlAt(target: EventTarget | null) {
+  if (!(target instanceof Element)) return null;
+  const control = target.closest<HTMLElement>(CONTROL);
+  return control instanceof HTMLInputElement
+    ? (control.closest<HTMLElement>("label[data-react-aria-pressable]") ??
+        control)
+    : control;
+}
+
 const start = (target: EventTarget | null) => {
-  const control =
-    target instanceof Element ? target.closest<HTMLElement>(CONTROL) : null;
+  const control = controlAt(target);
   press = { control: standIn(control), endedAt: null };
 };
 const end = () => {

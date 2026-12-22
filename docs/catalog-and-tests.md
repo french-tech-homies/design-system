@@ -135,7 +135,9 @@ computed transition and animation of every element, of its `::before` and
 `::after`, and of what an overlay does as it leaves. A story fails, naming the
 element, on a change that lasts past 350 ms with its delay, that repeats or
 that overshoots, and on anything that would still move under reduced motion.
-The rule is `DESIGN.md`, "Motion".
+The rule is `DESIGN.md`, "Motion". Each read first proves that it can see, on
+a 400 ms transition of its own: a style sheet that stopped every transition
+would otherwise pass every story.
 
 - **Four parts may repeat**, and are named by `data-slot` in the reader:
   `loading-indicator`, `progress-indicator` with no value, `skeleton` and
