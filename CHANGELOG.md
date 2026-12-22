@@ -43,6 +43,41 @@ before it stay as they were written.
 
 ## [Unreleased]
 
+## [0.13.0] — 2026-12-22
+
+### Action needed
+
+#### components: Dialogs and side sheets grow out of their button, under one motion rule ([#107](https://github.com/french-tech-homies/design-system/pull/107))
+
+- **Dialogs and modal side sheets now grow out of the control that opened them.** There is nothing to do. If you laid an entrance of your own over a kit dialog, remove it, or the dialog moves twice.
+- **Entrances take their written time.** Dialogs, sheets, the navigation drawer and search views open in 300 ms and close in 200, and a snackbar rises in 300. They played at 150 ms before, whatever their classes said.
+- **Under `prefers-reduced-motion` everything is drawn at once**, colour changes and fades included.
+- **Keep `<ui>/ds/motion.ts` in Tailwind's scan**, as `utils.ts` is: it holds the overlays' classes. An entry CSS that excludes it with `@source not` leaves dialogs with no entrance.
+- `tw-animate-css` is still needed.
+
+#### components: Menus and the other pop-ups grow from their trigger ([#109](https://github.com/french-tech-homies/design-system/pull/109))
+
+- Menus, popovers, context menus and the colour picker now move, and every pop-up takes 200 ms to open and 150 ms to close. A test of yours that expects a menu to be gone at once must wait for it.
+- The kit no longer needs `tw-animate-css`. An existing `@import "tw-animate-css"` does no harm. Keep the package if your own code uses `animate-in` and its like; otherwise remove the import and the package together.
+- If you edited the `popover` slot of `<ui>/ds/components/date-picker-styles.ts` and put your edit back, use `popUpMotion` (from `<ui>/ds/motion.ts`) in place of its `animate-in` and `animate-out` lines, or keep the package.
+- Keep `<ui>/ds/motion.ts` in what Tailwind scans: the pop-ups' classes are there.
+- A theme whose shadow or glow reaches further than 32 px sees it cut on pop-ups.
+
+#### components: Tabs glide and compact controls dip when pressed ([#110](https://github.com/french-tech-homies/design-system/pull/110))
+
+- A test that reads a tab's content just after a change may find both panels for 100 ms: wait for the old one to go.
+- Only the selected tab now holds a `data-slot="tab-indicator"`.
+- A chip's root no longer clips its content; its inner row does.
+- A `className` that sets `scale`, a `transition` or `before:` classes on a button or a chip replaces the kit's, and may drop the dip or the area that keeps a press at the edge.
+- Keep the kit's `motion.ts` in what Tailwind scans: it now holds the press's classes too.
+- In a theme of your own, keep `--md3-duration-short-2` plus `--md3-duration-short-4` within 350 ms.
+
+### Added
+
+- components: Dialogs and side sheets grow out of their button, under one motion rule ([#107](https://github.com/french-tech-homies/design-system/pull/107))
+- components: Menus and the other pop-ups grow from their trigger ([#109](https://github.com/french-tech-homies/design-system/pull/109))
+- components: Tabs glide and compact controls dip when pressed ([#110](https://github.com/french-tech-homies/design-system/pull/110))
+
 ## [0.12.0] — 2026-11-22
 
 ### Action needed
