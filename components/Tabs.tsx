@@ -33,8 +33,16 @@ import { Title } from "../primitives/Typography";
 
 const styles = tv({
   slots: {
-    // Positioned: a leaving panel is placed in it.
-    base: "relative flex flex-col",
+    // Positioned: a leaving panel is placed in it. While a panel slides it is
+    // 12px out of the tabs, which would give a box that scrolls something to
+    // scroll sideways: the tabs clip for as long, and not at rest, where a
+    // ring or a shadow may reach out of them. The clip is put on as a panel
+    // enters, and goes in one step when the slide's own time has passed.
+    base: [
+      "relative flex flex-col",
+      "motion-safe:transition-[overflow-x] motion-safe:transition-discrete motion-safe:duration-0 motion-safe:delay-[calc(var(--md3-duration-short-2)+var(--md3-duration-short-4))]",
+      "motion-safe:has-[[data-slot=tab-panel][data-entering]]:transition-none motion-safe:has-[[data-slot=tab-panel][data-entering]]:overflow-x-clip",
+    ],
     list: [
       "relative flex w-full items-stretch",
       // The 1dp divider under the row (`…navigation-tab.divider.*`), drawn on
@@ -188,7 +196,23 @@ function WayProvider({ children }: { children: ReactNode }) {
   return <WayContext.Provider value={last.way}>{children}</WayContext.Provider>;
 }
 
-type Place = Record<"top" | "left" | "width" | "height", number>;
+/** What places a leaving panel, by the inline properties it takes over. */
+const PLACED = [
+  "position",
+  "top",
+  "left",
+  "width",
+  "height",
+  "margin-top",
+  "margin-right",
+  "margin-bottom",
+  "margin-left",
+] as const;
+type Place = Partial<Record<(typeof PLACED)[number], string>>;
+
+/** A computed length to write back inline. It is said to three decimals and
+    cut to 1/64 px as it is read: a hair more, or the last word may wrap. */
+const sameLength = (value: string) => `${parseFloat(value) + 0.01}px`;
 
 /**
  * Takes a leaving panel out of the flow at its own place, so that what is
@@ -202,14 +226,25 @@ class LeavingPlace extends Component<{
   isLeaving: boolean;
   children: ReactNode;
 }> {
+  /** The inline values the placement took over, the caller's own. */
+  given: Place = {};
+
   getSnapshotBeforeUpdate(before: { isLeaving: boolean }): Place | null {
     const panel = this.props.panel.current;
     if (!panel || before.isLeaving || !this.props.isLeaving) return null;
+    // The used size, which `offset*` would round to a whole pixel. It is said
+    // for the panel's own `box-sizing`, as it is then read.
+    const { width, height } = getComputedStyle(panel);
     return {
-      top: panel.offsetTop,
-      left: panel.offsetLeft,
-      width: panel.offsetWidth,
-      height: panel.offsetHeight,
+      position: "absolute",
+      top: `${panel.offsetTop}px`,
+      left: `${panel.offsetLeft}px`,
+      width: sameLength(width),
+      height: sameLength(height),
+      "margin-top": "0",
+      "margin-right": "0",
+      "margin-bottom": "0",
+      "margin-left": "0",
     };
   }
 
@@ -221,13 +256,14 @@ class LeavingPlace extends Component<{
     const style = this.props.panel.current?.style;
     if (!style) return;
     if (place) {
-      style.position = "absolute";
-      style.margin = "0";
-      for (const side of SIDES) style[side] = `${place[side]}px`;
+      for (const name of PLACED) {
+        this.given[name] = style.getPropertyValue(name);
+        style.setProperty(name, place[name]!);
+      }
     } else if (before.isLeaving && !this.props.isLeaving) {
-      // Gone back to before it had left.
-      for (const name of ["position", "margin", ...SIDES])
-        style.removeProperty(name);
+      // Gone back to before it had left: what the caller wrote is put back.
+      for (const name of PLACED)
+        style.setProperty(name, this.given[name] ?? "");
     }
   }
 
@@ -235,7 +271,6 @@ class LeavingPlace extends Component<{
     return this.props.children;
   }
 }
-const SIDES = ["top", "left", "width", "height"] as const;
 
 /* ---------------------------------------------------------------------- */
 

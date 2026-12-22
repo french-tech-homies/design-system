@@ -44,7 +44,9 @@
   `getSnapshotBeforeUpdate`, the one hook React has for that and the reason
   for a class component there, then takes it out of the flow at that place.
   Both panels in one grid cell would hold the taller one's height, and what is
-  below would jump late.
+  below would jump late. While a panel slides it is 12 px out of the tabs, so
+  they clip sideways for that long, or a box that scrolls would show a
+  scrollbar and jump; at rest they do not, and a ring or a shadow is whole.
 - **Snackbars are a global queue, not a hook.** `snackbar(text, options)`
   works from any module (a mutation callback, a store); `<SnackbarRegion />`
   renders once per layout. One snackbar at a time, the newest replacing the

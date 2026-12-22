@@ -145,13 +145,15 @@ function hold() {
   };
   document.addEventListener("transitionrun", pause, true);
   return {
-    /** Puts what is held at `time` ms, or at its last moment. */
+    /** Puts what is held at `time` ms, or at its last moment if sooner. */
     at(time: number | "end") {
-      for (const animation of document.getAnimations())
-        animation.currentTime =
-          time === "end"
-            ? Number(animation.effect!.getComputedTiming().endTime) - 0.01
-            : time;
+      for (const animation of document.getAnimations()) {
+        // Never past its own end: a transition put there is no longer among
+        // the page's, and could not be let go.
+        const last =
+          Number(animation.effect!.getComputedTiming().endTime) - 0.01;
+        animation.currentTime = time === "end" ? last : Math.min(time, last);
+      }
     },
     release() {
       document.removeEventListener("transitionrun", pause, true);
@@ -1281,6 +1283,105 @@ export const NothingBelowTheTabsJumps: Story = {
     await waitFor(() => expect(leaving()).toBeNull());
     await expect(getComputedStyle(shown()).position).not.toBe("absolute");
     await expect(boxOf(below()).y).toBeCloseTo(y, 0);
+  },
+};
+
+/** The panels leave the page around them alone, and take nothing from their
+    caller: flush with a box that scrolls, a slide gives it nothing to scroll;
+    a panel as wide as its text does not wrap as it leaves; and one gone back
+    to at once has the inline style it was given. */
+export const SlidingPanelsKeepTheirBox: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-6 text-on-surface">
+      {DIRECTIONS.map(({ dir, locale }) => (
+        <I18nProvider key={dir} locale={locale}>
+          <div dir={dir} data-testid={`${dir} box`} className="w-80 overflow-auto">
+            <ThreeTabs variant="primary" />
+          </div>
+        </I18nProvider>
+      ))}
+      <div data-testid="fit" className="w-fit">
+        <Tabs>
+          <TabList aria-label="Notes">
+            <Tab id="long">Long</Tab>
+            <Tab id="short">Short</Tab>
+          </TabList>
+          {/* Widths apart by less than a pixel: some round down. */}
+          <TabPanel id="long" style={{ height: 100, marginTop: 8 }}>
+            {[0, 0.2, 0.4, 0.6, 0.8].map((extra) => (
+              <p key={extra} style={{ letterSpacing: `${extra / 40}px` }} className="w-fit">
+                Forty-two orders since this morning, none of them late
+              </p>
+            ))}
+          </TabPanel>
+          <TabPanel id="short">None</TabPanel>
+        </Tabs>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement, step }) => {
+    await document.fonts.ready;
+    const canvas = within(canvasElement);
+    for (const { dir } of DIRECTIONS)
+      await step(`nothing to scroll, ${dir}`, async () => {
+        const box = canvas.getByTestId(`${dir} box`);
+        // Forward to the shorter content, then back to the taller.
+        for (const to of ["This month", "Day"]) {
+          const held = hold();
+          try {
+            await userEvent.click(within(box).getByRole("tab", { name: to }));
+            const leaving = await waitFor(() => {
+              const el = box.querySelector("[data-slot=tab-panel][data-exiting]");
+              if (!el) throw new Error("no panel leaves");
+              return el;
+            });
+            await timeOf(leaving);
+            const { duration: goes } = await timingOf(leaving, "translate");
+            for (const time of [0, goes / 2, goes, goes * 1.5, goes * 2.5, "end"] as const) {
+              held.at(time);
+              await expect({ time, wide: box.scrollWidth }).toEqual({ time, wide: box.clientWidth });
+            }
+          } finally {
+            held.release();
+          }
+          await waitFor(() =>
+            expect(box.querySelector("[data-exiting]")).toBeNull(),
+          );
+          // At rest nothing is cut: a ring or a shadow may reach out.
+          await waitFor(() =>
+            expect(
+              getComputedStyle(box.querySelector("[data-slot=tabs]")!).overflowX,
+            ).toBe("visible"),
+          );
+        }
+      });
+
+    const fit = canvas.getByTestId("fit");
+    const long = fit.querySelector<HTMLElement>("[data-slot=tab-panel]")!;
+    const lines = [...long.querySelectorAll("p")];
+    const given = long.style.cssText;
+    // Each length of text in turn sets the width.
+    for (const line of lines)
+      await step(`no wrap at ${boxOf(line).width} px`, async () => {
+        for (const other of lines) other.hidden = other !== line;
+        const { height } = boxOf(line);
+        const width = parseFloat(getComputedStyle(long).width);
+        const held = hold();
+        try {
+          await userEvent.click(within(fit).getByRole("tab", { name: "Short" }));
+          await waitFor(() => expect(long).toHaveAttribute("data-exiting"));
+          await expect(getComputedStyle(long).position).toBe("absolute");
+          await expect(boxOf(line).height).toBe(height);
+          await expect(parseFloat(getComputedStyle(long).width)).toBeCloseTo(width, 1);
+          await userEvent.click(within(fit).getByRole("tab", { name: "Long" }));
+          await waitFor(() => expect(long).not.toHaveAttribute("data-exiting"));
+        } finally {
+          held.release();
+        }
+        await expect(long.isConnected).toBe(true);
+        await expect(long.style.cssText).toBe(given);
+      });
+    for (const line of lines) line.hidden = false;
   },
 };
 

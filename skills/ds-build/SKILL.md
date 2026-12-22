@@ -190,7 +190,8 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     the old one to go.
   - **A compact control dips to 97 % while it is pressed** (a button, an icon
     button, a FAB, a chip, a segment), and while the menu it opened is open. A
-    row, a menu item and a tab do not. Lay no press effect of your own over
+    row, a table row, a menu item and a tab do not, and a button in a standard
+    `ButtonGroup` widens instead. Lay no press effect of your own over
     one. For a compact control of your own on a React Aria button, add
     `pressMotion.all` and `pressArea.own` from `<kit>/motion.ts` to its
     classes, with `relative`; where it has a border, add its width too, as
