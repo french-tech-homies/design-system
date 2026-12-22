@@ -1,3 +1,4 @@
+import { popUpMotion } from "../motion";
 import { tv, type VariantProps } from "../utils";
 
 /**
@@ -46,9 +47,7 @@ export const datePickerStyles = tv({
     /** The docked picker's popover. */
     popover: [
       "w-90 overflow-hidden rounded-shape-large bg-surface-container-high text-on-surface shadow-elevation-3 outline-none",
-      "data-entering:animate-in data-entering:fade-in-0 data-entering:slide-in-from-top-2 data-entering:duration-medium-2 data-entering:ease-emphasized-decelerate",
-      "data-exiting:animate-out data-exiting:fade-out-0 data-exiting:duration-short-3",
-      "motion-reduce:transition-none motion-reduce:data-entering:animate-none motion-reduce:data-exiting:animate-none",
+      popUpMotion,
     ],
     calendar: "flex flex-col outline-none",
     header: "flex shrink-0 items-center",

@@ -213,9 +213,8 @@ chooses which pair it imports: the kit's, or your own generated ones.
   shadcn bridge is the file `<ui>/ds/tokens/bridge-shadcn.css`, which you
   import after `theme.css` if the project has stock shadcn components.
 - **`@ds/theme`** (a `registry:theme`) and **`@ds/base`**, asked for by
-  name, write the shadcn bridge into `:root` / `.dark`, and
-  `@import "tw-animate-css"`: 19 variables, each a `var(--md-sys-color-*)`
-  reference, and `--radius`. Asking for one by name again rewrites those same
+  name, write the shadcn bridge into `:root` / `.dark`: 19 variables, each a
+  `var(--md-sys-color-*)` reference, and `--radius`. Asking for one by name again rewrites those same
   references and nothing else.
 - **`@ds/tokens`** writes the kit's theme files under `<ui>/ds/`. They are
   the kit's: an update replaces them. A project's own theme lives in a folder

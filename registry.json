@@ -63,9 +63,6 @@
           "radius": "0.5rem"
         }
       },
-      "css": {
-        "@import \"tw-animate-css\"": {}
-      },
       "meta": {
         "kit": "french-tech-homies/design-system",
         "version": "0.12.0",
@@ -77,9 +74,6 @@
       "type": "registry:theme",
       "title": "MD3 theme",
       "description": "The kit's theme files (through `tokens`) and the shadcn variable bridge. Writes only the bridge into your CSS (--background: var(--md-sys-color-background), …), never a palette value: import <ui>/ds/tokens/theme.css and theme.v4.css, or your own generated ones, from your entry CSS.",
-      "dependencies": [
-        "tw-animate-css@^1.4.0"
-      ],
       "registryDependencies": [
         "@ds/tokens",
         "@ds/license"
@@ -129,9 +123,6 @@
           "ring": "var(--md-sys-color-secondary)",
           "radius": "0.5rem"
         }
-      },
-      "css": {
-        "@import \"tw-animate-css\"": {}
       },
       "meta": {
         "kit": "french-tech-homies/design-system",
@@ -334,7 +325,7 @@
       "name": "motion",
       "type": "registry:lib",
       "title": "Overlay motion",
-      "description": "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, the others slide or fade, and nothing moves under reduced motion (client-only).",
+      "description": "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade, and nothing moves under reduced motion (client-only).",
       "registryDependencies": [
         "@ds/license"
       ],
@@ -822,6 +813,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/render-props",
         "@ds/license"
       ],
@@ -996,6 +988,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/menu-item",
         "@ds/license"
       ],
@@ -1068,8 +1061,7 @@
       "title": "Modal",
       "description": "Modal overlay with MD3 enter/exit motion.",
       "dependencies": [
-        "react-aria-components@^1.20.0",
-        "tw-animate-css@^1.4.0"
+        "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
@@ -1174,8 +1166,7 @@
       "title": "Bottom sheet",
       "description": "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or drag, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
       "dependencies": [
-        "react-aria-components@^1.20.0",
-        "tw-animate-css@^1.4.0"
+        "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
@@ -1231,11 +1222,11 @@
       "title": "Preview trigger",
       "description": "A non-modal popover that opens on hover, focus and long press and may hold interactive content — React Aria PreviewTrigger on a Material container surface. MD3 has no page for it; the doc comment says so and points at the rich tooltip for the simpler case.",
       "dependencies": [
-        "react-aria-components@^1.20.0",
-        "tw-animate-css@^1.4.0"
+        "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/license"
       ],
       "files": [
@@ -1286,8 +1277,7 @@
       "title": "Snackbar",
       "description": "One-at-a-time bottom snackbar on React Aria Toast: a global queue and snackbar(text, { action, close, timeout }) helper, auto-dismiss paused on hover / focus, persistent when actionable.",
       "dependencies": [
-        "react-aria-components@^1.20.0",
-        "tw-animate-css@^1.4.0"
+        "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
@@ -1393,8 +1383,7 @@
       "title": "Search",
       "description": "Material search: SearchBar on React Aria SearchField (56dp pill, Escape and a clear button empty it), and SearchView, the bar that opens a filtered list of suggestions on Autocomplete and ListBox, docked or full screen, divided or contained.",
       "dependencies": [
-        "react-aria-components@^1.20.0",
-        "tw-animate-css@^1.4.0"
+        "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
@@ -1451,8 +1440,7 @@
       "title": "Navigation drawer",
       "description": "The full-height destination list, standard (inline, elevation 0) and modal (scrim, focus trap, Escape, on React Aria Modal + Dialog). 360dp with 16dp trailing corners, 56dp full-pill active indicators, optional headlines and Divider-separated sections.",
       "dependencies": [
-        "react-aria-components@^1.20.0",
-        "tw-animate-css@^1.4.0"
+        "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
@@ -1775,6 +1763,7 @@
         "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
+        "@ds/motion",
         "@ds/color-area",
         "@ds/color-field",
         "@ds/color-slider",
@@ -1883,6 +1872,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/field-styles",
@@ -2021,6 +2011,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/field-styles",
@@ -2047,6 +2038,7 @@
       "description": "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/license"
       ],
       "files": [
@@ -2160,6 +2152,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/field-styles",
@@ -2384,10 +2377,7 @@
         "version": "0.12.0",
         "license": "MIT"
       },
-      "dependencies": [
-        "tw-animate-css@^1.4.0"
-      ],
-      "docs": "MD3 kit 0.12.0, under <ui>/ds/ (the release is recorded in <ui>/ds/RELEASE.json). This install wrote nothing into your entry CSS.\n\nA first install: import the theme from your entry CSS, with every @import above any other at-rule. The path is from that file to your ui folder: ./components/ui/ds/ from src/index.css to src/components/ui, ../app/_components/ui/ds/ from src/styles/globals.css to src/app/_components/ui.\n\n  @import \"tailwindcss\";\n  @import \"./components/ui/ds/tokens/theme.css\";\n  @import \"./components/ui/ds/tokens/theme.v4.css\";\n  @import \"tw-animate-css\";\n\nAn update, or a theme of your own already imported (theme/theme.css, theme/theme.v4.css): keep your lines as they are.\n\nStock shadcn components in the project read the Material roles through one more import, written after theme.css:\n\n  @import \"./components/ui/ds/tokens/bridge-shadcn.css\";\n\nFor a look of your own, open your agent and ask for one: the ds-theme skill (.claude/skills/ds-theme) writes your DESIGN.md, generates your theme into theme/ and imports that instead."
+      "docs": "MD3 kit 0.12.0, under <ui>/ds/ (the release is recorded in <ui>/ds/RELEASE.json). This install wrote nothing into your entry CSS.\n\nA first install: import the theme from your entry CSS, with every @import above any other at-rule. The path is from that file to your ui folder: ./components/ui/ds/ from src/index.css to src/components/ui, ../app/_components/ui/ds/ from src/styles/globals.css to src/app/_components/ui.\n\n  @import \"tailwindcss\";\n  @import \"./components/ui/ds/tokens/theme.css\";\n  @import \"./components/ui/ds/tokens/theme.v4.css\";\n\nAn update, or a theme of your own already imported (theme/theme.css, theme/theme.v4.css): keep your lines as they are.\n\nStock shadcn components in the project read the Material roles through one more import, written after theme.css:\n\n  @import \"./components/ui/ds/tokens/bridge-shadcn.css\";\n\nFor a look of your own, open your agent and ask for one: the ds-theme skill (.claude/skills/ds-theme) writes your DESIGN.md, generates your theme into theme/ and imports that instead."
     },
     {
       "name": "spec-skill",

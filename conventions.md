@@ -89,9 +89,10 @@ Other scales, one utility family each:
   `transition*` class carries `motion-reduce:transition-none`**, under the same
   variant where it is under one, or is itself under `motion-safe:`. Enter with
   `emphasized-decelerate` over `medium-2`, exit with `emphasized-accelerate`
-  over `short-4`. An overlay takes its classes from `motion.ts`, and one that
+  over `short-4`. An overlay takes its classes from `motion.ts`: one that
   is a dialog or a sheet beside the page grows from its trigger through
-  `MorphLayer`. The story tests read this from every story
+  `MorphLayer`, and a pop-up beside its trigger takes `popUpMotion`,
+  `short-4` in and `short-3` out. The story tests read this from every story
   (`docs/catalog-and-tests.md`, "Motion").
 - State: `state-opacity-{hover,focus,pressed,dragged}` (8/10/10/16 %, read from
   `--md-sys-state-*`); `opacity-38` disabled content, `/12` disabled

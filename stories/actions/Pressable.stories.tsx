@@ -6,6 +6,8 @@ import { Menu } from "@french-tech-homies/design-system/components/Menu";
 import { Pressable } from "@french-tech-homies/design-system/components/Pressable";
 import { Body, Title } from "@french-tech-homies/design-system/primitives/Typography";
 
+import { arrived } from "../interactions/motion-reading";
+
 /**
  * Pressable: a button, or with `href` a link, that holds anything. It gives
  * its content the keyboard, the state layer and the focus ring, and draws
@@ -71,7 +73,7 @@ export const OpensAMenu: Story = {
     const trigger = within(canvasElement).getByRole("button", { name: "Account" });
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
-    await expect(await screen.findByRole("menu")).toBeVisible();
+    await expect(await arrived(screen.findByRole("menu"))).toBeVisible();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());

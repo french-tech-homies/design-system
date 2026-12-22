@@ -145,10 +145,9 @@ would otherwise pass every story.
 - **A story that moves longer on purpose** carries the tag `no-motion-check`
   and its reason in `parameters.motion.reason`: the demonstrations of the
   duration tokens.
-- **What is not read**: a part no story leaves on the page, a transition
-  written under a hover alone, and what `tw-animate-css` draws, which the
-  catalog does not load.
-- **What a dialog's frames are** is asked by the tests of
+- **What is not read**: a part no story leaves on the page, and a transition
+  written under a hover alone.
+- **What a dialog's and a pop-up's frames are** is asked by the tests of
   `MD3/Interactions/Motion`, which hold the first and the last.
 
 The check is `.storybook/motion.setup.ts`, and its reader

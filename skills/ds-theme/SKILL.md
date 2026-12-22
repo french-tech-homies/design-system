@@ -78,10 +78,14 @@ matter and one CSS block.
   hairline, `none`), state layer opacities, easings, durations, and
   `--md3-dark-mode: class` or `system`, and the component tokens a departure
   points at another role (below). `medium-2` times a dialog, a sheet, a drawer
-  and a search view as they open, `short-4` as they close: keep every duration
+  and a search view as they open, `short-4` as they close; `short-4` times a
+  pop-up (a menu, a select's options, a preview card) as it opens, `short-3`
+  as it closes: keep every duration
   a component uses at 350 ms or less, and every easing free of overshoot. That
   is the kit's motion rule, and nothing checks it in a project. Reduced motion
-  needs nothing here: the kit then draws everything at once.
+  needs nothing here: the kit then draws everything at once. A pop-up is
+  clipped 2rem (32 px) outside its box: keep a shadow or a glow within that,
+  or it is cut there.
 - **`## Where we differ from Material`** in the body: Material gives a project
   a structure (which part does which job, its anatomy, its states, which role
   goes on which surface) and a default look. Keep the first and make the
@@ -190,7 +194,6 @@ are relative to the entry CSS; here it is `src/index.css`):
 @import "tailwindcss";
 @import "../theme/theme.css";
 @import "../theme/theme.v4.css";
-@import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 ```

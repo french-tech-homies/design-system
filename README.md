@@ -62,7 +62,6 @@ The install writes nothing into your entry CSS. Import the theme there
 @import "./components/ui/ds/tokens/theme.css";
 @import "./components/ui/ds/tokens/bridge-shadcn.css"; /* only beside stock shadcn components */
 @import "./components/ui/ds/tokens/theme.v4.css";
-@import "tw-animate-css";
 ```
 
 Use a component:
@@ -132,7 +131,7 @@ The quick start above is the recommended route. What a project needs:
 - **shadcn's CLI 4.0.0 or later** for an update: `--dry-run` and `--diff`
   came with it. `npx shadcn` fetches one when your project has none.
 - What `add` installs for you: `react-aria-components`, `tailwind-variants`,
-  `clsx`, `tailwind-merge`, `tw-animate-css`, `react-phone-number-input` for
+  `clsx`, `tailwind-merge`, `react-phone-number-input` for
   `PhoneField`, and the generator's four dev dependencies. The kit ships no
   icon library: any component taking `{ size, className }` drops in.
 - The router adapters are asked for by name, or `Button href` does full page

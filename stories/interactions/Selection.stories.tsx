@@ -21,6 +21,8 @@ import {
 import { Slider } from "@french-tech-homies/design-system/components/Slider";
 import { Switch } from "@french-tech-homies/design-system/components/Switch";
 
+import { arrived } from "./motion-reading";
+
 /**
  * Behaviour tests for the selection family. Keyboard first: Space toggles,
  * arrows move, Enter commits, Escape closes. See
@@ -251,13 +253,14 @@ export const SelectKeyboardOpenAndPick: Story = {
 
     await userEvent.keyboard("{Enter}");
     // The popover is portalled out of canvasElement.
-    const listbox = await screen.findByRole("listbox");
+    const listbox = await arrived(screen.findByRole("listbox"));
     await expect(listbox).toBeVisible();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(trigger).toHaveFocus();
+    // The focus comes back once the list has gone.
+    await waitFor(() => expect(trigger).toHaveFocus());
     // `getByText` would also match the hidden native <option> React Aria keeps
     // for form submission, so assert on the trigger itself.
     await expect(trigger).toHaveTextContent("1 week");
@@ -274,13 +277,14 @@ export const SelectKeyboardOpenAndPick: Story = {
       "Never Anyone with the link can join Link expires in",
     );
     await expect(trigger).toHaveAccessibleName(shown);
+    await waitFor(() => expect(trigger).toHaveFocus());
 
     // Back to "1 week", the state this story is drawn in.
     await userEvent.keyboard("{Enter}");
     await screen.findByRole("listbox");
     await userEvent.keyboard("{Home}{ArrowDown}{Enter}");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
     await expect(trigger).toHaveTextContent("1 week");
   },
 };

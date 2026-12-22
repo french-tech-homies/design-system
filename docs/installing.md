@@ -161,7 +161,6 @@ class `border-border`". The two theme lines, added under
 @import "./components/ui/ds/tokens/theme.css";
 @import "./components/ui/ds/tokens/bridge-shadcn.css"; /* only beside stock shadcn components */
 @import "./components/ui/ds/tokens/theme.v4.css";
-@import "tw-animate-css";
 ```
 
 The shadcn bridge is that third line: a file of references such as
@@ -195,7 +194,7 @@ this folder by `npm run registry:build` (`scripts/build-registry.mjs` →
 `registry.json` → `r/`), so the registry can't drift from the source.
 
 **What `add` installs for you** — `react-aria-components`, `tailwind-variants`,
-`clsx`, `tailwind-merge`, `tw-animate-css`, and `react-phone-number-input` for
+`clsx`, `tailwind-merge`, and `react-phone-number-input` for
 `PhoneField`; and, as dev dependencies, the generator's four packages above.
 **What it does not** — Tailwind itself and the path alias (see
 above), and the router adapters, which are not part of `@ds/ds`: add
@@ -341,7 +340,6 @@ for a project two folders away, `src/styles/globals.css` and
 @import "tailwindcss";
 @import "../app/_components/ui/ds/tokens/theme.css";
 @import "../app/_components/ui/ds/tokens/theme.v4.css";
-@import "tw-animate-css";
 ```
 
 **7. The install runs your project's install scripts.** The CLI adds the
@@ -358,7 +356,7 @@ as `ds/` (e.g. `src/ds`, `app/ui/ds`).
 **2. Install the peer dependencies.**
 
 ```bash
-npm install "react-aria-components@^1.20.0" "tailwind-variants@^4.0.2" "tailwind-merge@^3.6.0" "clsx@^2.1.1" "tw-animate-css@^1.4.0"
+npm install "react-aria-components@^1.20.0" "tailwind-variants@^4.0.2" "tailwind-merge@^3.6.0" "clsx@^2.1.1"
 ```
 
 Each at the range the kit is tested on, the one the registry declares: a
@@ -389,7 +387,6 @@ drop in unchanged.
 @import "tailwindcss";
 @import "./ds/tokens/theme.css"; /* --md-sys-color-* variables, light + dark */
 @import "./ds/tokens/theme.v4.css"; /* @theme inline: maps them to utilities */
-@import "tw-animate-css"; /* animate-in / animate-out */
 
 /* ── then everything else ── */
 /* theme.css keys dark mode on a .dark class — leave this line out when the

@@ -500,7 +500,7 @@ export const MenuKeyboardNavigation: Story = {
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
 
-    const menu = await screen.findByRole("menu");
+    const menu = await arrived(screen.findByRole("menu"));
     await expect(menu).toBeVisible();
     const items = within(menu).getAllByRole("menuitem");
     await expect(items).toHaveLength(2);
@@ -516,7 +516,7 @@ export const MenuKeyboardNavigation: Story = {
         item!.querySelector<HTMLElement>('[data-slot="state-layer"]')!,
       ).opacity;
     await waitFor(() => expect(Number(layer(items[1]))).toBeGreaterThan(0));
-    await expect(Number(layer(items[0]))).toBe(0);
+    await waitFor(() => expect(Number(layer(items[0]))).toBe(0));
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
@@ -656,7 +656,7 @@ export const MenuMultipleSelectionSurvivesClosing: Story = {
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
 
-    let menu = await screen.findByRole("menu");
+    let menu = await arrived(screen.findByRole("menu"));
     const date = () =>
       within(menu).getByRole("menuitemcheckbox", { name: "Date" });
     await expect(date()).toHaveAttribute("aria-checked", "false");
@@ -1064,7 +1064,9 @@ export const PreviewOpensOnFocus: Story = {
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
 
-    const item = await screen.findByRole("button", { name: /margherita/i });
+    const item = await arrived(
+      screen.findByRole("button", { name: /margherita/i }),
+    );
     await expect(item).toBeVisible();
     // The card is a dialog, and a dialog has a name.
     await expect(screen.getByRole("dialog")).toHaveAccessibleName("Preview");

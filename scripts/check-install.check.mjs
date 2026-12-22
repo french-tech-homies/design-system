@@ -11,7 +11,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { OWN_SKILLS, checkInstall, readKit } from "./check-install.mjs";
+import {
+  OWN_SKILLS,
+  RANGES_OUTSIDE_PACKAGE,
+  checkInstall,
+  readKit,
+} from "./check-install.mjs";
 
 const kit = readKit();
 
@@ -38,6 +43,17 @@ const refuses = (k, ...patterns) => {
       problems.some((p) => pattern.test(p)),
       `no problem matches ${pattern}:\n  ${problems.join("\n  ")}`,
     );
+  }
+};
+
+/** Runs `check` while the kit holds a range for a package its package.json
+    does not: a made-up one, since the kit has none today. */
+const withOutsidePackage = (check) => {
+  RANGES_OUTSIDE_PACKAGE["made-up-css"] = "^1.4.0";
+  try {
+    check();
+  } finally {
+    delete RANGES_OUTSIDE_PACKAGE["made-up-css"];
   }
 };
 
@@ -127,7 +143,7 @@ test("`ds` writing into a project's CSS is refused: no `cssVars`, no `css`", () 
   );
   refuses(
     changed((k) => {
-      item(k, "ds").css = { '@import "tw-animate-css"': {} };
+      item(k, "ds").css = { '@import "made-up-css"': {} };
     }),
     /item "ds" carries `css`/,
   );
@@ -189,7 +205,20 @@ test("every registry dependency carries the kit's own range", () => {
     }
   }
   assert.ok(item(kit, "utils").dependencies.includes("tailwind-variants@^4.0.2"));
-  assert.ok(item(kit, "ds").dependencies.includes("tw-animate-css@^1.4.0"));
+  assert.ok(
+    item(kit, "phone-field").dependencies.includes(
+      "react-phone-number-input@^3.4.9",
+    ),
+  );
+});
+
+test("no item asks for tw-animate-css: the kit moves by its own transitions", () => {
+  assert.deepEqual(
+    kit.registry.items
+      .filter((i) => JSON.stringify(i).includes("tw-animate-css"))
+      .map((i) => i.name),
+    [],
+  );
 });
 
 test("a registry dependency with no range is refused, naming the range to write", () => {
@@ -213,12 +242,13 @@ test("a registry dependency with no range is refused, naming the range to write"
   );
   // A package outside the kit's package.json: its range is the one written,
   // with its reason, in RANGES_OUTSIDE_PACKAGE.
-  refuses(
-    changed((k) => {
-      const theme = item(k, "theme");
-      theme.dependencies = ["tw-animate-css"];
-    }),
-    /item "theme" declares "tw-animate-css" with no range: write tw-animate-css@\^1\.4\.0/,
+  withOutsidePackage(() =>
+    refuses(
+      changed((k) => {
+        item(k, "theme").dependencies = ["made-up-css"];
+      }),
+      /item "theme" declares "made-up-css" with no range: write made-up-css@\^1\.4\.0/,
+    ),
   );
 });
 
@@ -232,11 +262,13 @@ test("a registry dependency at another range than the kit's own is refused", () 
     }),
     /item "utils" declares tailwind-variants@\^5\.0\.0, but the kit's package\.json has tailwind-variants@\^4\.0\.2: write tailwind-variants@\^4\.0\.2/,
   );
-  refuses(
-    changed((k) => {
-      item(k, "theme").dependencies = ["tw-animate-css@latest"];
-    }),
-    /item "theme" declares tw-animate-css@latest.*write tw-animate-css@\^1\.4\.0/,
+  withOutsidePackage(() =>
+    refuses(
+      changed((k) => {
+        item(k, "theme").dependencies = ["made-up-css@latest"];
+      }),
+      /item "theme" declares made-up-css@latest.*RANGES_OUTSIDE_PACKAGE has made-up-css@\^1\.4\.0: write made-up-css@\^1\.4\.0/,
+    ),
   );
   // A package the kit holds no range for at all is refused, whatever its range.
   refuses(

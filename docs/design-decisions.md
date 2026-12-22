@@ -5,9 +5,10 @@
 - **No animation library.** Modal, ModalDialog, the modal sheets, the
   NavigationDrawer, Search and Tooltip move by CSS transitions on React Aria's
   `data-entering` / `data-exiting` states, and Snackbar by one from
-  `@starting-style`, their classes in `motion.ts`. `tw-animate-css` still
-  draws the pop-ups: the lists of Select, ComboBox and PhoneField, the docked
-  date picker and the preview card. The standard SideSheet
+  `@starting-style`, their classes in `motion.ts`. So do the pop-ups: Menu,
+  ContextMenu, Popover, the lists of Select, ComboBox and PhoneField, the
+  docked date picker, the colour picker and the preview card. The standard
+  SideSheet
   collapses via a `grid-template-columns: 1fr → 0fr` transition, and the
   standard BottomSheet slides on a `transform` transition. Render them
   unconditionally and drive with `isOpen` — React Aria keeps the element
@@ -21,6 +22,14 @@
   the dialog. As the panel mounts and as it leaves, `MorphLayer` measures both
   boxes and writes the transform on the panel; the classes do the rest. A
   control that is gone, hidden or scrolled away is not gone back to.
+- **A pop-up is uncovered, not scaled.** It unrolls from the edge that touches
+  its trigger by a `clip-path`, so its text keeps its shape; a scale would
+  squeeze it, and Material avoids one. The side is React Aria's
+  `data-placement`. What the transition runs through is a number,
+  `--motion-rolled`, and not the clip: a menu is placed before its items are
+  in it, and one that is then flipped above its trigger must start from the
+  other edge. At rest the clip stays 2rem outside the pop-up, which holds the
+  kit's largest shadow (26 px) and would cut a theme's wider glow.
 - **Snackbars are a global queue, not a hook.** `snackbar(text, options)`
   works from any module (a mutation callback, a store); `<SnackbarRegion />`
   renders once per layout. One snackbar at a time, the newest replacing the

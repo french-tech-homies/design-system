@@ -4,8 +4,9 @@ import { createElement, useLayoutEffect, useRef } from "react";
 
 /**
  * How the kit's overlays come and go: a dialog and a modal side sheet grow
- * out of the control that opened them and shrink back into it, and the other
- * overlays slide or fade. The rule every part follows is `DESIGN.md`,
+ * out of the control that opened them and shrink back into it, a pop-up
+ * unrolls from the edge that touches its trigger, and the other overlays
+ * slide or fade. The rule every part follows is `DESIGN.md`,
  * "Motion".
  *
  * It is all CSS transitions on React Aria's `data-entering` and
@@ -366,4 +367,43 @@ export const tooltipMotion = classes(
   "motion-safe:data-[placement=bottom]:data-entering:-translate-y-2 motion-safe:data-[placement=bottom]:data-exiting:-translate-y-2",
   "motion-safe:data-[placement=left]:data-entering:translate-x-2 motion-safe:data-[placement=left]:data-exiting:translate-x-2",
   "motion-safe:data-[placement=right]:data-entering:-translate-x-2 motion-safe:data-[placement=right]:data-exiting:-translate-x-2",
+);
+
+/** How far a pop-up is rolled up, from 0 to 1. It is registered as a number
+    so that a transition runs through it, and it is what moves, not the clip:
+    a menu is placed before its items are in it, and may be flipped once they
+    are. A clip under way would go on from the first side. */
+const ROLLED = "--motion-rolled";
+// Neither a server nor every jsdom has a `CSS`: a pop-up only fades there.
+if (typeof CSS !== "undefined" && "registerProperty" in CSS) {
+  try {
+    CSS.registerProperty({
+      name: ROLLED,
+      syntax: "<number>",
+      inherits: false,
+      initialValue: "0",
+    });
+  } catch {
+    // This file was loaded before, as a hot reload does: it is registered.
+  }
+}
+
+/** What opens beside its trigger, a menu, a list, a card, unrolls from the
+    edge that touches it, and rolls back up into it. The side is the one React
+    Aria placed it on, so a flipped pop-up unrolls the other way.
+
+    It is uncovered and not scaled: a scale squeezes the text, and Material
+    avoids it. At rest the clip is 2rem outside the pop-up, and a shadow that
+    reaches further is cut. One that is leaving is still drawn, and takes no
+    pointer. */
+export const popUpMotion = classes(
+  "motion-safe:transition-[--motion-rolled,opacity] motion-safe:duration-short-4 motion-safe:ease-emphasized-decelerate",
+  "motion-safe:data-entering:transition-none",
+  "motion-safe:data-exiting:duration-short-3 motion-safe:data-exiting:ease-emphasized-accelerate",
+  "motion-safe:data-entering:[--motion-rolled:1] motion-safe:data-exiting:[--motion-rolled:1]",
+  "motion-safe:data-entering:opacity-0 motion-safe:data-exiting:opacity-0 data-exiting:pointer-events-none",
+  "motion-safe:data-[placement=bottom]:[clip-path:inset(-2rem_-2rem_calc((100%+2rem)*var(--motion-rolled)-2rem))]",
+  "motion-safe:data-[placement=top]:[clip-path:inset(calc((100%+2rem)*var(--motion-rolled)-2rem)_-2rem_-2rem)]",
+  "motion-safe:data-[placement=right]:[clip-path:inset(-2rem_calc((100%+2rem)*var(--motion-rolled)-2rem)_-2rem_-2rem)]",
+  "motion-safe:data-[placement=left]:[clip-path:inset(-2rem_-2rem_-2rem_calc((100%+2rem)*var(--motion-rolled)-2rem))]",
 );

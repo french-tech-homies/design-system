@@ -217,8 +217,15 @@ A dialog and a modal side sheet grow out of the control that opened them, over
 dialog fades and zooms in slightly, a full-screen one fades, and a side sheet
 slides from its edge. A bottom sheet, a navigation drawer and a search view
 keep their own slide or fade, over the same times. A tooltip takes 150 ms.
-The lists and cards that open beside a control (a select's options, a docked
-calendar, a preview card) do not follow these times yet.
+
+A pop-up, what opens beside its control (a menu, a select's options, a docked
+calendar, a preview card), fades and unrolls from the edge that touches the
+control, on whichever side it was placed. It opens in 200 ms (`short-4`,
+`emphasized-decelerate`) and closes in 150 ms (`short-3`,
+`emphasized-accelerate`). A context menu unrolls from the pointer, or from
+under the focused element when a key asked for it. A pop-up is clipped 32 px
+outside its box, at rest too: a shadow or a glow that reaches further is cut
+there.
 
 Where this departs from Material:
 

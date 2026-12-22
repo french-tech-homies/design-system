@@ -5,6 +5,7 @@ import React, { useState, type ReactNode } from "react";
 import {
   expect,
   fireEvent,
+  fn,
   screen,
   userEvent,
   waitFor,
@@ -13,6 +14,11 @@ import {
 
 import BottomSheet from "@french-tech-homies/design-system/components/BottomSheet";
 import Button from "@french-tech-homies/design-system/components/Button";
+import ColorPicker from "@french-tech-homies/design-system/components/color/ColorPicker";
+import {
+  ComboBox,
+  ComboBoxItem,
+} from "@french-tech-homies/design-system/components/ComboBox";
 import { ContextMenu } from "@french-tech-homies/design-system/components/ContextMenu";
 import { DatePicker } from "@french-tech-homies/design-system/components/DatePicker";
 import {
@@ -27,10 +33,23 @@ import {
   type ModalDialogProps,
 } from "@french-tech-homies/design-system/components/ModalDialog";
 import { NavigationDrawer } from "@french-tech-homies/design-system/components/NavigationDrawer";
+import { PhoneField } from "@french-tech-homies/design-system/components/PhoneField";
+import {
+  Popover,
+  PopoverTrigger,
+} from "@french-tech-homies/design-system/components/Popover";
+import {
+  PreviewCard,
+  PreviewTrigger,
+} from "@french-tech-homies/design-system/components/PreviewTrigger";
 import {
   SearchView,
   SearchViewItem,
 } from "@french-tech-homies/design-system/components/Search";
+import {
+  Select,
+  SelectItem,
+} from "@french-tech-homies/design-system/components/Select";
 import SideSheet from "@french-tech-homies/design-system/components/SideSheet";
 import {
   snackbar,
@@ -43,12 +62,13 @@ import {
   TooltipTrigger,
 } from "@french-tech-homies/design-system/components/Tooltip";
 
-import { motionMisses } from "./motion-reading";
+import { arrived, motionMisses } from "./motion-reading";
 
 /**
  * How the kit's overlays come and go (`motion.ts`): a dialog and a modal side
- * sheet grow out of the control that opened them and shrink back into it, and
- * the others take the time their classes name.
+ * sheet grow out of the control that opened them and shrink back into it, a
+ * pop-up unrolls from the edge that touches its trigger, and the others take
+ * the time their classes name.
  *
  * A moment is held rather than caught: every transition is paused as it
  * starts and put at the time asked for, so a test reads the first frame and
@@ -415,10 +435,15 @@ export const MenuItemsStandForTheirButton: Story = {
     const actions = canvas.getByRole("button", { name: "Actions" });
 
     await userEvent.click(actions);
-    await expectGrowsFrom(
-      actions,
-      press(await screen.findByRole("menuitem", { name: "Delete table" })),
+    const chosen = await arrived(
+      screen.findByRole("menuitem", { name: "Delete table" }),
     );
+    await expectGrowsFrom(actions, async () => {
+      await userEvent.click(chosen);
+      await dialogPanel();
+      // The dialog sets off while the menu is still on its way out.
+      await expect(chosen.closest("[data-exiting]")).toBeInTheDocument();
+    });
     await enterOn(actions)();
     const item = await screen.findByRole("menuitem", { name: "Delete table" });
     await waitFor(() => expect(item).toHaveFocus());
@@ -590,6 +615,396 @@ export const ClosesInPlaceWithoutItsTrigger: Story = {
     );
     await expect(last.width).toBe(rest.width);
     await expect(last.x).toBeGreaterThan(window.innerWidth - 1);
+  },
+};
+
+/* ---- the pop-ups ------------------------------------------------------- */
+
+type Side = "top" | "bottom" | "left" | "right";
+
+/** Any pop-up: React Aria writes the side it placed it on. */
+const POP_UP = '[data-placement]:not([data-slot="tooltip"])';
+const popUpGone = () =>
+  waitFor(() => expect(document.querySelector(POP_UP)).toBeNull());
+
+/** What the clip leaves of `el`'s own box, on the page. A clip moves no box,
+    so it is read from the computed value: `inset()` of one to four lengths,
+    each in px, in %, or a sum of both. */
+function shownOf(el: HTMLElement): Box {
+  const clip = getComputedStyle(el).clipPath;
+  const [, args] = /^inset\((.*)\)$/.exec(clip) ?? [];
+  if (!args) throw new Error(`the pop-up is not clipped: "${clip}"`);
+  const lengths = args.match(/calc\([^)]*\)|\S+/g)!;
+  const box = boxOf(el);
+  const px = (length: string, whole: number) =>
+    [...length.matchAll(/([-+]?\s*[\d.]+(?:e-?\d+)?)(%|px)/g)].reduce(
+      (sum, [, n, unit]) =>
+        sum + Number(n!.replace(/\s/g, "")) * (unit === "%" ? whole / 100 : 1),
+      0,
+    );
+  const [top, right = top, bottom = top, left = right] = lengths as [string];
+  const within = (at: number, whole: number) =>
+    Math.min(Math.max(at, 0), whole);
+  const x1 = within(px(left, box.width), box.width);
+  const x2 = within(box.width - px(right, box.width), box.width);
+  const y1 = within(px(top, box.height), box.height);
+  const y2 = within(box.height - px(bottom, box.height), box.height);
+  return { x: box.x + x1, y: box.y + y1, width: x2 - x1, height: y2 - y1 };
+}
+
+/** `el` shows nothing, but for a line along its edge that faces its trigger,
+    which it was placed on the `side` of. */
+async function expectRolledUp(el: HTMLElement, side: Side) {
+  const { x, y, width, height } = boxOf(el);
+  await expect(el).toHaveAttribute("data-placement", side);
+  await expect(Number(getComputedStyle(el).opacity)).toBeCloseTo(0, 2);
+  await expectSameBox(
+    shownOf(el),
+    {
+      bottom: { x, y, width, height: 0 },
+      top: { x, y: y + height, width, height: 0 },
+      right: { x, y, width: 0, height },
+      left: { x: x + width, y, width: 0, height },
+    }[side],
+  );
+}
+
+/** Opens and closes one pop-up: it starts and ends rolled up on the edge that
+    faces `trigger`, takes the two times, and is whole in between. */
+async function expectUnrolls(
+  open: () => Promise<unknown>,
+  trigger: Element,
+  side: Side,
+) {
+  let held = hold();
+  try {
+    await open();
+    const popUp = await find(POP_UP);
+    await expect(await timeOf(popUp)).toBe(token("short-4"));
+    held.at(0);
+    await expectRolledUp(popUp, side);
+    const [a, b] = [boxOf(popUp), boxOf(trigger)];
+    const gap = {
+      bottom: a.y - (b.y + b.height),
+      top: b.y - (a.y + a.height),
+      right: a.x - (b.x + b.width),
+      left: b.x - (a.x + a.width),
+    }[side];
+    await expect(gap).toBeGreaterThan(-1);
+    await expect(gap).toBeLessThan(9);
+    held.release();
+    await expectSameBox(shownOf(popUp), boxOf(popUp));
+
+    held = hold();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(popUp).toHaveAttribute("data-exiting"));
+    await expect(await timeOf(popUp)).toBe(token("short-3"));
+    held.at("end");
+    await expectRolledUp(popUp, side);
+  } finally {
+    held.release();
+  }
+  await popUpGone();
+}
+
+const noop = () => undefined;
+
+/** Every pop-up of the kit that opens beside a control, but ContextMenu. */
+function PopUps() {
+  return (
+    <>
+      <Menu
+        triggerButton={<Button variant="outlined">Actions</Button>}
+        items={menuItems(noop)}
+      />
+      <PopoverTrigger>
+        <Button variant="outlined">Filters</Button>
+        <Popover aria-label="Filters">Only the tables in use.</Popover>
+      </PopoverTrigger>
+      <PreviewTrigger delay={0} closeDelay={0}>
+        <Button variant="text">Table 4</Button>
+        <PreviewCard aria-label="Table 4">Four seats, by the bar.</PreviewCard>
+      </PreviewTrigger>
+      <ColorPicker label="Colour" defaultValue="#336699" />
+      <Select label="Room" className="w-40">
+        <SelectItem id="bar" label="Bar" />
+        <SelectItem id="terrace" label="Terrace" />
+      </Select>
+      <ComboBox label="Server" className="w-40">
+        <ComboBoxItem id="ada" label="Ada" />
+        <ComboBoxItem id="grace" label="Grace" />
+      </ComboBox>
+      <PhoneField label="Phone" defaultCountry="FR" className="w-40" />
+      <DatePicker
+        label="Date"
+        className="w-40"
+        defaultValue={new CalendarDate(2026, 6, 15)}
+      />
+    </>
+  );
+}
+
+/** How each of `PopUps` is opened, and the control it opens beside. */
+function popUpsIn(root: HTMLElement) {
+  const named = (name: string | RegExp) =>
+    within(root).getByRole("button", { name });
+  const slot = (name: string) =>
+    root.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
+  const pressed = (trigger: HTMLElement, beside = trigger) => ({
+    open: press(trigger),
+    beside,
+  });
+  const preview = named("Table 4");
+  const server = within(root).getByRole("combobox", { name: "Server" });
+  return {
+    Menu: pressed(named("Actions")),
+    Popover: pressed(named("Filters")),
+    PreviewTrigger: {
+      // Shown at once for the keyboard's focus.
+      open: async () => {
+        named("Filters").focus();
+        await userEvent.tab();
+      },
+      beside: preview,
+    },
+    ColorPicker: pressed(named(/Colour/)),
+    Select: pressed(named(/Room/)),
+    ComboBox: {
+      open: async () => {
+        server.focus();
+        await userEvent.keyboard("{ArrowDown}");
+      },
+      beside: slot("combo-box-container"),
+    },
+    PhoneField: pressed(slot("phone-field-country-trigger")),
+    DatePicker: pressed(
+      named(/open calendar/i),
+      named(/open calendar/i).closest<HTMLElement>('[data-slot="date-picker"]')!,
+    ),
+  };
+}
+
+/** Each pop-up unrolls downwards from the edge that touches its control, in
+    200 ms, and rolls back up into it in 150. */
+export const PopUpsUnrollFromTheirTrigger: Story = {
+  render: () => (
+    <div className="flex min-h-[600px] flex-wrap items-start gap-4 p-4">
+      <PopUps />
+    </div>
+  ),
+  play: async ({ canvasElement, step }) => {
+    await document.fonts.ready;
+    for (const [name, { open, beside }] of Object.entries(
+      popUpsIn(canvasElement),
+    ))
+      await step(name, () => expectUnrolls(open, beside, "bottom"));
+  },
+};
+
+/** With no room below, React Aria places each above its control: it unrolls
+    upwards then. A menu asked for at a side does so sideways. */
+export const FlippedPopUpsUnrollTheOtherWay: Story = {
+  render: () => (
+    <div className="min-h-[600px]">
+      <div className="flex justify-center gap-4 pt-40">
+        {(["left", "right"] as const).map((side) => (
+          <Menu
+            key={side}
+            placement={side}
+            triggerButton={<Button variant="outlined">To the {side}</Button>}
+            items={menuItems(noop)}
+          />
+        ))}
+      </div>
+      <div className="fixed inset-x-4 bottom-2 flex flex-wrap items-end gap-4">
+        <PopUps />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement, step }) => {
+    await document.fonts.ready;
+    for (const [name, { open, beside }] of Object.entries(
+      popUpsIn(canvasElement),
+    ))
+      await step(name, () => expectUnrolls(open, beside, "top"));
+    for (const side of ["left", "right"] as const) {
+      const trigger = within(canvasElement).getByRole("button", {
+        name: `To the ${side}`,
+      });
+      await step(`Menu, ${side}`, () =>
+        expectUnrolls(press(trigger), trigger, side),
+      );
+    }
+  },
+};
+
+/** A context menu unrolls from the pointer, up or down, and from under the
+    focused element when a key asked for it. It keeps its entries as it goes:
+    emptied, it would shrink to a sliver first. */
+export const ContextMenuUnrollsFromThePointer: Story = {
+  render: () => (
+    <div className="min-h-[600px] p-4">
+      <ContextMenu aria-label="Table actions" items={menuItems(noop)}>
+        <Button variant="outlined">Table 4</Button>
+      </ContextMenu>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const table = within(canvasElement).getByRole("button");
+    const { left, bottom } = table.getBoundingClientRect();
+    const low = window.innerHeight - 40;
+    const cases: [{ x: number; y: number }, { x: number; y: number }, Side][] =
+      [
+        [{ x: left + 9, y: bottom - 9 }, { x: left + 9, y: bottom - 9 }, "bottom"],
+        [{ x: left + 9, y: low }, { x: left + 9, y: low }, "top"],
+        // The Menu key and Shift+F10 give the event no place.
+        [{ x: 0, y: 0 }, { x: left, y: bottom }, "bottom"],
+      ];
+    for (const [asked, from, side] of cases) {
+      let held = hold();
+      try {
+        await fireEvent.contextMenu(table, {
+          clientX: asked.x,
+          clientY: asked.y,
+        });
+        const popUp = await find(POP_UP);
+        await expect(await timeOf(popUp)).toBe(token("short-4"));
+        held.at(0);
+        await expectRolledUp(popUp, side);
+        const strip = shownOf(popUp);
+        await expect(Math.abs(strip.x - from.x)).toBeLessThan(1);
+        await expect(Math.abs(strip.y - from.y)).toBeLessThan(1);
+        const rest = boxOf(popUp);
+        held.release();
+
+        held = hold();
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(popUp).toHaveAttribute("data-exiting"));
+        await expect(await timeOf(popUp)).toBe(token("short-3"));
+        held.at("end");
+        await expectSameBox(boxOf(popUp), rest);
+        await expectRolledUp(popUp, side);
+      } finally {
+        held.release();
+      }
+      await popUpGone();
+    }
+  },
+};
+
+const ran = fn();
+
+/** A pop-up on its way out is still drawn, and answers to nothing: Enter
+    pressed twice on an item runs it once, and no pop-up takes the pointer. A
+    menu asked for again before it has gone takes the keyboard again. */
+export const LeavingPopUpsAnswerNothing: Story = {
+  render: () => (
+    <div className="flex min-h-[300px] items-start gap-4">
+      <Menu
+        triggerButton={<Button variant="outlined">Actions</Button>}
+        items={menuItems(ran)}
+      />
+      <ContextMenu aria-label="Table actions" items={menuItems(ran)}>
+        <Button variant="outlined">Table 4</Button>
+      </ContextMenu>
+      <PopoverTrigger>
+        <Button variant="outlined">Filters</Button>
+        <Popover aria-label="Filters">Only the tables in use.</Popover>
+      </PopoverTrigger>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const named = (name: string) =>
+      within(canvasElement).getByRole("button", { name });
+    const table = named("Table 4");
+    const cases: [
+      HTMLElement,
+      () => Promise<unknown>,
+      () => Promise<unknown>,
+    ][] = [
+      [
+        named("Actions"),
+        enterOn(named("Actions")),
+        press(named("Actions")),
+      ],
+      [
+        table,
+        async () => {
+          table.focus();
+          await fireEvent.contextMenu(table, { clientX: 0, clientY: 0 });
+        },
+        async () => {
+          await fireEvent.contextMenu(table, { clientX: 300, clientY: 150 });
+          // Asked for elsewhere: it goes there, though it never went away.
+          await waitFor(() =>
+            expect(boxOf(document.querySelector(POP_UP)!)).toMatchObject({
+              x: 300,
+              y: 150,
+            }),
+          );
+        },
+      ],
+    ];
+    for (const [trigger, open, reopen] of cases) {
+      ran.mockClear();
+      await open();
+      const item = await arrived(
+        screen.findByRole("menuitem", { name: "Delete table" }),
+      );
+      await waitFor(() => expect(item).toHaveFocus());
+      const held = hold();
+      try {
+        await userEvent.keyboard("{Enter}");
+        await waitFor(() =>
+          expect(item.closest("[data-exiting]")).toBeInTheDocument(),
+        );
+        await userEvent.keyboard("{Enter}");
+        await expect(ran).toHaveBeenCalledTimes(1);
+      } finally {
+        held.release();
+      }
+      await popUpGone();
+      await waitFor(() => expect(trigger).toHaveFocus());
+
+      await open();
+      const popUp = await arrived(find(POP_UP));
+      await waitFor(() =>
+        expect(popUp.contains(document.activeElement)).toBe(true),
+      );
+      const leaving = hold();
+      try {
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(popUp).toHaveAttribute("data-exiting"));
+        await reopen();
+      } finally {
+        leaving.release();
+      }
+      // By a key the first item has it, by the mouse the list itself.
+      await waitFor(() =>
+        expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull(),
+      );
+      const first = document.activeElement;
+      await userEvent.keyboard("{ArrowDown}");
+      await waitFor(() => expect(document.activeElement).not.toBe(first));
+      await expect(document.activeElement).toHaveAttribute("role", "menuitem");
+      await userEvent.keyboard("{Escape}");
+      await popUpGone();
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
+
+    await userEvent.click(named("Filters"));
+    const popUp = await arrived(find(POP_UP));
+    await expect(getComputedStyle(popUp).pointerEvents).not.toBe("none");
+    const held = hold();
+    try {
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(popUp).toHaveAttribute("data-exiting"));
+      await expect(getComputedStyle(popUp).pointerEvents).toBe("none");
+    } finally {
+      held.release();
+    }
+    await popUpGone();
   },
 };
 
