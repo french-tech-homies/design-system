@@ -76,7 +76,10 @@ export function ContextMenu({
     x: number;
     y: number;
     entries: ContextMenuItems;
-  }>({ x: 0, y: 0, entries: [] });
+    /** Counts the asks: each draws a new list, as in `Menu`, which takes
+        the focus even where the last one was still leaving. */
+    count: number;
+  }>({ x: 0, y: 0, entries: [], count: 0 });
 
   return (
     <div
@@ -94,11 +97,12 @@ export function ContextMenu({
         const fromKeyboard =
           e.button === -1 || (e.clientX === 0 && e.clientY === 0);
         const box = target.getBoundingClientRect();
-        setAsk({
+        setAsk(({ count }) => ({
           x: fromKeyboard ? box.left : e.clientX,
           y: fromKeyboard ? box.bottom : e.clientY,
           entries,
-        });
+          count: count + 1,
+        }));
         setIsOpen(true);
       }}
     >
@@ -126,6 +130,7 @@ export function ContextMenu({
           // As in `Menu`: on its way out, the list answers nothing.
           <div className="contents" inert={isExiting}>
             <AriaMenu
+              key={ask.count}
               data-slot="menu"
               aria-label={ariaLabel}
               autoFocus="first"

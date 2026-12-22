@@ -374,7 +374,8 @@ export const tooltipMotion = classes(
     a menu is placed before its items are in it, and may be flipped once they
     are. A clip under way would go on from the first side. */
 const ROLLED = "--motion-rolled";
-if (typeof window !== "undefined" && "registerProperty" in CSS) {
+// Neither a server nor every jsdom has a `CSS`: a pop-up only fades there.
+if (typeof CSS !== "undefined" && "registerProperty" in CSS) {
   try {
     CSS.registerProperty({
       name: ROLLED,

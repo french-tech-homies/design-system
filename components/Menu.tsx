@@ -193,8 +193,18 @@ export function Menu(props: MenuProps) {
     () => new Set(defaultSelectedKeys ?? []),
   );
 
+  // Each opening draws a new list. One asked for again while it leaves is
+  // still on the page, `inert` has taken its focus, and only a list that
+  // mounts takes the focus.
+  const [opening, setOpening] = React.useState(0);
+
   return (
-    <MenuTrigger onOpenChange={onOpenChange}>
+    <MenuTrigger
+      onOpenChange={(isOpen) => {
+        if (isOpen) setOpening((n) => n + 1);
+        onOpenChange?.(isOpen);
+      }}
+    >
       {triggerButton}
       <Popover
         placement={placement}
@@ -211,6 +221,7 @@ export function Menu(props: MenuProps) {
               </div>
             )}
             <AriaMenu
+              key={opening}
               data-slot="menu"
               items={items}
               className="outline-hidden"

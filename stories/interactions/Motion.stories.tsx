@@ -896,7 +896,8 @@ export const ContextMenuUnrollsFromThePointer: Story = {
 const ran = fn();
 
 /** A pop-up on its way out is still drawn, and answers to nothing: Enter
-    pressed twice on an item runs it once, and no pop-up takes the pointer. */
+    pressed twice on an item runs it once, and no pop-up takes the pointer. A
+    menu asked for again before it has gone takes the keyboard again. */
 export const LeavingPopUpsAnswerNothing: Story = {
   render: () => (
     <div className="flex min-h-[300px] items-start gap-4">
@@ -917,17 +918,35 @@ export const LeavingPopUpsAnswerNothing: Story = {
     const named = (name: string) =>
       within(canvasElement).getByRole("button", { name });
     const table = named("Table 4");
-    const cases: [HTMLElement, () => Promise<unknown>][] = [
-      [named("Actions"), enterOn(named("Actions"))],
+    const cases: [
+      HTMLElement,
+      () => Promise<unknown>,
+      () => Promise<unknown>,
+    ][] = [
+      [
+        named("Actions"),
+        enterOn(named("Actions")),
+        press(named("Actions")),
+      ],
       [
         table,
         async () => {
           table.focus();
           await fireEvent.contextMenu(table, { clientX: 0, clientY: 0 });
         },
+        async () => {
+          await fireEvent.contextMenu(table, { clientX: 300, clientY: 150 });
+          // Asked for elsewhere: it goes there, though it never went away.
+          await waitFor(() =>
+            expect(boxOf(document.querySelector(POP_UP)!)).toMatchObject({
+              x: 300,
+              y: 150,
+            }),
+          );
+        },
       ],
     ];
-    for (const [trigger, open] of cases) {
+    for (const [trigger, open, reopen] of cases) {
       ran.mockClear();
       await open();
       const item = await arrived(
@@ -945,6 +964,31 @@ export const LeavingPopUpsAnswerNothing: Story = {
       } finally {
         held.release();
       }
+      await popUpGone();
+      await waitFor(() => expect(trigger).toHaveFocus());
+
+      await open();
+      const popUp = await arrived(find(POP_UP));
+      await waitFor(() =>
+        expect(popUp.contains(document.activeElement)).toBe(true),
+      );
+      const leaving = hold();
+      try {
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(popUp).toHaveAttribute("data-exiting"));
+        await reopen();
+      } finally {
+        leaving.release();
+      }
+      // By a key the first item has it, by the mouse the list itself.
+      await waitFor(() =>
+        expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull(),
+      );
+      const first = document.activeElement;
+      await userEvent.keyboard("{ArrowDown}");
+      await waitFor(() => expect(document.activeElement).not.toBe(first));
+      await expect(document.activeElement).toHaveAttribute("role", "menuitem");
+      await userEvent.keyboard("{Escape}");
       await popUpGone();
       await waitFor(() => expect(trigger).toHaveFocus());
     }
