@@ -83,9 +83,13 @@ Other scales, one utility family each:
   chips `small`, cards `medium`, dialogs `extra-large`.
 - Elevation: `shadow-elevation-1` … `shadow-elevation-5`.
 - Motion: `duration-short-1 … duration-long-4`, `ease-standard*`,
-  `ease-emphasized*`. The rule is `DESIGN.md`, "Motion": a change moves once,
-  from its cause, for at most 350 ms with its delay, with no loop and no
-  overshoot; under reduced motion everything is drawn at once. So **every
+  `ease-emphasized*`, `ease-expressive-fast-spatial`. The rule is `DESIGN.md`,
+  "Motion": a change moves once, from its cause, for at most 350 ms with its
+  delay, with no loop; under reduced motion everything is drawn at once. Only
+  the small parts it names may overshoot, in their corners, widths and
+  positions, on `ease-expressive-fast-spatial` over `medium-3`: such a part
+  names each bouncing property in its transition, never `all`, and gives its
+  colours and opacity another curve. So **every
   `transition*` class carries `motion-reduce:transition-none`**, under the same
   variant where it is under one, or is itself under `motion-safe:`. Enter with
   `emphasized-decelerate` over `medium-2`, exit with `emphasized-accelerate`

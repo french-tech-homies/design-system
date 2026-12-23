@@ -100,9 +100,13 @@ matter and one CSS block.
   and a search view as they open, `short-4` as they close; `short-4` times a
   pop-up (a menu, a select's options, a preview card) as it opens, `short-3`
   as it closes; `medium-1` times the tabs' indicator, `short-2` a press and a
-  tab's old content as it leaves, then `short-4` the new one: keep every
+  tab's old content as it leaves, then `short-4` the new one; `medium-3` times
+  the bounce of a few small parts (a button's corners, the switch): keep every
   duration a component uses at 350 ms or less, `short-2` and `short-4` together
-  too, and every easing free of overshoot. That
+  too, and every easing free of overshoot but
+  `--md-sys-motion-easing-expressive-fast-spatial`, the bounce itself. A look
+  that wants no bounce writes a flat curve there
+  (`cubic-bezier(0.4, 0, 0.2, 1)`) and edits no component. That
   is the kit's motion rule, and nothing checks it in a project. Reduced motion
   needs nothing here: the kit then draws everything at once. A pop-up is
   clipped 2rem (32 px) outside its box: keep a shadow or a glow within that,

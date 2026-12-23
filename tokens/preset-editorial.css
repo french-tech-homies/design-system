@@ -228,6 +228,9 @@
   --md-sys-motion-easing-emphasized: cubic-bezier(0.4, 0, 0.2, 1);
   --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.6, 0, 1, 1);
   --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0, 0, 0.4, 1);
+  /* Nothing bounces in print. The kit's one bouncing curve is made flat here,
+     which is all it takes: no component is edited. */
+  --md-sys-motion-easing-expressive-fast-spatial: cubic-bezier(0.4, 0, 0.2, 1);
 
   --md3-duration-short-1: 30ms;
   --md3-duration-short-2: 60ms;
