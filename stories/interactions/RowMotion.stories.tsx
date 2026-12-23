@@ -709,9 +709,9 @@ export const ARowKeepsItsProps: Story = {
 };
 
 
-// In a test React Aria's Virtualizer reads `process.env.VIRT_ON`, which Vite
-// does not replace and a browser does not have.
-(globalThis as { process?: object }).process ??= { env: {} };
+// In a test build React Aria's Virtualizer lays its rows out with no width,
+// unless this says to work as on a page. A browser has no `process`.
+(globalThis as { process?: object }).process ??= { env: { VIRT_ON: "1" } };
 
 const own = {
   list: { render: (props: React.JSX.IntrinsicElements["div"]) => <div {...props} data-own="" /> },
@@ -728,7 +728,7 @@ function LeftAlone({ virtual }: { virtual: boolean }) {
   const [ids, setIds] = React.useState(IDS);
   const items = ids.map((id) => ({ id }));
   const list = (
-    <GridList aria-label="List" items={items} className="h-60 w-50" {...(virtual ? {} : own.list)}>
+    <GridList aria-label="List" items={items} className="h-60 w-50 shrink-0" {...(virtual ? {} : own.list)}>
       {({ id }) => (
         <GridListItem textValue={id}>
           <ListItem headline={id} />
@@ -739,7 +739,7 @@ function LeftAlone({ virtual }: { virtual: boolean }) {
   const table = (
     <Table
       aria-label="Table"
-      className={virtual ? "h-72 w-50 overflow-auto" : "w-50"}
+      className={virtual ? "h-72 w-50 shrink-0 overflow-auto" : "w-50"}
       {...(virtual ? {} : own.table)}
     >
       <TableHeader>
@@ -755,7 +755,7 @@ function LeftAlone({ virtual }: { virtual: boolean }) {
     </Table>
   );
   const tree = (
-    <Tree aria-label="Tree" items={items} className="h-60 w-50" {...(virtual ? {} : own.list)}>
+    <Tree aria-label="Tree" items={items} className="h-60 w-50 shrink-0" {...(virtual ? {} : own.list)}>
       {({ id }) => <TreeItem title={id} />}
     </Tree>
   );
