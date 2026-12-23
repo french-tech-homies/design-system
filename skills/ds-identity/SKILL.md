@@ -101,8 +101,9 @@ matter and one CSS block.
   them and a cleared badge as they leave; `short-4` times a
   pop-up (a menu, a select's options, a preview card) as it opens, `short-3`
   as it closes; `medium-1` times the tabs' indicator, `short-2` a press and a
-  tab's old content as it leaves, then `short-4` the new one; `medium-3` times
-  the bounce of a few small parts (a button's corners, the switch): keep every
+  tab's old content, or a calendar's old month or view, as it leaves, then
+  `short-4` the new one; `medium-3` times the bounce of a few small parts (a
+  button's corners, the switch): keep every
   duration a component uses at 350 ms or less, `short-2` and `short-4` together
   too, and every easing free of overshoot but
   `--md-sys-motion-easing-expressive-fast-spatial`, the bounce itself. A look
