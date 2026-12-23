@@ -73,9 +73,9 @@ spec gives `primary`) until its own fix card.
 A token changes a value. A **recipe** changes what a name means: it is the
 table of classes a component is drawn from, by part and by prop. A component
 that has one exports it (`buttonRecipe`, Material's; the table below lists
-them, and the next section the fields') and is drawn with the project's where `RecipesProvider` gives
-one, so a project changes the look without copying a component or editing a
-kit file:
+them, and "The fields" the fields') and is drawn with the project's where
+`RecipesProvider` gives one, so a project changes the look without copying a
+component or editing a kit file:
 
 ```tsx
 // kit.d.ts: the project's names, said to TypeScript once
@@ -220,7 +220,9 @@ Each is given to `RecipesProvider` by its key, and extended with
 `extend<Name>Recipe`, from the component's file (`ChipGroup`'s from
 `Chip.tsx`, the groups of `Checkbox` and `Radio` from theirs). `base` is the
 root. What only a rule may name (`isDisabled`, …) is in the comment on each
-`extend<Name>Recipe`'s type.
+`extend<Name>Recipe`'s type. The fields' are in "The fields", below, and
+`loadingIndicator`, which has shapes in place of parts and axes, is after the
+table.
 
 | Key | Parts beside `base` | Axes (**default**) |
 | --- | --- | --- |
@@ -240,6 +242,16 @@ root. What only a rule may name (`isDisabled`, …) is in the comment on each
 | `radioGroup` | `label`, `supportingText`, `error` | `orientation` (**vertical**) |
 | `switch` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` (**end**) |
 | `slider` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` (`active`, `inactive`) |
+| `tag` | `label` | `variant` (**tonal**), `color` (**secondary**) |
+| `card` (its `CardContent` too) | `stateLayer`, `content`, `media`, `header`, `headline`, `supportingText`, `actions` | `variant` (**filled**) |
+| `badge` | `text` | `color` (**error**) |
+| `divider` | none | `variant` (**full-width**) |
+| `emptyState` | `content`, `mediaContainer`, `media`, `textContainer`, `title`, `description`, `actionsContainer` | `size` (**md**) |
+| `skeleton` | none | `shape` (**text**) |
+| `listItem` | `stateLayer`, `leadingElement`, `content`, `headline`, `supportingText`, `trailingElement` | `selection` |
+| `menuItem` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
+| `dialogContent` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
+| `topAppBar` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (**small**; its four names alone) |
 
 `selection` is `unselected` or `selected`, each a whole look: in `checkbox`,
 `radio` and `switch` its disabled and invalid colours are part of the value.
@@ -250,6 +262,37 @@ names it (`{ variant: "connected", class: { base: "gap-1" } }`).
 
 A FAB's corners are the shape `fab`, and win over corners written in a variant
 `fab` of the project's.
+
+**A tag's colour is one entry**, which works in every variant: it sets the
+measures the variants read. The two of the outline may be left out.
+
+```tsx
+// kit.d.ts
+declare module "@/components/ui/ds/components/Tag" {
+  interface TagColors { waiting: true }
+}
+
+// identity.tsx, in `recipes` as `tag`
+const tag = extendTagRecipe({
+  variants: {
+    color: {
+      waiting:
+        "[--tag-tonal:#ffe08a] [--tag-on-tonal:#3d2e00] [--tag-filled:#7a5c00] [--tag-on-filled:#ffffff] [--tag-outline:#7a5c00] [--tag-on-outline:#7a5c00]",
+    },
+  },
+});
+
+// anywhere
+<Tag color="waiting">Waiting</Tag>
+<Tag color="waiting" variant="outlined">Waiting</Tag>
+```
+
+`Tag`, `Card`, `Badge`, `Divider`, `EmptyState`, `Skeleton`, `ListItem`,
+`MenuItem`, `DialogContent` and `TopAppBar` are drawn by the browser too, as
+the buttons are, so that the provider reaches them: 29.0 KB more script,
+gzipped, on a page with nothing else that runs there, and 2.6 KB beside a kit
+`Button`. A server page draws them as before (`docs/design-decisions.md`,
+"Server components").
 
 **The loading indicator's recipe is data**, not classes: which of Material's
 seven shapes it draws, and in which order.
@@ -267,11 +310,11 @@ itself with its `shapes` prop, which wins over any recipe;
 `LoadingIndicatorRecipeContext` serves one part of a page. `Button`'s
 `isLoading` draws its own round spinner, which this does not change.
 
-What an update promises: a recipe's part names, its axes, Material's value names,
-the loading indicator's shape names, `RecipesProvider` and its keys are kept, and a release that renames one lists
-it as a break. What a value contains
-may change. The project's recipe, its names and its provider are its own
-files: no update writes them.
+What an update promises: a recipe's part names, its axes, Material's value
+names, the loading indicator's shape names, `RecipesProvider` and its keys are
+kept, and a release that renames one lists it as a break. What a value contains
+may change. The project's recipe, its names and its provider are its own files:
+no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,

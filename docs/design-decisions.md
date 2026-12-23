@@ -134,8 +134,8 @@
   its ids and roles, under the next snackbar. The queue's `wrapUpdate` was not
   taken: it is fixed when a queue is built, so it would miss a project's own,
   and the view transitions it is meant for need global CSS.
-- **A badge's exit is its host's.** `Badge` renders on the server and holds no
-  state, and a cleared one is no longer asked for: only the host knows the
+- **A badge's exit is its host's.** `Badge` holds no state,
+  and a cleared one is no longer asked for: only the host knows the
   value it had. `useLeaving` (`motion.ts`) keeps that value until the
   transition has played; `Badge` has the classes, inert until it is marked
   `data-exiting`. The host's name follows the current value at once.
@@ -226,9 +226,22 @@
   modal over a scrim. All three are `<nav>`/`<header>` landmarks with
   `aria-current="page"`, never tab sets, and the app bar's title is a real
   heading. `BottomNavigation` stays the compact-window bar.
-- **Server components**: `Typography`, `Card`, `ListItem`, `MenuItem`,
-  `Tag`, `Badge`, `Divider`, `TopAppBar`, `EmptyState` and `DialogContent` render on the server; everything backed by
-  React Aria carries `"use client"`. `react-aria-components` is marked
+- **Server components**: a server page may draw any component of the kit.
+  `Typography` and `StateLayer` are drawn on the server alone. `Tag`, `Card`,
+  `Badge`, `Divider`, `EmptyState`, `Skeleton`, `ListItem`, `MenuItem`,
+  `DialogContent` and `TopAppBar` are client parts since they have a recipe,
+  as everything backed by React Aria is: a project's recipe reaches a
+  component through a React context, which only a client part reads. One
+  provider at the root then reaches them everywhere, inside other components
+  included; a recipe handed over as a prop would have had to be repeated at
+  each use. What a server page could do it still can: pass an icon component
+  to `EmptyState`, `MenuItem` or `DialogContent`, a `renderImage` to
+  `CardContent`, call `hasBadge`. Those five components keep a server-safe
+  file in front of their client part (`Card.tsx`, `CardView.tsx`). The price,
+  measured on a page of tags and cards in a Next app: 29.0 KB more script,
+  gzipped, where nothing else on the page runs in the browser, and 2.6 KB
+  beside a kit `Button`. The markup is still in the server's answer.
+  `react-aria-components` is marked
   `client-only`, so `utils.ts` deliberately does not import it — that is why
   `composeTailwindRenderProps` sits in `render-props.ts` instead. Keep it that
   way if you extend the kit, or `cn()` stops working in Server Components.

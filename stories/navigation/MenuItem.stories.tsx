@@ -5,8 +5,9 @@ import React from "react";
 import { MenuItem } from "@french-tech-homies/design-system/components/MenuItem";
 
 /**
- * The presentational row used inside `Menu` (server-safe). Shown here on
- * its own so each state is visible without opening a popover.
+ * The row used inside `Menu`, which holds no state of its own. Shown here on
+ * its own so each state is visible without opening a popover. A server page
+ * may draw it, with an icon component or an element.
  */
 const meta = {
   title: "MD3/Navigation/Menu item",
