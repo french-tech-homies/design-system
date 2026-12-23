@@ -12,6 +12,7 @@ import {
   destinationName,
   type NavigationItem,
 } from "./BottomNavigation";
+import { useLeaving } from "../motion";
 import StateLayer from "../primitives/StateLayer";
 import { Label } from "../primitives/Typography";
 import { focusRing, tv } from "../utils";
@@ -147,7 +148,8 @@ export type NavigationRailProps = Omit<
  * on the icon; on an expanded rail, where the label follows the icon, a large
  * badge goes to the trailing edge of the pill instead, as Material's badge
  * guidelines ask, and the small dot stays on the icon. Its `badgeColor`
- * draws it in another role than Material's `error` (`Badge`'s `color`).
+ * draws it in another role than Material's `error` (`Badge`'s `color`). A
+ * badge that is cleared shrinks and fades away.
  *
  * Deviations, the two `BottomNavigation` documents: no filled active icon
  * unless the item carries an `activeIcon` (the kit ships no icon library to
@@ -243,9 +245,9 @@ function Destination({
   const Icon = (isActive && item.activeIcon) || item.icon;
   const name = destinationName(item);
   // A count after the label on the expanded pill; the dot, and any badge on
-  // a collapsed rail, on the icon.
-  const isTrailingBadge =
-    isExpanded && hasBadge(item.badge) && item.badge !== true;
+  // a collapsed rail, on the icon. One that leaves does so where it was.
+  const { shown, leaving } = useLeaving(hasBadge(item.badge) ? item : undefined);
+  const isTrailingBadge = isExpanded && shown && shown.badge !== true;
 
   const content = ({
     isHovered,
@@ -256,8 +258,13 @@ function Destination({
       <>
         <span className={s.iconBox()}>
           <Icon size={24} className={s.icon()} />
-          {item.badge !== undefined && !isTrailingBadge ? (
-            <Badge value={item.badge} color={item.badgeColor} anchored />
+          {shown && !isTrailingBadge ? (
+            <Badge
+              {...leaving}
+              value={shown.badge}
+              color={shown.badgeColor}
+              anchored
+            />
           ) : null}
         </span>
         {isExpanded ? (
@@ -267,8 +274,9 @@ function Destination({
         ) : null}
         {isTrailingBadge ? (
           <Badge
-            value={item.badge}
-            color={item.badgeColor}
+            {...leaving}
+            value={shown.badge}
+            color={shown.badgeColor}
             className="ms-auto"
           />
         ) : null}
