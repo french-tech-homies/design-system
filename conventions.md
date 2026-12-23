@@ -80,7 +80,14 @@ Other scales, one utility family each:
   `NavigationDrawer`).
 - Shape: `rounded-shape-{extra-small,small,medium,large,large-increased,extra-large,full}`
   (4/8/12/16/20/28px/pill). Components own their shape role: buttons `full`,
-  chips `small`, cards `medium`, dialogs `extra-large`.
+  chips `small`, cards `medium`, dialogs `extra-large`. **A full corner that
+  changes into another, or stands beside a smaller one on the same box, is
+  written `min(var(--md-sys-shape-corner-full), <cap>)`**, never
+  `rounded-shape-full`: from 9999px the move is out of sight for most of its
+  time and its bounce passes below 0, and two corners that exceed the side
+  they share make the browser shrink all four. The cap is half the height
+  beside a smaller corner, and three quarters of it on a box a project may
+  draw taller (`--button-corner-full`).
 - Elevation: `shadow-elevation-1` … `shadow-elevation-5`.
 - Motion: `duration-short-1 … duration-long-4`, `ease-standard*`,
   `ease-emphasized*`, `ease-expressive-fast-spatial`. The rule is `DESIGN.md`,
@@ -99,7 +106,8 @@ Other scales, one utility family each:
   `short-4` in and `short-3` out. A compact control, one a person presses that
   is not a row, a menu item or a tab, takes `pressMotion` and `pressArea` from
   there too, writes its outline's width in `--press-outline` beside its border
-  class, and does not clip. The story tests read this from every story
+  class, and does not clip. A button's whole transition is `bounceMotion`,
+  with `pressMotion.dip` for its dip. The story tests read this from every story
   (`docs/catalog-and-tests.md`, "Motion").
 - What changes place in the layout, or leaves a list, is the one thing CSS
   cannot move: it takes `GlideSet`, `GlideChildren` and `useGliding` from

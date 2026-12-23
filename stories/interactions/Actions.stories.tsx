@@ -438,14 +438,19 @@ export const ButtonToggleKeyboard: Story = {
     await userEvent.tab();
     await expect(follow).toHaveFocus();
     await expect(follow).toHaveAttribute("aria-pressed", "false");
-    // Round, then, selected, the theme's `medium` corner (whatever a preset
-    // makes of the two).
+    // Round, by the theme's `full` corner or, where that is larger, by one
+    // that rounds the whole height; then, selected, the theme's `medium`.
     const corner = (step: string) =>
       getComputedStyle(follow)
         .getPropertyValue(`--md-sys-shape-corner-${step}`)
         .trim();
     const radius = () => getComputedStyle(follow).borderTopLeftRadius;
-    await waitFor(() => expect(radius()).toBe(corner("full")));
+    const full = Math.min(parseFloat(corner("full")), follow.offsetHeight / 2);
+    await waitFor(() =>
+      expect(parseFloat(radius())).toBeGreaterThanOrEqual(full),
+    );
+    if (parseFloat(corner("full")) <= follow.offsetHeight / 2)
+      await expect(radius()).toBe(corner("full"));
 
     await userEvent.keyboard(" ");
     await expect(follow).toHaveAttribute("aria-pressed", "true");

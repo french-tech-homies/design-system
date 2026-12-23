@@ -45,6 +45,8 @@ const MAY_LOOP = [
 const MAY_BOUNCE: Record<string, readonly string[]> = {
   button: ["border-radius", "width", "padding-inline"],
   "icon-button": ["border-radius", "width", "padding-inline"],
+  // An IconButton, under a name of its own.
+  "grid-list-drag-handle": ["border-radius", "width", "padding-inline"],
   "switch-target": ["left", "translate"],
   "switch-handle": ["width", "height"],
   "fab-menu-fab": ["border-radius", "width", "height"],

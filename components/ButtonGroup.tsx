@@ -32,18 +32,23 @@ export const ButtonGroupContext =
  * siblings (`:first-child`, `:last-child`), so a group's buttons are its
  * direct children. Connected buttons share the group's width, never under
  * 48dp. Written out per size: Tailwind sees only whole class names.
+ *
+ * Full is exactly half the size's height (`--button-corner-full`), or the
+ * theme's where that is smaller. Any more, and the two outer corners exceed
+ * the side they share: a browser then shrinks all four together, and draws
+ * the small inner ones square.
  */
 export const connectedItemStyles: Record<ButtonSize, string> = {
   xsmall:
-    "flex-1 min-w-12 rounded-shape-full not-first:rounded-s-shape-small not-last:rounded-e-shape-small not-first:data-pressed:rounded-s-shape-extra-small not-last:data-pressed:rounded-e-shape-extra-small not-first:data-selected:not-data-pressed:rounded-s-shape-full not-last:data-selected:not-data-pressed:rounded-e-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(4))] flex-1 min-w-12 rounded-(--button-corner-full) not-first:rounded-s-shape-small not-last:rounded-e-shape-small not-first:data-pressed:rounded-s-shape-extra-small not-last:data-pressed:rounded-e-shape-extra-small not-first:data-selected:not-data-pressed:rounded-s-(--button-corner-full) not-last:data-selected:not-data-pressed:rounded-e-(--button-corner-full)",
   small:
-    "flex-1 min-w-12 rounded-shape-full not-first:rounded-s-shape-small not-last:rounded-e-shape-small not-first:data-pressed:rounded-s-shape-extra-small not-last:data-pressed:rounded-e-shape-extra-small not-first:data-selected:not-data-pressed:rounded-s-shape-full not-last:data-selected:not-data-pressed:rounded-e-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(5))] flex-1 min-w-12 rounded-(--button-corner-full) not-first:rounded-s-shape-small not-last:rounded-e-shape-small not-first:data-pressed:rounded-s-shape-extra-small not-last:data-pressed:rounded-e-shape-extra-small not-first:data-selected:not-data-pressed:rounded-s-(--button-corner-full) not-last:data-selected:not-data-pressed:rounded-e-(--button-corner-full)",
   medium:
-    "flex-1 min-w-12 rounded-shape-full not-first:rounded-s-shape-small not-last:rounded-e-shape-small not-first:data-pressed:rounded-s-shape-extra-small not-last:data-pressed:rounded-e-shape-extra-small not-first:data-selected:not-data-pressed:rounded-s-shape-full not-last:data-selected:not-data-pressed:rounded-e-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(7))] flex-1 min-w-12 rounded-(--button-corner-full) not-first:rounded-s-shape-small not-last:rounded-e-shape-small not-first:data-pressed:rounded-s-shape-extra-small not-last:data-pressed:rounded-e-shape-extra-small not-first:data-selected:not-data-pressed:rounded-s-(--button-corner-full) not-last:data-selected:not-data-pressed:rounded-e-(--button-corner-full)",
   large:
-    "flex-1 min-w-12 rounded-shape-full not-first:rounded-s-shape-large not-last:rounded-e-shape-large not-first:data-pressed:rounded-s-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:data-selected:not-data-pressed:rounded-s-shape-full not-last:data-selected:not-data-pressed:rounded-e-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(12))] flex-1 min-w-12 rounded-(--button-corner-full) not-first:rounded-s-shape-large not-last:rounded-e-shape-large not-first:data-pressed:rounded-s-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:data-selected:not-data-pressed:rounded-s-(--button-corner-full) not-last:data-selected:not-data-pressed:rounded-e-(--button-corner-full)",
   xlarge:
-    "flex-1 min-w-12 rounded-shape-full not-first:rounded-s-shape-large-increased not-last:rounded-e-shape-large-increased not-first:data-pressed:rounded-s-shape-large not-last:data-pressed:rounded-e-shape-large not-first:data-selected:not-data-pressed:rounded-s-shape-full not-last:data-selected:not-data-pressed:rounded-e-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(17))] flex-1 min-w-12 rounded-(--button-corner-full) not-first:rounded-s-shape-large-increased not-last:rounded-e-shape-large-increased not-first:data-pressed:rounded-s-shape-large not-last:data-pressed:rounded-e-shape-large not-first:data-selected:not-data-pressed:rounded-s-(--button-corner-full) not-last:data-selected:not-data-pressed:rounded-e-(--button-corner-full)",
 };
 
 /**
@@ -51,19 +56,20 @@ export const connectedItemStyles: Record<ButtonSize, string> = {
  * corners full, inner ones 4/4/4/8/12dp, and 8/12/12/20/20dp hovered,
  * focused and pressed. The trailing half's inner corner turns full while
  * its menu is open (`aria-expanded`). Leading and trailing are read from
- * `:first-child` and `:last-child`.
+ * `:first-child` and `:last-child`. Full is half the height, as in a
+ * connected group.
  */
 export const splitItemStyles: Record<ButtonSize, string> = {
   xsmall:
-    "rounded-shape-full not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-small not-last:data-focus-visible:rounded-e-shape-small not-last:data-pressed:rounded-e-shape-small not-first:not-aria-expanded:hover:rounded-s-shape-small not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-small not-first:not-aria-expanded:data-pressed:rounded-s-shape-small not-first:aria-expanded:rounded-s-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(4))] rounded-(--button-corner-full) not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-small not-last:data-focus-visible:rounded-e-shape-small not-last:data-pressed:rounded-e-shape-small not-first:not-aria-expanded:hover:rounded-s-shape-small not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-small not-first:not-aria-expanded:data-pressed:rounded-s-shape-small not-first:aria-expanded:rounded-s-(--button-corner-full)",
   small:
-    "rounded-shape-full not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-medium not-last:data-focus-visible:rounded-e-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:not-aria-expanded:hover:rounded-s-shape-medium not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-medium not-first:not-aria-expanded:data-pressed:rounded-s-shape-medium not-first:aria-expanded:rounded-s-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(5))] rounded-(--button-corner-full) not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-medium not-last:data-focus-visible:rounded-e-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:not-aria-expanded:hover:rounded-s-shape-medium not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-medium not-first:not-aria-expanded:data-pressed:rounded-s-shape-medium not-first:aria-expanded:rounded-s-(--button-corner-full)",
   medium:
-    "rounded-shape-full not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-medium not-last:data-focus-visible:rounded-e-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:not-aria-expanded:hover:rounded-s-shape-medium not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-medium not-first:not-aria-expanded:data-pressed:rounded-s-shape-medium not-first:aria-expanded:rounded-s-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(7))] rounded-(--button-corner-full) not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-medium not-last:data-focus-visible:rounded-e-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:not-aria-expanded:hover:rounded-s-shape-medium not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-medium not-first:not-aria-expanded:data-pressed:rounded-s-shape-medium not-first:aria-expanded:rounded-s-(--button-corner-full)",
   large:
-    "rounded-shape-full not-last:rounded-e-shape-small not-first:rounded-s-shape-small not-last:hover:rounded-e-shape-large-increased not-last:data-focus-visible:rounded-e-shape-large-increased not-last:data-pressed:rounded-e-shape-large-increased not-first:not-aria-expanded:hover:rounded-s-shape-large-increased not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-large-increased not-first:not-aria-expanded:data-pressed:rounded-s-shape-large-increased not-first:aria-expanded:rounded-s-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(12))] rounded-(--button-corner-full) not-last:rounded-e-shape-small not-first:rounded-s-shape-small not-last:hover:rounded-e-shape-large-increased not-last:data-focus-visible:rounded-e-shape-large-increased not-last:data-pressed:rounded-e-shape-large-increased not-first:not-aria-expanded:hover:rounded-s-shape-large-increased not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-large-increased not-first:not-aria-expanded:data-pressed:rounded-s-shape-large-increased not-first:aria-expanded:rounded-s-(--button-corner-full)",
   xlarge:
-    "rounded-shape-full not-last:rounded-e-shape-medium not-first:rounded-s-shape-medium not-last:hover:rounded-e-shape-large-increased not-last:data-focus-visible:rounded-e-shape-large-increased not-last:data-pressed:rounded-e-shape-large-increased not-first:not-aria-expanded:hover:rounded-s-shape-large-increased not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-large-increased not-first:not-aria-expanded:data-pressed:rounded-s-shape-large-increased not-first:aria-expanded:rounded-s-shape-full",
+    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(17))] rounded-(--button-corner-full) not-last:rounded-e-shape-medium not-first:rounded-s-shape-medium not-last:hover:rounded-e-shape-large-increased not-last:data-focus-visible:rounded-e-shape-large-increased not-last:data-pressed:rounded-e-shape-large-increased not-first:not-aria-expanded:hover:rounded-s-shape-large-increased not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-large-increased not-first:not-aria-expanded:data-pressed:rounded-s-shape-large-increased not-first:aria-expanded:rounded-s-(--button-corner-full)",
 };
 
 /**
@@ -161,10 +167,11 @@ export type ButtonGroupProps =
  *
  * - **`standard`** (default): the group hugs its buttons, with Material's
  *   space between them (18/12/8/8/8dp from `xsmall` to `xlarge`), and a
- *   pressed button widens so that its neighbours move.
+ *   pressed button widens, with a bounce, so that its neighbours move.
  * - **`connected`**: the buttons sit 2dp apart and span the group's width,
  *   which spans its surface. Outer corners are full, inner ones follow the
- *   size, and a pressed or selected button changes only its own corners.
+ *   size, and a pressed or selected button changes only its own corners,
+ *   which bounce.
  *   Material files connected groups under selection: it takes
  *   `selectionMode`.
  *
@@ -190,10 +197,9 @@ export type ButtonGroupProps =
  * - **XS inner corner.** The specs page's caption gives 4dp; the token table
  *   (`md.comp.button-group.connected.xsmall.inner-corner.corner-size`) gives
  *   8dp, which is what is drawn.
- * - **Pressed width.** Material widens a pressed button by 15% of its width,
- *   on a spring (stiffness 1400, damping 0.9). Here it widens by 15% of its
- *   height (a square icon button's width) through its padding, eased with
- *   the theme's `ease-standard` over `duration-short-4`.
+ * - **Pressed width.** Material widens a pressed button by 15% of its width.
+ *   Here it widens by 15% of its height (a square icon button's width),
+ *   through its padding.
  * - **Overflow menu.** Material's trailing buttons "can be customized" to
  *   collapse into an overflow menu at small widths. Not built: put a `Menu`
  *   behind the group's last icon button where a page needs one.

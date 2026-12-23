@@ -75,7 +75,8 @@ export const ColorStyles: Story = {
   ),
 };
 
-/** A toggle in each colour style, unselected above and selected below. */
+/** A toggle in each colour style, unselected above and selected below: round,
+ *  and with square corners once selected. */
 export const Toggle: Story = {
   args: { icon: Heart, "aria-label": "Favorite" },
   render: () => (

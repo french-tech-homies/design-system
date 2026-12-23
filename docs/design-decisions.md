@@ -149,9 +149,9 @@
   a 56dp header, and with `density="dense"` 40dp under 44dp, the kit's own
   pair.
 - **`IconButton` has Material's five sizes and four colour styles, and is
-  round.** `filled` is the default colour style, Material's. The square
-  shape, the shape morphs, the narrow and wide widths and the tooltip on
-  hover are not built.
+  round.** It squares a little when pressed and when selected. `filled` is the
+  default colour style, Material's. The square shape, the narrow and wide
+  widths and the tooltip on hover are not built.
 - **`Button` carries Material's button model once**: five sizes (`xsmall`
   32px to `xlarge` 136px, `small` the default), round and square shapes with
   their pressed and selected corners, and toggles. `ButtonGroup`,
