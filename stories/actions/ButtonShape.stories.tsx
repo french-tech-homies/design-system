@@ -7,7 +7,13 @@ import Button, {
   defineButtonShape,
   extendButtonRecipe,
 } from "@french-tech-homies/design-system/components/Button";
+import {
+  extendLoadingIndicatorRecipe,
+  LoadingIndicator,
+  LoadingIndicatorRecipeContext,
+} from "@french-tech-homies/design-system/components/LoadingIndicator";
 import { Menu } from "@french-tech-homies/design-system/components/Menu";
+import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 import { Download } from "lucide-react";
 
 /**
@@ -536,5 +542,116 @@ export const TheFab: Story = {
       await expect(style(own)[property]).toBe(style(kit)[property]);
     const label = (fab: Element) => style(fab.querySelector('[data-slot="button-label"]')!).fontSize;
     await expect(label(own)).toBe(label(kit));
+  },
+};
+
+// Once, outside every component: the shapes this project waits with.
+const waiting = { loadingIndicator: extendLoadingIndicatorRecipe({ shapes: ["pill", "oval"] }) };
+const waitingHere = extendLoadingIndicatorRecipe({ shapes: ["pentagon"] });
+
+const sizes = { xsmall: 20, small: 20, medium: 24, large: 32, xlarge: 40 } as const;
+type Size = keyof typeof sizes;
+
+/** Starts loading on its first press, and counts the presses it took. */
+function SaveButton() {
+  const [presses, setPresses] = React.useState(0);
+  return (
+    <>
+      <Button icon={Download} isLoading={presses > 0} onPress={() => setPresses(presses + 1)}>
+        Save
+      </Button>
+      <span data-testid="presses">{presses}</span>
+    </>
+  );
+}
+
+const SHAPE = '[data-slot="loading-indicator-active-indicator"]';
+/** What draws the wait in `button`, and what its shape does. */
+function spinnerOf(button: HTMLElement) {
+  const svg = button.querySelector('[data-slot="button-spinner"] svg')!;
+  return { svg, path: svg.querySelector<SVGPathElement>(SHAPE) };
+}
+const motions = (path: Element) =>
+  (path.getAnimations() as CSSAnimation[]).map((animation) => animation.animationName);
+
+/** The shapes a project chose for its loading indicator are drawn by its
+ *  loading buttons too, at the icon's size and in the button's own colour. A
+ *  project that chose none keeps the round arc. */
+export const LoadingInTheProjectsShapes: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-6">
+      <RecipesProvider recipes={waiting}>
+        <Row>
+          <LoadingIndicator aria-label="Reference" />
+          <SaveButton />
+          <Button variant="fab" isLoading aria-label="Fab" />
+          <LoadingIndicatorRecipeContext.Provider value={waitingHere}>
+            <Button variant="tonal" isLoading>
+              Nearest
+            </Button>
+          </LoadingIndicatorRecipeContext.Provider>
+        </Row>
+        <Row>
+          {(["xsmall", "small", "medium"] as const).map((size) => (
+            <Button key={size} size={size} isLoading>
+              {size}
+            </Button>
+          ))}
+        </Row>
+        <Row>
+          {(["large", "xlarge"] as const).map((size) => (
+            <Button key={size} size={size} isLoading>
+              {size}
+            </Button>
+          ))}
+        </Row>
+      </RecipesProvider>
+      <Button variant="outlined" isLoading>
+        No choice
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const reference = canvas
+      .getByRole("progressbar", { name: "Reference" })
+      .querySelector<SVGPathElement>(SHAPE)!;
+    const morph = "md3-loading-indicator-morph-pill-oval";
+    await expect(motions(reference)).toContain(morph);
+
+    // The project's shapes, at the icon's size: no 24dp floor in a button.
+    const expected = [...(Object.keys(sizes) as Size[]).map((size) => [size, sizes[size]] as const), ["Fab", 24] as const];
+    for (const [name, size] of expected) {
+      const { svg, path } = spinnerOf(named(canvasElement, name));
+      await expect(path).not.toBeNull();
+      await expect(path!.getAttribute("d")).toBe(reference.getAttribute("d"));
+      await expect(motions(path!)).toEqual(motions(reference));
+      await expect([style(svg).width, style(svg).height]).toEqual([`${size}px`, `${size}px`]);
+    }
+
+    // The press that starts the action is the last one taken; the button
+    // keeps its name and stays one control.
+    const save = named(canvasElement, "Save");
+    await userEvent.click(save);
+    await expect(save).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(save);
+    await expect(save).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByTestId("presses")).toHaveTextContent(/^1$/);
+    await expect(named(canvasElement, "Save")).toBe(save);
+    await expect(within(save).queryByRole("progressbar")).toBeNull();
+    const saving = spinnerOf(save).path!;
+    await expect(saving.getAttribute("d")).toBe(reference.getAttribute("d"));
+    await expect(style(saving).fill).toBe(style(save).color);
+
+    // The nearest choice wins, as it does for an indicator.
+    const nearest = spinnerOf(named(canvasElement, "Nearest")).path!;
+    await expect(nearest.getAttribute("d")).not.toBe(reference.getAttribute("d"));
+    await expect(motions(nearest)).toEqual(["md3-loading-indicator-turn"]);
+
+    // No choice: the round arc, turning.
+    const arc = spinnerOf(named(canvasElement, "No choice"));
+    await expect(arc.path).toBeNull();
+    await expect(arc.svg).toHaveClass("animate-spin");
   },
 };

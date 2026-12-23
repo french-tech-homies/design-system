@@ -328,8 +328,13 @@ The names are `soft-burst`, `9-sided-cookie`, `pentagon`, `pill`, `sunny`,
 turns without morphing. The first of a list is what reduced motion rests on,
 and what a browser that cannot morph (Safari) turns. One indicator chooses for
 itself with its `shapes` prop, which wins over any recipe;
-`LoadingIndicatorRecipeContext` serves one part of a page. `Button`'s
-`isLoading` draws its own round spinner, which this does not change.
+`LoadingIndicatorRecipeContext` serves one part of a page.
+
+A loading `Button` (`isLoading`) draws the recipe's shapes too, in its icon's
+place, at the icon's size and in the button's colour: a FAB and a dialog's
+actions included. Where no recipe is given it keeps its round arc, and the
+shapes' outlines stay out of the bundle; give `loadingIndicatorRecipe` itself
+to have Material's seven in the buttons.
 
 What an update promises: a recipe's part names, its axes, the states
 its rules name, Material's value names, the loading indicator's shape names, `RecipesProvider` and its keys are
