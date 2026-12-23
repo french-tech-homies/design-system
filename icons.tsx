@@ -49,7 +49,8 @@ function Svg({
   size = 24,
   className,
   children,
-}: SvgProps & { children: React.ReactNode }) {
+  "data-slot": slot,
+}: SvgProps & { children: React.ReactNode; "data-slot"?: string }) {
   return (
     <svg
       width={size}
@@ -61,6 +62,8 @@ function Svg({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      // Where an icon is a part of a component that a project may reach.
+      data-slot={slot}
       aria-hidden="true"
     >
       {children}

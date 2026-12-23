@@ -12,7 +12,7 @@ first two:
 | layer | files | you may | a kit update |
 | --- | --- | --- | --- |
 | **tokens** | your `DESIGN.md` and the theme generated from it (`theme/theme.css`, `theme/theme.v4.css`), plus per-component escape-hatch variables (`--md3-field-notch`) and Material's component tokens (`--md-comp-switch-selected-track-color`), which point one part at another role | change anything, through `DESIGN.md` | never touches them. Components name roles and scales, never values, and no registry item writes a palette value or targets your theme folder. The kit's own `tokens/*` files are its default and are replaced by an update — import yours instead of editing them |
-| **style modules** | `components/<x>-styles.ts` exporting `<x>Styles`. Today three: `components/field-styles.ts` → `fieldStyles`, the field container behind `TextField`, `NumberField`, `PhoneField`, `Select`, `ComboBox` and the pickers; `components/date-picker-styles.ts` → `datePickerStyles`, the calendar behind `DatePicker` and `DateRangePicker`; `components/picker-dialog-styles.ts` → `pickerDialogStyles`, the dialog behind the date and time pickers | edit the file | replaces it, keeping the **slot and variant names**; what a slot contains may change, and your edit is put back by hand |
+| **style modules** | `components/<x>-styles.ts` exporting `<x>Recipe`. Today three: `components/field-styles.ts` → `fieldRecipe`, the field container behind `TextField`, `NumberField`, `PhoneField`, `Select`, `ComboBox` and the pickers; `components/date-picker-styles.ts` → `datePickerRecipe`, the calendar behind `DatePicker` and `DateRangePicker`; `components/picker-dialog-styles.ts` → `pickerDialogRecipe`, the dialog behind the date and time pickers | extend it from a file of your own ([a recipe](#the-fields-one-recipe-for-all-of-them)), which no update touches; or, for the anatomy itself, edit the file | replaces it, keeping the **slot and variant names**; what a slot contains may change, and your edit is put back by hand |
 | **behaviour** | the React Aria wiring, `utils.ts`, `render-props.ts`, `motion.ts`, `glide.tsx`, `recipe.ts`, `recipes-provider.tsx`, `icons.tsx` | edit a file: allowed, priced, rarely needed | replaces every file that differs and promises no name in it; keeps following the four m3.material.io pages for behaviour and accessibility, even where your look departs from them |
 
 A `tv` becomes a style module only when more than one component renders from
@@ -71,9 +71,9 @@ spec gives `primary`) until its own fix card.
 ### A component's recipe: shapes, variants and defaults of your own
 
 A token changes a value. A **recipe** changes what a name means: it is the
-table of classes a component is drawn from, by part and by prop. `Button`,
-`IconButton` and `FabMenu` each export their own (`buttonRecipe`,
-`iconButtonRecipe`, `fabMenuRecipe`, Material's) and are drawn with the project's where `RecipesProvider` gives
+table of classes a component is drawn from, by part and by prop. `Button`
+exports its own (`buttonRecipe`, Material's), `IconButton`, `FabMenu` and the
+fields theirs, and each is drawn with the project's where `RecipesProvider` gives
 one, so a project changes the look without copying a component or editing a
 kit file:
 
@@ -217,8 +217,86 @@ files: no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
-"What tokens cannot say"). `Button`, `IconButton` and `FabMenu` have a recipe;
+"What tokens cannot say"). `Button`, `IconButton`, `FabMenu` and the fields
+(`TextField`, `NumberField`, `PhoneField`, `ImageField`, `DropZone`, `Select`,
+`ComboBox`, `Search`, the date pickers and `TimePicker`) have a recipe;
 `docs/handoff-identity-seams.md` is how the others get theirs.
+
+### The fields: one recipe for all of them
+
+The box of every field (`TextField`, `NumberField`, `PhoneField`, `Select`,
+`ComboBox`, `DatePicker`, `DateRangePicker`, `TimePicker`) is one recipe, under
+the key `field`. Given once, it restyles them all:
+
+```tsx
+// kit.d.ts
+declare module "@/components/ui/ds/components/field-recipe" {
+  interface FieldShapes { cut: true }
+}
+
+// identity.tsx
+const field = extendFieldRecipe({
+  variants: {
+    shape: {
+      cut: { container: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]" },
+    },
+  },
+  compoundVariants: [
+    // One field that differs from the others.
+    { component: "select", class: { container: "bg-surface-container-low" } },
+  ],
+  defaultVariants: { shape: "cut" },
+});
+
+const recipes = { button, iconButton, field };
+```
+
+- **One component that differs is a rule** of the same recipe, which names it
+  (`component`). It comes after the shared value and wins. It changes classes,
+  not a default: for another `variant` on one component everywhere, set the
+  prop or wrap the component.
+- **What a component draws beside the box is its own key's**, and changing it
+  leaves the box as the `field` recipe draws it:
+
+  | Key | Draws | Extended with |
+  | --- | --- | --- |
+  | `numberField` | the − and + buttons | `extendNumberFieldRecipe` |
+  | `phoneField` | the country picker and its list | `extendPhoneFieldRecipe` |
+  | `select` | the chevron and the menu | `extendSelectRecipe` |
+  | `comboBox` | the chips, the trigger and the menu | `extendComboBoxRecipe` |
+  | `datePicker` | the calendar | `extendDatePickerRecipe` |
+  | `timePicker` | the selectors and the dial | `extendTimePickerRecipe` |
+  | `pickerDialog` | the dialog of the date and time pickers | `extendPickerDialogRecipe` |
+
+  `imageField`, `dropZone`, `searchBar`, `searchView` and `searchViewItem` are
+  drawn by their own recipe alone. A row of a menu is `MenuItem`'s.
+- **A variant of your own has the padding and the floating label** without
+  writing them. It owes its colours and its lines, at rest and when the field
+  is focused, invalid, open and disabled. The focus is two rules, since a field
+  learns of it in two ways: `focus-within:` for the kinds `text`, `composite`
+  and `segmented`, and `data-focus-visible:` for `trigger`. A variant that
+  draws a line the label floats onto gives the label a background, the notch:
+  `bg-[var(--md3-field-notch,var(--md-sys-color-surface))]`. Nothing warns of
+  one left out.
+- **The measures** a variant or a shape may set on `container`:
+  `--field-inset` (where the text and the notch start: a wide corner sets it
+  past itself), `--field-padding-top` and `--field-padding-bottom`,
+  `--field-label-top`, `--field-label-shift` and `--field-label-inset` (where
+  the label floats to), `--field-corner-bottom` (the bottom corners of
+  Material's `round`). `components/field-styles.ts` says what each is where
+  none is set.
+- **The lines follow the shape**: the filled field's active indicator is the
+  bottom edge of a layer with the box's corners, and the focus outline is drawn
+  on them. That is for a corner given as a `shape`. One given as a class on
+  Material's `round` (a `component` rule, `classNames`) is given to the
+  indicator too: `indicator: "rounded-[inherit]"`.
+- **A press is told from an open list** by the field's root:
+  `group-data-open/tf:` is open, and `data-pressed:not-group-data-open/tf:` on
+  `container` is a press, since React Aria marks a trigger pressed for as long
+  as what it opened is open.
+- **A recipe with no variant** (a select's menu, the calendar) is changed
+  through `slots`, whose classes come after the kit's, and a state's effect is
+  turned off by naming it (`hover:bg-transparent`).
 
 ### Every scale is a variable
 
@@ -266,7 +344,7 @@ project's own generated theme, handed on the `MD3/Your theme` page (see
 
 Everything above its `ANATOMY` divider is a plain variable override. Below it
 is the one thing tokens cannot reach: **stacked field labels** instead of MD3's
-floating-label notch, which is a `fieldStyles` slot rewrite. A real consumer
+floating-label notch, which is a `fieldRecipe` slot rewrite. A real consumer
 forks `components/field-styles.ts` and deletes that block; it exists in the
 preset as CSS only so that one Storybook build can flip between the two
 anatomies. That is the boundary working as designed — the Material "tell" that
@@ -297,7 +375,7 @@ both were literals compiled into a utility rather than variables:
 What a preset still cannot reach: the **disabled** alphas. `text-on-surface/38`
 and `bg-on-surface/12` are written into each component as color modifiers, not
 read from a variable, so changing them is an edit of a kit file — the
-component, or `fieldStyles` where a field is concerned. A handful of controls that tint their
+component, or `fieldRecipe` where a field is concerned. A handful of controls that tint their
 own background instead of rendering an overlay (`Table` rows, the number-field
 steppers, the combo-box and phone-field trigger icons) hold their state alpha
 the same literal way; `bg-on-surface/(--md-sys-state-hover-state-layer-opacity)`
@@ -316,7 +394,7 @@ themed app is short:
   risk;
 - an **anatomy** change to a style module you edited → the update replaces
   the file and you put your edit back from the diff, one file by hand.
-  Because `fieldStyles` serves all eight fields, that is **one** merge, not
+  Because `fieldRecipe` serves all eight fields, that is **one** merge, not
   eight — which is the whole reason the seam is one file and not thirty-five;
 - a **behaviour or accessibility** fix → the same update, free for a file
   you never edited; for one you did, your edit is put back from the diff.
