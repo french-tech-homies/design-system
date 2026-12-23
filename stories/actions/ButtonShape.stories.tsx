@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import Button, {
   ButtonRecipeContext,
+  type ButtonRecipeExtension,
   defineButtonShape,
   extendButtonRecipe,
 } from "@french-tech-homies/design-system/components/Button";
+import { Menu } from "@french-tech-homies/design-system/components/Menu";
 import { Download } from "lucide-react";
 
 /**
@@ -35,25 +38,45 @@ declare module "@french-tech-homies/design-system/components/Button" {
 const CUT = "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]";
 
 // 2. It extends Material's recipe with what they mean.
-const values = {
-  shape: {
-    // Two corners cut, and cut a little less under a press.
-    cut: `${CUT} data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]`,
-    // The same corners with no pressed ones: the press does not move them.
-    still: CUT,
+const identity = {
+  variants: {
+    shape: {
+      // Two corners cut, and cut a little less under a press.
+      cut: `${CUT} data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]`,
+      // The same corners with no pressed ones: the press does not move them.
+      still: CUT,
+    },
+    variant: {
+      quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" },
+    },
   },
-  variant: {
-    quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" },
-  },
-};
-const recipe = extendButtonRecipe({ variants: values });
-const cutByDefault = extendButtonRecipe({ variants: values, defaultVariants: { shape: "cut" } });
+  // What the project's variant is in `color="error"`: its own to say.
+  compoundVariants: [
+    { variant: "quiet", color: "error", class: { base: "text-error", stateLayer: "bg-error" } },
+  ],
+} satisfies ButtonRecipeExtension;
+const recipe = extendButtonRecipe(identity);
 
 const Row = ({ children }: { children: React.ReactNode }) => (
   <div className="flex items-center gap-4">{children}</div>
 );
 
 const material = ["filled", "tonal", "elevated", "outlined", "text"] as const;
+
+const style = (el: Element) => getComputedStyle(el);
+const named = (canvasElement: HTMLElement, name: string) =>
+  within(canvasElement).getByRole("button", { name });
+/** Holds Enter on `button`, runs `held`, and lets go. */
+async function pressing(button: HTMLElement, held: () => Promise<void>) {
+  // One session: a key held in one is not let go by another.
+  const user = userEvent.setup();
+  button.focus();
+  await user.keyboard("{Enter>}");
+  await waitFor(() => expect(button).toHaveAttribute("data-pressed"));
+  await held();
+  await user.keyboard("{/Enter}");
+  await waitFor(() => expect(button).not.toHaveAttribute("data-pressed"));
+}
 
 /** 3. It gives the recipe once, above its pages, and uses the names as props. */
 export const NamedInTheRecipe: Story = {
@@ -80,27 +103,95 @@ export const NamedInTheRecipe: Story = {
       </div>
     </ButtonRecipeContext.Provider>
   ),
+  play: async ({ canvasElement }) => {
+    const round = within(canvasElement).getAllByRole("button", { name: "Material" })[0]!;
+    const cut = within(canvasElement).getAllByRole("button", { name: "Project" })[0]!;
+    const quiet = named(canvasElement, "Quiet");
+    await expect(round).toHaveAttribute("data-shape", "round");
+    await expect(cut).toHaveAttribute("data-shape", "cut");
+    await expect(style(cut).borderTopRightRadius).toBe("12px");
+    await expect(style(cut).borderTopLeftRadius).toBe("0px");
+    await expect(quiet).toHaveAttribute("data-variant", "quiet");
+    // The state layer keeps inside the cut, as the ring and the outline do.
+    const layer = cut.querySelector('[data-slot="state-layer"]')!;
+    await expect(style(layer).borderTopRightRadius).toBe("12px");
+    await expect(style(layer).getPropertyValue("corner-shape")).toBe(
+      style(cut).getPropertyValue("corner-shape"),
+    );
+  },
 };
 
-/** The project's shape as the default: no button names it, and one that
+const ownDefaults = extendButtonRecipe(
+  { defaultVariants: { shape: "cut", variant: "outlined", size: "medium", color: "error" } },
+  recipe,
+);
+
+/** The project's defaults, on every axis: no button names them, and one that
  *  names Material's keeps Material's. */
 export const AsTheDefault: Story = {
   render: () => (
-    <ButtonRecipeContext.Provider value={cutByDefault}>
+    <ButtonRecipeContext.Provider value={ownDefaults}>
       <Row>
-        <Button>Save</Button>
-        <Button variant="outlined" size="medium">
-          Cancel
-        </Button>
-        <Button isToggle variant="tonal">
-          Pin
-        </Button>
-        <Button shape="round" variant="text">
-          Material's round
+        <Button>Delete</Button>
+        <Button isToggle>Pin</Button>
+        <Button shape="round" variant="filled" size="small" color="primary">
+          Material's
         </Button>
       </Row>
     </ButtonRecipeContext.Provider>
   ),
+  play: async ({ canvasElement }) => {
+    const own = named(canvasElement, "Delete");
+    for (const [name, value] of [
+      ["data-shape", "cut"],
+      ["data-variant", "outlined"],
+      ["data-size", "medium"],
+      ["data-color", "error"],
+    ] as const) {
+      await expect(own).toHaveAttribute(name, value);
+    }
+    await expect(style(own).height).toBe("56px");
+    await expect(style(own).borderTopWidth).toBe("1px");
+    const toggle = named(canvasElement, "Pin");
+    await expect(toggle).toHaveAttribute("data-shape", "cut");
+    await expect(toggle).toHaveAttribute("data-variant", "outlined");
+    const theirs = named(canvasElement, "Material's");
+    await expect(theirs).toHaveAttribute("data-shape", "round");
+    await expect(style(theirs).height).toBe("40px");
+  },
+};
+
+const squaredRound = extendButtonRecipe({ variants: { shape: { round: "rounded-none" } } });
+
+/** A value under a name Material has takes its place whole: this `round` has
+ *  none of Material's corners left, at any size or under a press. */
+export const AMaterialNameRedefined: Story = {
+  render: () => (
+    <ButtonRecipeContext.Provider value={squaredRound}>
+      <Row>
+        <Button size="xsmall">Extra small</Button>
+        <Button>Small</Button>
+        <Button size="medium">Medium</Button>
+        <Button shape="square">Square</Button>
+      </Row>
+    </ButtonRecipeContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const name of ["Extra small", "Small", "Medium"]) {
+      const button = named(canvasElement, name);
+      await expect(button).toHaveAttribute("data-shape", "round");
+      await expect(style(button).borderTopLeftRadius).toBe("0px");
+    }
+    const small = named(canvasElement, "Small");
+    await pressing(small, async () => {
+      await expect(style(small).borderTopLeftRadius).toBe("0px");
+    });
+    // Material's other shape is untouched.
+    const square = named(canvasElement, "Square");
+    await expect(style(square).borderTopLeftRadius).toBe(
+      style(square).getPropertyValue("--button-corner-square"),
+    );
+  },
 };
 
 /** The morph is the shape's: one that names no pressed corners keeps still. */
@@ -108,11 +199,130 @@ export const NoMorph: Story = {
   render: () => (
     <ButtonRecipeContext.Provider value={recipe}>
       <Row>
-        <Button shape="cut">Morphs under a press</Button>
-        <Button shape="still">Keeps its shape</Button>
+        <Button shape="cut">Morphs</Button>
+        <Button shape="still">Keeps still</Button>
       </Row>
     </ButtonRecipeContext.Provider>
   ),
+  play: async ({ canvasElement }) => {
+    const cut = named(canvasElement, "Morphs");
+    await pressing(cut, () =>
+      waitFor(() => expect(style(cut).borderTopRightRadius).toBe("6px")),
+    );
+    await waitFor(() => expect(style(cut).borderTopRightRadius).toBe("12px"));
+    const still = named(canvasElement, "Keeps still");
+    await pressing(still, async () => {
+      await expect(still.getAnimations().filter((a) => a instanceof CSSTransition &&
+        a.transitionProperty.startsWith("border"))).toHaveLength(0);
+      await expect(style(still).borderTopRightRadius).toBe("12px");
+    });
+  },
+};
+
+const noDip = extendButtonRecipe({ defaultVariants: { press: "none" } });
+const deeperDip = extendButtonRecipe({
+  variants: { press: { dip: "transition-[scale] duration-short-2 data-pressed:scale-90" } },
+});
+
+/** The dip under a press is a value too (`press`): a project turns it off as
+ *  its default, or writes its own in the place of the kit's. */
+export const ThePressDip: Story = {
+  render: () => (
+    <Row>
+      <Button>Material's</Button>
+      <ButtonRecipeContext.Provider value={noDip}>
+        <Button>None</Button>
+      </ButtonRecipeContext.Provider>
+      <ButtonRecipeContext.Provider value={deeperDip}>
+        <Button>Deeper</Button>
+      </ButtonRecipeContext.Provider>
+    </Row>
+  ),
+  play: async ({ canvasElement }) => {
+    const scaleOf = (name: string) => () => style(named(canvasElement, name)).scale;
+    const kit = scaleOf("Material's");
+    const none = scaleOf("None");
+    const deeper = scaleOf("Deeper");
+    await pressing(named(canvasElement, "Material's"), () =>
+      waitFor(() => expect(kit()).toBe("0.97")),
+    );
+    await pressing(named(canvasElement, "None"), async () => {
+      await expect(none()).toBe("none");
+    });
+    await pressing(named(canvasElement, "Deeper"), () =>
+      waitFor(() => expect(deeper()).toBe("0.9")),
+    );
+  },
+};
+
+/** A variant of the project's in `color="error"`: drawn by the rule the
+ *  project wrote for the two together. */
+export const OwnVariantInError: Story = {
+  render: () => (
+    <ButtonRecipeContext.Provider value={recipe}>
+      <Row>
+        <Button variant="quiet">Archive</Button>
+        <Button variant="quiet" color="error">
+          Delete
+        </Button>
+        <Button variant="tonal" color="error">
+          Material's
+        </Button>
+      </Row>
+    </ButtonRecipeContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    const plain = named(canvasElement, "Archive");
+    const error = named(canvasElement, "Delete");
+    await expect(style(error).color).not.toBe(style(plain).color);
+    await expect(style(error).backgroundColor).toBe(style(plain).backgroundColor);
+  },
+};
+
+const openIsItsOwn = extendButtonRecipe({
+  variants: {
+    shape: {
+      // React Aria marks the button that opened a menu pressed while it is
+      // open, and `aria-expanded` too: a value tells the two apart by it.
+      round:
+        "rounded-[20px] data-pressed:rounded-[4px] aria-expanded:rounded-[20px]",
+    },
+  },
+});
+
+/** A value tells a press from a menu left open: here the corners square
+ *  under a press, and stay round while the menu is open. */
+export const OpenIsNotPressed: Story = {
+  render: () => (
+    <ButtonRecipeContext.Provider value={openIsItsOwn}>
+      <Button variant="tonal">Pressed</Button>
+      <Menu
+        triggerButton={<Button variant="tonal">Options</Button>}
+        items={[
+          { id: "rename", label: "Rename" },
+          { id: "move", label: "Move" },
+        ]}
+      />
+    </ButtonRecipeContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = named(canvasElement, "Options");
+    const full = "20px";
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("menu");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(trigger).toHaveAttribute("data-pressed");
+    await waitFor(() => expect(style(trigger).borderTopLeftRadius).toBe(full));
+    await expect(trigger).toHaveAttribute("data-pressed");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    // A press alone squares the corners.
+    const pressed = named(canvasElement, "Pressed");
+    await pressing(pressed, () =>
+      waitFor(() => expect(style(pressed).borderTopLeftRadius).toBe("4px")),
+    );
+  },
 };
 
 /** A shape for one button alone, with no recipe and no name. */
@@ -122,4 +332,32 @@ export const ForOneButton: Story = {
       One of a kind
     </Button>
   ),
+  play: async ({ canvasElement }) => {
+    const button = named(canvasElement, "One of a kind");
+    await expect(button).toHaveAttribute("data-shape", "custom");
+    await expect(style(button).borderTopLeftRadius).toBe("16px");
+    await expect(style(button).borderTopRightRadius).toBe("0px");
+  },
+};
+
+/** A wrong name is refused where the recipe is made, saying the names there
+ *  are: a part, an axis, a value a rule or a default names. */
+export const WrongNamesAreRefused: Story = {
+  render: () => <Button>Nothing wrong here</Button>,
+  play: async () => {
+    const wrong = (extension: unknown) => () =>
+      extendButtonRecipe(extension as ButtonRecipeExtension, recipe);
+    await expect(wrong({ defaultVariants: { shape: "cutt" } })).toThrow(/"cutt" is not one of .*"cut"/);
+    await expect(wrong({ slots: { lable: "uppercase" } })).toThrow(/part "lable"/);
+    await expect(wrong({ variants: { shapes: { cut: CUT } } })).toThrow(/axis "shapes"/);
+    await expect(wrong({ variants: { variant: { quiet: { statelayer: "bg-error" } } } })).toThrow(
+      /"statelayer"/,
+    );
+    await expect(
+      wrong({ compoundVariants: [{ varient: "quiet", color: "error", class: "text-error" }] }),
+    ).toThrow(/"varient"/);
+    await expect(
+      wrong({ compoundVariants: [{ variant: "quite", color: "error", class: "text-error" }] }),
+    ).toThrow(/"quite"/);
+  },
 };

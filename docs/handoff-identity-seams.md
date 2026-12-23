@@ -39,28 +39,46 @@ A component stops knowing names. It knows its parts and its axes; a recipe
 gives the values, and a project extends the recipe.
 
 1. **One recipe holds every class of the look.** The component's `tv({...})`
-   is exported as `<name>Recipe`. No style table lives beside it: a table
-   keyed by two axes becomes `compoundVariants`.
+   is exported as `<name>Recipe`. No style table lives beside it, and nothing
+   is appended after it in code (the press dip was: it is now the `press`
+   axis). **A value is whole**: what a name means is in its one entry, never
+   spread over `compoundVariants`, or a project that redefines the name gets
+   Material's rules back on top of its own. Where a value depends on another
+   axis, that axis sets a measure as a CSS variable and the value reads it:
+   a size sets `--button-corner-square` and `--button-corner-pressed`, and
+   `round` is `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`.
 2. **A state's effect is part of the value.** Material's `round` is
-   `rounded-shape-full data-pressed:rounded-shape-small …`. A value that
-   names no `data-pressed:` class does not move. There is no separate switch
-   for "morph off".
+   `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`. A
+   value that names no `data-pressed:` class does not move. There is no
+   separate switch for "morph off". A value tells a press from a menu left
+   open by `aria-expanded:`, which React Aria sets beside `data-pressed`.
 3. **The component reads its recipe from a context** whose default is
    Material's: `<Name>RecipeContext`. This is how React Aria hands its
    components their props (`ButtonContext`), and how a project sets its
    router once.
-4. **A project extends, it does not copy.** `extend<Name>Recipe({ variants,
-   compoundVariants, defaultVariants })` is `tv({ extend })` with the kit's
-   merge rules. A value of the same name replaces Material's; a new name is
-   added; `defaultVariants` makes it the default for every instance.
+4. **A project extends, it does not copy.** `extend<Name>Recipe({ slots,
+   variants, compoundVariants, defaultVariants }, from?)` builds a new recipe
+   from the old one's own config. It is **not** `tv({ extend })`, which merges
+   a value into the one of the same name and leaves Material's pressed
+   corners on a project's `round`. A new name is added; a value of a name the
+   recipe has **replaces it whole**; the project's `compoundVariants` come
+   after the recipe's; `defaultVariants` sets the default on any axis.
+   **A wrong name throws** where the recipe is made (a part, an axis, a value
+   a rule or a default names), since TypeScript misses most of them once the
+   values sit in a constant.
 5. **Names are open types.** `interface ButtonShapes { round: true; square:
    true }`, and the prop is `keyof ButtonShapes`. A project adds a name by
    module augmentation, in one `.d.ts`, as React Aria does for
    `RouterConfig`.
-6. **Props are never defaulted in code.** `shape = "round"` in a
-   destructuring defeats the recipe's `defaultVariants`. Pass `undefined`
-   through and let the recipe decide; read the resolved name from
-   `recipe.defaultVariants` where an attribute needs it (`data-shape`).
+6. **Props are never defaulted in code, on any axis.** `shape = "round"` or
+   `variant = "filled"` in a destructuring defeats the recipe's
+   `defaultVariants`. Where the code needs the name (`data-variant`, the icon's
+   size, "is it a FAB"), it reads `recipe.defaultVariants`.
+7. **A project's variant owes its own rules.** Material's rules for
+   `color="error"` name Material's variants. A project's variant says what it
+   is in `error` with a compound of its own; a button that asks a colour its
+   variant has no rule for throws in development, as a name the recipe does
+   not have does.
 
 What a project writes, whole:
 
@@ -77,6 +95,9 @@ export const button = extendButtonRecipe({
     shape: { cut: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]" },
     variant: { quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" } },
   },
+  compoundVariants: [
+    { variant: "quiet", color: "error", class: { base: "text-error", stateLayer: "bg-error" } },
+  ],
   defaultVariants: { shape: "cut" },
 });
 
@@ -97,8 +118,10 @@ name `shape={defineButtonShape("…")}`.
 | Before | After |
 |---|---|
 | `const styles = tv(...)`, private | `export const buttonRecipe`, plus `ButtonRecipe`, `extendButtonRecipe`, `ButtonRecipeContext` |
-| Corners in `cornerStyles[shape][size]`, a table outside the recipe, joined by hand | A `shape` axis (`round`, `square`, `none`) and ten `compoundVariants` by shape and size |
-| `shape = "round"` defaulted in two destructurings | No default in code; `defaultVariants.shape` |
+| Corners in `cornerStyles[shape][size]`, a table outside the recipe, joined by hand | A `shape` axis (`round`, `square`, `none`) whose values are whole; each size sets the two corner measures they read |
+| The press dip appended after the recipe (`pressMotion.all`) | A `press` axis (`dip`, `none`); a standard group asks `none` |
+| `shape`, `variant` and `color` defaulted in destructurings | No default in code; the recipe's `defaultVariants` |
+| A wrong name drew a button with classes missing | `extendButtonRecipe` throws, and in development so does a button naming a value the recipe lacks |
 | `type ButtonShape = "round" \| "square"`, `CommonVariant` a literal union | `interface ButtonShapes`, `interface ButtonVariants`, open |
 | State layer `rounded-[inherit]` | Also `[corner-shape:inherit]`, so it follows a cut corner |
 | A FAB's and a grouped button's corners from their own tables | Unchanged; such a button asks the recipe for `shape: "none"` |
@@ -107,7 +130,9 @@ Seen in Chromium 153 on the branch's Storybook: the five Material variants
 with a cut shape, a project's `quiet` variant, the cut shape as the default
 with one button keeping `round`, the focus ring, the outlined variant's line
 and the elevation following the cut, a press moving 12 px to 6 px for `cut`
-and staying at 12 px for `still`. `tsc --noEmit` passes.
+and staying at 12 px for `still`. Each point above has a story with its test
+in `stories/actions/ButtonShape.stories.tsx`, under both presets, and
+Material's own Button pictures are unchanged.
 
 Not done on the branch: screenshot baselines, play tests, the docs, and every
 other component.
@@ -150,15 +175,24 @@ is already an exported style module), `Select`, `Link`, `Card`, then the rest.
 - **`"use client"`.** A recipe context is created in the component's file,
   which is a client file. Do not create contexts in `utils.ts`: server
   components import it.
-- **`corner-shape` is not inherited** as a radius is, and is Chromium only
-  today. Elsewhere a bevel falls back to a rounded corner of the same radius.
+- **`corner-shape` is not inherited** as a radius is. It is in Chromium, and
+  listed for Safari 27.3; Firefox has it in preview only. Elsewhere a bevel
+  falls back to a rounded corner of the same radius.
   A shape made of `border-radius` and `corner-shape` keeps the ring (a CSS
   outline), the border and the shadow. A `clip-path` shape cuts all three
   off: it needs the ring and the outline drawn as parts, which is a separate
   piece of work.
-- **A project's value replaces, it does not merge with, Material's value of
-  the same name**; classes given through `className` are merged after the
-  recipe's and win by `tailwind-merge`.
+- **A project's value replaces Material's value of the same name only if
+  the value is whole** (rule 1) and the extension is not `tv({ extend })`
+  (rule 4). Check it with a story that redefines a Material name and reads
+  the computed style, under a press too. Classes given through `className`
+  are merged after the recipe's and win by `tailwind-merge`.
+- **Both presets.** Every story runs under Material and Editorial, whose
+  corners are 2 px: assert a corner against the variable or a value the story
+  wrote, never against Material's number.
+- **A component in a group** keeps the group's corners (`shape: "none"`) and
+  its widening (`press: "none"`), whatever the project's defaults: opening
+  the group's own recipe is that component's turn.
 - **Typing.** `extend<Name>Recipe` returns the kit's recipe type, so a
   project never casts; the names reach the props through the interfaces
   alone. If the interface is not augmented, `shape="cut"` is a type error
@@ -172,16 +206,15 @@ is already an exported style module), `Select`, `Link`, `Card`, then the rest.
 
 ## 6. Not decided
 
-- **Where identity is written for an agent.** `DESIGN.md` (Google Labs'
-  format) has colours, typography and `rounded` (five radii). It has no place
-  for a corner style, a per-state shape or motion; its component entries
-  flatten states into separate names (`button-primary-hover`) and allow eight
-  properties. Either the kit's generator reads an extension block and writes
-  the project's recipes, or the `ds-theme` skill writes the recipe file
-  directly. The second needs no change to the format.
-- **One provider for all recipes**, or one context per component as here.
-  Per component matches React Aria; a `KitProvider recipes={{ button, chip
-  }}` is less to write. It can be added over the contexts later.
+- **Decided (owner, 2026-12-23): identity is written in `DESIGN.md` in
+  words**, under `## Shapes and variants`, and an agent with the `ds-theme`
+  skill writes the recipe file from it. The format does not change, and
+  nothing checks that the two agree.
+- **Decided: one context per component, and one provider with the second
+  component** (`IconButton`). The provider imports no component, or it pulls
+  the whole kit into every bundle: it holds a plain map in a context of its
+  own and each component looks its own key up. A component's own context
+  wins over it.
 - **Swapping the philosophy.** Opening the values of each axis gets a second
   philosophy most of the way (its own names, its own defaults). The axes
   themselves (`variant`, `shape`), the component set (FAB, Chip) and the

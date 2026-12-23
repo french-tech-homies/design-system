@@ -68,6 +68,76 @@ with none written, every part is drawn as the spec draws it, except the
 switch's selected icon, which keeps the kit's `on-primary-container` (the
 spec gives `primary`) until its own fix card.
 
+### A component's recipe: shapes, variants and defaults of your own
+
+A token changes a value. A **recipe** changes what a name means: it is the
+table of classes a component is drawn from, by part and by prop. `Button`
+exports its own (`buttonRecipe`, Material's) and reads the one to use from
+`ButtonRecipeContext`, so a project gives its own without copying the
+component or editing a kit file:
+
+```tsx
+// kit.d.ts: the project's names, said to TypeScript once
+declare module "@/components/ui/ds/components/Button" {
+  interface ButtonShapes { cut: true }
+  interface ButtonVariants { quiet: true }
+}
+
+// identity.tsx: the project's own file, outside the kit's folder
+export const button = extendButtonRecipe({
+  variants: {
+    shape: {
+      cut: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]",
+    },
+    variant: {
+      quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" },
+    },
+  },
+  compoundVariants: [
+    { variant: "quiet", color: "error", class: { base: "text-error", stateLayer: "bg-error" } },
+  ],
+  defaultVariants: { shape: "cut" },
+});
+
+// the root, beside React Aria's providers
+<ButtonRecipeContext.Provider value={button}>{children}</ButtonRecipeContext.Provider>
+```
+
+- **A new name is added; a name the recipe has is replaced whole.** A
+  project's `round` keeps none of Material's corners, at any size or under a
+  press.
+- **A state's effect is part of the value.** Material's `round` squares a
+  little under a press because its value says so (`data-pressed:…`). A shape
+  with no pressed corners keeps still. A value tells a press from a menu left
+  open by `aria-expanded:`.
+- **The dip under a press is a value too**, on the `press` axis:
+  `defaultVariants: { press: "none" }` turns it off, and a `dip` of the
+  project's takes the kit's place.
+- **Every default is the recipe's**: `variant`, `size`, `shape`, `color` and
+  `press`.
+- **A variant of the project's says what it is in `color="error"`**, with a
+  rule of its own as above. Asked a colour it has no rule for, the button
+  throws in development.
+- **A wrong name throws** where the recipe is made, naming the ones there
+  are.
+- **Corners are the browser's.** The focus ring, the outline, the elevation
+  and the state layer follow a shape made of `border-radius` and
+  `corner-shape` (Chromium, and listed for Safari 27.3; elsewhere a bevel is
+  drawn rounded). A shape that needs `clip-path` is not this seam's.
+- **A button in a connected or split group keeps the group's corners**, and
+  one in a standard group widens under a press instead of dipping.
+
+What an update promises: the recipe's part names (`base`, `stateLayer`,
+`content`, `icon`, `label`), its axes and Material's value names are kept,
+and a release that renames one lists it as a break. What a value contains
+may change. The project's recipe, its names and its provider are its own
+files: no update writes them.
+
+Write the look in words in your `DESIGN.md` first, under `## Shapes and
+variants`; the recipe file is written from it (`skills/ds-theme/SKILL.md`,
+"What tokens cannot say"). `Button` is the first component with a recipe;
+`docs/handoff-identity-seams.md` is how the others get theirs.
+
 ### Every scale is a variable
 
 `tokens/theme.v4.css` declares each scale twice: once under Material's own

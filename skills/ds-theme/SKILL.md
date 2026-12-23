@@ -279,6 +279,37 @@ component token written there has its entry, an entry whose token is taken
 out goes with it, and a wanted departure the kit has since given a token is
 moved onto it.
 
+## What tokens cannot say: the recipe file
+
+A shape that is not a radius (a cut corner), a pressed shape or none, a
+variant of the project's own, another default: `DESIGN.md`'s front matter has
+no field for them, and the generator does not read them. They are written
+twice, in this order:
+
+1. **In words, in `DESIGN.md`**, under `## Shapes and variants`: one line a
+   value, as a person would say it ("Buttons: two opposite corners cut 12 px,
+   6 px when pressed. No dip under a press. `quiet`: a grey button for
+   secondary actions; in `error` its label turns red."). This is where the
+   person, and the next agent, read what the product looks like.
+2. **As a recipe, in a file of the project's**, outside the kit's folder and
+   outside `theme/` (`identity.tsx`, beside the project's providers), with the
+   names declared in a `.d.ts` and the recipe given once at the root. How:
+   `<kit>/docs/theming.md`, "A component's recipe". Write whole class names
+   (Tailwind reads only those), colours as role utilities, and a state's
+   effect inside the value (`data-pressed:`, `data-selected:`,
+   `aria-expanded:`).
+
+Then look at it: the component's stories under the project's theme, a press
+and the keyboard ring included, in both schemes. A shape made of
+`border-radius` and `corner-shape` keeps the ring, the outline and the
+shadow; say in `DESIGN.md` that browsers without `corner-shape` draw it
+rounded.
+
+Nothing checks that the words and the recipe agree: change both together, in
+one commit. Today `Button` has a recipe; for another component the look is
+written under `## Where we differ from Material` as wanted, and asked of the
+kit.
+
 ## Taking a kit update
 
 The project's theme is in `theme/`, where no item of the kit writes, so an
@@ -471,6 +502,6 @@ What the kit gives the one who builds it, and what it leaves to them:
 
 ## What this skill does not change
 
-A look that tokens cannot reach (a field's label position, a component's
-anatomy) is an edit of a kit file, allowed and priced: see the `ds-build`
-skill, "What a project may change".
+A look that neither tokens nor a recipe can reach (a field's label position,
+a component's anatomy) is an edit of a kit file, allowed and priced: see the
+`ds-build` skill, "What a project may change".
