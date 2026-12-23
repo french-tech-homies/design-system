@@ -7,12 +7,15 @@
   an element looks like: a fade, a slide, a dip, a size. It cannot animate a
   move to a place only the layout knows, so when a chip was removed the others jumped.
   That alone is Motion's (`motion`): in a `ChipGroup` or a `ChipSet` the chips
-  glide to their new place, and a removed one stays until it has faded. A
-  component takes Motion from `glide.tsx` and nowhere else, which lint holds.
-  - **What it costs.** Gzipped, without React: 11.6 kB with the first page that
-    draws a chip, the kit's own part of it included, and 41.3 kB loaded after
-    it, on demand. A page with no chip loads neither, where its bundler splits
-    by page. Until the second part is there chips work and do not glide.
+  glide to their new place, and a removed one stays until it has faded. So do
+  the rows of a `GridList` put in another order, of a `Table` that is sorted and
+  of a `Tree` whose level opens or closes. A component takes Motion from
+  `glide.tsx` and nowhere else, which lint holds.
+  - **What it costs.** Gzipped, without React: 12.4 kB with the first page that
+    draws a chip, a list, a table or a tree, the kit's own part of it included,
+    and 39.3 kB loaded after it, on demand. A page with none of them loads
+    neither, where its bundler splits by page. Until the second part is there
+    they work and do not glide.
   - **A curve and not a spring.** Motion's springs would not read the theme,
     and `DESIGN.md` promises that a look with a flat curve has no bounce
     anywhere. So a glide takes the theme's bounce curve and its 350 ms, read
@@ -22,6 +25,20 @@
     carry the times. Motion's own setting would stop a move and keep a fade.
   - **Only the place glides.** A chip that widens has its new width at once:
     Motion would scale it, and stretch its text.
+  - **Rows are measured only when they may move.** The set reads the order of
+    its rows from React Aria, and has Motion measure them when the same rows are
+    in another order or a level opened or closed. A page that moves, a row that
+    comes or goes, starts nothing.
+  - **Up to 50 rows.** Measuring takes time before the first frame. On a
+    production build with the processor slowed four times, a sort of a table is
+    drawn after 182 ms without the glide and 232 ms with it at 50 rows, 260 and
+    337 ms at 75, 335 and 404 ms at 100 (medians of 30). Above 50 rows shown,
+    where the glide adds more than 50 ms, a change is drawn at once.
+  - **A gliding table row carries its line.** The browser draws the lines of a
+    table with collapsed borders on the table, and they stay behind when a row
+    glides. So each row draws the line above it as a background too, on its way
+    only. A pseudo-element would count as one more column, and one that inherits
+    the row's border costs 200 ms a sort at 100 rows.
 - **The rail's destinations glide by CSS.** `NavigationRail` turns its items
   from icon-over-label to icon-beside-label, which is a change of layout. But
   each part has two places only, both fixed lengths of Material's, so one
