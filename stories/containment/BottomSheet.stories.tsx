@@ -19,7 +19,9 @@ import {
  * a scrim and holds focus until it is dismissed. Both are
  * `surface-container-low` with extra-large top corners at elevation 1, full
  * width up to 640dp, with an optional drag handle that cycles the sheet's
- * preset heights (`partial`, `expanded`) by press, Space or Enter, or drag.
+ * preset heights (`partial`, `expanded`) by press, Space or Enter. Swiped by
+ * its handle, the sheet follows the finger: a quick flick, or a slow drag from
+ * 48px, takes it to its next height, or closes it below the lowest.
  */
 const meta = {
   title: "MD3/Containment/BottomSheet",

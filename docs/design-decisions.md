@@ -11,7 +11,7 @@
   docked date picker, the colour picker and the preview card. The standard
   SideSheet
   collapses via a `grid-template-columns: 1fr → 0fr` transition, and the
-  standard BottomSheet slides on a `transform` transition. Render them
+  standard BottomSheet slides on a `translate` transition. Render them
   unconditionally and drive with `isOpen` — React Aria keeps the element
   mounted through the exit. ProgressIndicator and LoadingIndicator carry their
   keyframes in a `<style>` of their own.
@@ -23,6 +23,18 @@
   the dialog. As the panel mounts and as it leaves, `MorphLayer` measures both
   boxes and writes the transform on the panel; the classes do the rest. A
   control that is gone, hidden or scrolled away is not gone back to.
+- **A swipe leaves by the overlay's own exit.** A bottom sheet and a modal
+  navigation drawer share one hook, `useSwipe` (`motion.ts`). It starts in the
+  capture phase, since React Aria's buttons stop `pointerdown` from bubbling.
+  The finger's place is a variable, `--swipe`, that the resting class reads:
+  when the component closes, the `data-exiting` class overrides it and the
+  browser goes on from there, over a time and a curve written from the
+  finger's speed. An inline `translate` would hide that class, and React Aria
+  would remove the panel at once. The sheet moves and is not squashed; one
+  that goes to a lower height slides down whole, and its box is swapped once
+  the rest is out of sight. The sheet is swiped by its handle, which a mouse
+  drags too. The drawer has no handle, so only touch and pen swipe it: a mouse
+  selects its text and drags its links.
 - **A pop-up is uncovered, not scaled.** It unrolls from the edge that touches
   its trigger by a `clip-path`, so its text keeps its shape; a scale would
   squeeze it, and Material avoids one. The side is React Aria's

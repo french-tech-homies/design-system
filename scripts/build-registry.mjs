@@ -316,7 +316,7 @@ const components = [
     type: "registry:lib",
     title: "Overlay and press motion",
     description:
-      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
+      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a bottom sheet and a modal navigation drawer follow a swipe; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
     files: [file("motion.ts", "registry:lib")],
   }),
   item({
@@ -589,7 +589,7 @@ const components = [
     name: "bottom-sheet",
     title: "Bottom sheet",
     description:
-      "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or drag, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
+      "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or swipe, a swipe down that closes it, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
     files: [file("components/BottomSheet.tsx")],
     dependencies: [RAC],
     deps: ["utils", "motion", "icons", "icon-button", "typography"],
@@ -677,7 +677,7 @@ const components = [
     name: "navigation-drawer",
     title: "Navigation drawer",
     description:
-      "The full-height destination list, standard (inline, elevation 0) and modal (scrim, focus trap, Escape, on React Aria Modal + Dialog). 360dp with 16dp trailing corners, 56dp full-pill active indicators, optional headlines and Divider-separated sections.",
+      "The full-height destination list, standard (inline, elevation 0) and modal (scrim, focus trap, Escape, a swipe towards its edge, on React Aria Modal + Dialog). 360dp with 16dp trailing corners, 56dp full-pill active indicators, optional headlines and Divider-separated sections.",
     files: [file("components/NavigationDrawer.tsx")],
     dependencies: [RAC],
     deps: [

@@ -155,8 +155,10 @@ async function expectFlickedAway(on: Element, panel: Element, edge: Edge) {
     held.at(0);
     await expect(Math.abs(placeOf(panel, edge) - rest - 30)).toBeLessThan(1);
     await expect(heightOf(panel)).toBe(height);
-    held.at(10);
-    const speed = (placeOf(panel, edge) - rest - 30) / 10;
+    // At once: a panel on its way out then gains speed, sooner under a preset
+    // whose exit is shorter.
+    held.at(2);
+    const speed = (placeOf(panel, edge) - rest - 30) / 2;
     await expect(Math.abs(speed - 1)).toBeLessThan(0.1);
     await expectNoBounce(leaving, "short-4");
   } finally {

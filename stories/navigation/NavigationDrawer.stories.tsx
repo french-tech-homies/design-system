@@ -23,8 +23,8 @@ import { Body } from "@french-tech-homies/design-system/primitives/Typography";
  * **standard** sits inline on `surface` at elevation 0 — the persistent drawer
  * of a wide window, with no scrim and nothing to dismiss. **modal** floats
  * over a scrim on `surface-container-low` at elevation 1, traps focus and
- * closes on Escape or a click outside, through React Aria's `ModalOverlay` +
- * `Modal` + `Dialog`.
+ * closes on Escape, a click outside or, by touch or pen, a swipe towards its
+ * edge, through React Aria's `ModalOverlay` + `Modal` + `Dialog`.
  *
  * 360dp wide with 16dp rounded trailing corners, 56dp full-pill active
  * indicators, and a **bold** active label — the spec's prominent weight, so
