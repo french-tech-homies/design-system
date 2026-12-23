@@ -508,7 +508,7 @@ const components = [
       "A surface for any content beside its trigger, on React Aria Popover and Dialog: not modal, focus kept in, closed by Escape or a press outside. The rich tooltip's container.",
     files: [file("components/Popover.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "render-props"],
   }),
   item({
     name: "breadcrumbs",
