@@ -565,7 +565,7 @@ const components = [
     description: "Popover menu from any trigger, items as data.",
     files: [file("components/Menu.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "menu-item"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "menu-item"],
   }),
   item({
     name: "dialog-content",
