@@ -666,7 +666,7 @@ const components = [
       "Material navigation bar: a <nav> of three to five destinations as React Aria links or buttons, with aria-current on the active one and a pill indicator behind its icon.",
     files: [file("components/BottomNavigation.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "state-layer", "typography", "badge"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "state-layer", "typography", "badge"],
   }),
   item({
     name: "top-app-bar",
