@@ -795,6 +795,7 @@ export const FabMenuKeyboard: Story = {
     await userEvent.keyboard("{Escape}");
     await expect(fab).toHaveAttribute("aria-expanded", "false");
     await expect(fab).toHaveFocus();
+    await departed();
     await expect(canvas.queryByRole("button", { name: "Playlist" })).toBeNull();
 
     await userEvent.keyboard(" ");
@@ -803,6 +804,7 @@ export const FabMenuKeyboard: Story = {
     await expect(playlist).toHaveBeenCalledTimes(1);
     await expect(fab).toHaveAttribute("aria-expanded", "false");
     await expect(fab).toHaveFocus();
+    await departed();
   },
 };
 
