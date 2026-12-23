@@ -1082,8 +1082,8 @@ function tabsIn(root: HTMLElement, dir: Dir, variant: string) {
   };
 }
 
-/** The transition of one property of `el`, by its delay, its time and its curve. */
-async function timingOf(el: Element, property: string) {
+/** The transition of one property of `el`, once it runs. */
+async function runningOf(el: Element, property: string) {
   const running = () =>
     el
       .getAnimations()
@@ -1092,8 +1092,13 @@ async function timingOf(el: Element, property: string) {
     if (!running())
       throw new Error(`${property} does not move: ${el.outerHTML.slice(0, 200)}`);
   });
-  const { delay, duration, easing } = running()!.effect!.getComputedTiming();
-  return { delay, duration: Number(duration), easing };
+  return running()!.effect!.getComputedTiming();
+}
+
+/** The transition of one property of `el`, by its delay and its time. */
+async function timingOf(el: Element, property: string) {
+  const { delay, duration } = await runningOf(el, property);
+  return { delay, duration: Number(duration) };
 }
 
 /** The indicator sets off from under the old tab and ends under the new one,
@@ -1995,8 +2000,8 @@ async function expectBounce(
   const held = hold();
   try {
     await act();
-    const { delay, duration, easing } = await timingOf(el, property);
-    await expect(delay! + duration).toBe(350);
+    const { delay, duration, easing } = await runningOf(el, property);
+    await expect(delay! + Number(duration)).toBe(350);
     await expect(easing).toBe(
       getComputedStyle(el)
         .getPropertyValue("--md-sys-motion-easing-expressive-fast-spatial")
