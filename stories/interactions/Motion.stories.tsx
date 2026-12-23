@@ -90,8 +90,9 @@ import { arrived, hold, motionMisses, token } from "./motion-reading";
  * content slides the way the person went; a calendar's months slide the same
  * way, and its other views fade in; a compact control dips while it is
  * pressed, and the corners, widths and handle of a button and a switch pass
- * their end and come back; and a closed snackbar and a cleared badge leave
- * rather than vanish.
+ * their end and come back; a closed snackbar and a cleared badge leave rather
+ * than vanish; and a FAB menu and the navigation bar's indicator grow, and
+ * bounce.
  *
  * A moment is held rather than caught: every transition is paused as it
  * starts and put at the time asked for, so a test reads the first frame and
@@ -2829,6 +2830,443 @@ export const BadgeComesBackWhileLeaving: Story = {
     }
     await nextFrame();
     await expectWhole();
+  },
+};
+
+/* ---- the small parts that bounce --------------------------------------- */
+
+/** Whether the theme drawn now lets a small part pass its end: a look that
+    wants no bounce writes a flat curve. */
+const themeBounces = () => {
+  const [, y1, , y2] = getComputedStyle(document.documentElement)
+    .getPropertyValue("--md-sys-motion-easing-expressive-fast-spatial")
+    .replace(/[^\d.,-]/g, "")
+    .split(",")
+    .map(Number);
+  return Math.max(y1!, y2!) > 1;
+};
+
+/** Plays what `el` itself holds from its first moment to its last, and leaves
+    it there: how far `read` went past its end, as a share of its way. */
+function pastTheEnd(el: Element, read: () => number) {
+  const own = el.getAnimations().map((animation) => ({
+    animation,
+    last: Number(animation.effect!.getComputedTiming().endTime) - 0.01,
+  }));
+  const put = (time: number) => {
+    for (const { animation, last } of own)
+      animation.currentTime = Math.min(time, last);
+    return read();
+  };
+  const from = put(0);
+  const way = put(Infinity) - from;
+  let furthest = 0;
+  for (let time = 0; time < 350; time += 5)
+    furthest = Math.max(furthest, (put(time) - from) / way);
+  put(Infinity);
+  return furthest - 1;
+}
+
+/** By about 9 % where the theme's curve bounces, and never where it is flat. */
+async function expectPastTheEnd(past: number, what: string) {
+  if (themeBounces()) {
+    await expect(past, what).toBeGreaterThan(0.05);
+    await expect(past, what).toBeLessThan(0.12);
+  } else await expect(past, what).toBeLessThan(0.001);
+}
+
+/** Draws its children only once asked. */
+function ShownLater({ children }: { children: ReactNode }) {
+  const [isShown, setIsShown] = useState(false);
+  return (
+    <div>
+      <Button onPress={() => setIsShown(!isShown)}>
+        {isShown ? "Hide" : "Show"}
+      </Button>
+      {isShown && <div data-testid="shown-later">{children}</div>}
+    </div>
+  );
+}
+/** Shows them, and reads that nothing in them moves as they first appear.
+    `part` is one of them, proof that they are there. */
+async function expectNothingPlaysAtFirst(root: HTMLElement, part: string) {
+  const moved: string[] = [];
+  const note = (e: TransitionEvent) => {
+    const el = e.target as Element;
+    if (el.closest('[data-testid="shown-later"]'))
+      moved.push(`${e.propertyName} of ${el.getAttribute("data-slot")}`);
+  };
+  document.addEventListener("transitionrun", note, true);
+  try {
+    await userEvent.click(within(root).getByRole("button", { name: "Show" }));
+    await nextFrame();
+    await nextFrame();
+    await expect(
+      within(root).getByTestId("shown-later").querySelector(part),
+    ).not.toBeNull();
+    await expect(moved).toEqual([]);
+  } finally {
+    document.removeEventListener("transitionrun", note, true);
+  }
+  await userEvent.click(within(root).getByRole("button", { name: "Hide" }));
+}
+
+const FAB_SIZES = {
+  small: { size: 40, corner: "medium" },
+  medium: { size: 56, corner: "large" },
+  large: { size: 96, corner: "extra-large" },
+} as const;
+const FAB_ITEMS = ["Playlist", "Collection", "Photo", "Note"].map((label) => ({
+  id: label,
+  label,
+  icon: Mail,
+}));
+
+/** A theme's corner, in pixels. */
+const cornerOf = (role: string) =>
+  parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(
+      `--md-sys-shape-corner-${role}`,
+    ),
+  );
+/** A length `el` is drawn with: its own, whatever the press dip does. */
+const lengthOf = (el: Element, name: "width" | "height" | "borderTopLeftRadius") =>
+  parseFloat(getComputedStyle(el)[name]);
+/** How far below its place `el` is drawn, in pixels. */
+const loweredBy = (el: HTMLElement) => {
+  const y = getComputedStyle(el).translate.split(" ")[1] ?? "0";
+  return parseFloat(y) * (y.endsWith("%") ? el.offsetHeight / 100 : 1);
+};
+const opacityOf = (el: Element) => Number(getComputedStyle(el).opacity);
+
+function fabMenuIn(root: HTMLElement) {
+  const fab = root.querySelector<HTMLElement>('[data-slot="fab-menu-fab"]')!;
+  return {
+    fab,
+    list: root.querySelector<HTMLElement>('[data-slot="fab-menu-list"]')!,
+    /** From the top, as they are read. */
+    items: () => [
+      ...root.querySelectorAll<HTMLElement>('[data-slot="fab-menu-item"]'),
+    ],
+    /** The FAB's own icon, then the close icon. */
+    icons: () => [...fab.querySelectorAll("svg")].map((el) => el.parentElement!),
+  };
+}
+
+/** The items come one after another from the FAB, and go back to it the same
+    way; the FAB turns into the round close button and back, in size, corners
+    and icon. Positions, sizes and corners pass their end and come back. A
+    menu that is open from the start does not play. */
+export const FabMenuGrowsAndBounces: Story = {
+  render: () => (
+    <div className="flex h-96 items-end gap-8">
+      {(["small", "medium", "large"] as const).map((fabSize) => (
+        <div key={fabSize} data-testid={fabSize}>
+          <FabMenu
+            aria-label={`Create, ${fabSize}`}
+            icon={Plus}
+            fabSize={fabSize}
+            items={FAB_ITEMS}
+          />
+        </div>
+      ))}
+      <ShownLater>
+        <FabMenu aria-label="Open" icon={Plus} items={FAB_ITEMS} defaultOpen />
+        <FabMenu aria-label="Held open" icon={Plus} items={FAB_ITEMS} isOpen />
+      </ShownLater>
+    </div>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const full = Math.min(cornerOf("full"), 28);
+
+    for (const [name, { size, corner }] of Object.entries(FAB_SIZES)) {
+      const { fab, list, items, icons } = fabMenuIn(canvas.getByTestId(name));
+      const expectClosed = async () => {
+        await expect(lengthOf(fab, "width")).toBeCloseTo(size, 1);
+        await expect(lengthOf(fab, "height")).toBeCloseTo(size, 1);
+        await expect(lengthOf(fab, "borderTopLeftRadius")).toBeCloseTo(
+          cornerOf(corner),
+          1,
+        );
+        await expect(icons().map(opacityOf)).toEqual([
+          expect.closeTo(1, 2),
+          expect.closeTo(0, 2),
+        ]);
+        for (const item of items()) {
+          await expect(loweredBy(item)).toBeCloseTo(item.offsetHeight, 1);
+          await expect(opacityOf(item)).toBeCloseTo(0, 2);
+        }
+      };
+      const expectOpen = async () => {
+        await expect(lengthOf(fab, "width")).toBeCloseTo(56, 1);
+        await expect(lengthOf(fab, "height")).toBeCloseTo(56, 1);
+        await expect(lengthOf(fab, "borderTopLeftRadius")).toBeCloseTo(full, 1);
+        await expect(icons().map(opacityOf)).toEqual([
+          expect.closeTo(0, 2),
+          expect.closeTo(1, 2),
+        ]);
+        for (const item of items()) {
+          await expect(loweredBy(item)).toBeCloseTo(0, 1);
+          await expect(opacityOf(item)).toBeCloseTo(1, 2);
+        }
+      };
+      /** One after another from the FAB, all within the limit. */
+      const expectStagger = async () => {
+        const times = [];
+        for (const item of items().reverse())
+          times.push(await timingOf(item, "translate"));
+        const step = token("short-2") / (FAB_ITEMS.length - 1);
+        await expect(times).toEqual(
+          FAB_ITEMS.map((_, i) => ({
+            delay: expect.closeTo(step * i, 1) as number,
+            duration: token("medium-1"),
+          })),
+        );
+        for (const { delay, duration } of times)
+          await expect(delay! + duration).toBeLessThanOrEqual(350);
+      };
+
+      await step(name, async () => {
+        await expectClosed();
+        let held = hold();
+        try {
+          await userEvent.click(fab);
+          await waitFor(() => expect(items()).toHaveLength(FAB_ITEMS.length));
+          await expectStagger();
+          held.at(0);
+          await expectClosed();
+          for (const item of items())
+            await expectPastTheEnd(
+              pastTheEnd(item, () => loweredBy(item)),
+              "an item's place",
+            );
+          for (const what of ["width", "height", "borderTopLeftRadius"] as const) {
+            const [from, to] =
+              what === "borderTopLeftRadius" ? [cornerOf(corner), full] : [size, 56];
+            if (from !== to)
+              await expectPastTheEnd(
+                pastTheEnd(fab, () => lengthOf(fab, what)),
+                `the FAB's ${what}`,
+              );
+          }
+          held.at("end");
+          await expectOpen();
+        } finally {
+          held.release();
+        }
+
+        // At rest: the reader starts each exit for a moment, and ends it.
+        await expect(motionMisses(fab.parentElement!)).toEqual([]);
+
+        held = hold();
+        try {
+          await userEvent.keyboard("{Escape}");
+          await expectStagger();
+          held.at(0);
+          await expectOpen();
+          held.at("end");
+          await expectClosed();
+        } finally {
+          held.release();
+        }
+        await waitFor(() => expect(items()).toEqual([]));
+        await expect(list).not.toBeVisible();
+
+        await withoutTransitions(async () => {
+          await userEvent.click(fab);
+          await expectOpen();
+          await expect(items()).toHaveLength(FAB_ITEMS.length);
+          await userEvent.keyboard("{Escape}");
+          await nextFrame();
+          await expect(items()).toEqual([]);
+        });
+      });
+    }
+
+    await expectNothingPlaysAtFirst(
+      canvasElement,
+      '[data-slot="fab-menu-item"]',
+    );
+  },
+};
+
+const made = fn();
+
+/** By keyboard: closed, the items leave but take no press and no focus; a
+    menu reopened half-way goes on from there, with the same items, and works.
+    Closed before its furthest item has set off, the others still leave. */
+export const FabMenuReopensHalfWay: Story = {
+  render: () => (
+    <div className="flex h-96 items-end justify-end">
+      <FabMenu
+        aria-label="Create"
+        icon={Plus}
+        items={FAB_ITEMS.map((item) => ({ ...item, onAction: made }))}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    made.mockClear();
+    const { fab, list, items } = fabMenuIn(canvasElement);
+    await userEvent.tab();
+    await expect(fab).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    for (const item of items()) await arrived(Promise.resolve(item));
+    await userEvent.tab();
+    const drawn = items();
+    await expect(drawn[0]).toHaveFocus();
+
+    let held = hold();
+    try {
+      await userEvent.keyboard("{Escape}");
+      for (const item of drawn) await timingOf(item, "translate");
+      held.at(token("short-2"));
+      await expect(fab).toHaveFocus();
+      await expect(fab).toHaveAttribute("aria-expanded", "false");
+      await expect(items()).toEqual(drawn);
+      await expect(list.inert).toBe(true);
+      for (const item of drawn) {
+        await expect(item).toHaveAttribute("data-exiting");
+        const { x, y } = centreOf(boxOf(item));
+        await expect(item.contains(document.elementFromPoint(x, y))).toBe(false);
+      }
+      await userEvent.tab();
+      await expect(list).not.toContainElement(
+        document.activeElement as HTMLElement,
+      );
+
+      const nearest = drawn.at(-1)!;
+      const from = loweredBy(nearest);
+      await expect(from).toBeGreaterThan(5);
+      fab.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect(fab).toHaveAttribute("aria-expanded", "true");
+      await timingOf(nearest, "translate");
+      held.at(0);
+      await expect(loweredBy(nearest)).toBeCloseTo(from, 0);
+      await expect(items().every((item, i) => item === drawn[i])).toBe(true);
+      await expect(list.inert).toBe(false);
+      for (const item of drawn)
+        await expect(item).not.toHaveAttribute("data-exiting");
+    } finally {
+      held.release();
+    }
+    await nextFrame();
+    await expect(items().every((item, i) => item === drawn[i])).toBe(true);
+    await expect(items()).toHaveLength(FAB_ITEMS.length);
+    for (const item of drawn) await expect(loweredBy(item)).toBe(0);
+    await userEvent.tab();
+    await expect(drawn[0]).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(made).toHaveBeenCalledTimes(1);
+    await expect(fab).toHaveFocus();
+    await waitFor(() => expect(items()).toEqual([]));
+
+    held = hold();
+    try {
+      await userEvent.keyboard("{Enter}");
+      const [furthest, nearest] = [items()[0]!, items().at(-1)!];
+      await timingOf(nearest, "translate");
+      held.at(token("short-2") / 2);
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(nearest).toHaveAttribute("data-exiting"));
+      await nextFrame();
+      await expect(
+        furthest.getAnimations().filter((a) => a.playState !== "finished"),
+      ).toEqual([]);
+      await expect(nearest).toBeInTheDocument();
+      await expect(opacityOf(nearest)).toBeGreaterThan(0);
+    } finally {
+      held.release();
+    }
+    await waitFor(() => expect(items()).toEqual([]));
+    await expect(made).toHaveBeenCalledTimes(1);
+  },
+};
+
+const INDICATOR = '[data-slot="bottom-navigation-indicator"]';
+const barItems = [
+  { id: "mail", label: "Mail", icon: Mail },
+  { id: "chat", label: "Chat", icon: MessageSquare, badge: 3 },
+  { id: "alerts", label: "Alerts", icon: Bell },
+];
+
+/** The active indicator grows out from behind the icon, in width alone, and
+    passes it before it settles; the icon and its badge keep their size. The
+    old one fades where it is. */
+export const NavigationIndicatorGrows: Story = {
+  render: () => (
+    <div className="flex w-[480px] flex-col gap-4">
+      <BottomNavigation items={barItems} defaultSelectedKey="mail" />
+      <ShownLater>
+        <BottomNavigation
+          items={barItems}
+          defaultSelectedKey="mail"
+          aria-label="Shown later"
+        />
+      </ShownLater>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const bar = within(canvasElement).getByRole("navigation", { name: "Primary" });
+    const chat = within(bar).getByRole("button", { name: /Chat/ });
+    const [old, fresh] = [...bar.querySelectorAll<HTMLElement>(INDICATOR)] as [
+      HTMLElement,
+      HTMLElement,
+    ];
+    const icon = chat.querySelector("svg")!;
+    const badge = chat.querySelector('[data-slot="badge"]')!;
+    const [iconBox, badgeBox] = [boxOf(icon), boxOf(badge)];
+    const expectStill = async () => {
+      await expect(boxOf(icon)).toEqual(iconBox);
+      await expect(boxOf(badge)).toEqual(badgeBox);
+    };
+    await expect(boxOf(old).width).toBe(64);
+    await expect(boxOf(fresh).width).toBe(0);
+
+    const held = hold();
+    try {
+      await userEvent.click(chat);
+      await expect(await timeOf(fresh)).toBe(token("medium-3"));
+      await expect((await timingOf(old, "opacity")).duration).toBe(
+        token("short-4"),
+      );
+      held.at(0);
+      await expect(boxOf(fresh).width).toBeCloseTo(0, 1);
+      await expect(boxOf(old).width).toBe(64);
+      await expect(opacityOf(old)).toBe(1);
+      await expectStill();
+
+      const heights = new Set<number>();
+      const moved = new Set<string>();
+      const past = pastTheEnd(fresh, () => {
+        heights.add(boxOf(fresh).height);
+        moved.add(JSON.stringify([boxOf(icon), boxOf(badge)]));
+        return boxOf(fresh).width;
+      });
+      await expectPastTheEnd(past, "the indicator's width");
+      await expect([...heights]).toEqual([32]);
+      await expect([...moved]).toEqual([JSON.stringify([iconBox, badgeBox])]);
+
+      held.at("end");
+      await expect(boxOf(fresh).width).toBeCloseTo(64, 1);
+      await expect(centreOf(boxOf(fresh)).x).toBeCloseTo(centreOf(iconBox).x, 1);
+      await expect(boxOf(old).width).toBe(64);
+      await expect(opacityOf(old)).toBeCloseTo(0, 2);
+    } finally {
+      held.release();
+    }
+    await waitFor(() => expect(boxOf(old).width).toBe(0));
+
+    await withoutTransitions(async () => {
+      await userEvent.click(within(bar).getByRole("button", { name: "Mail" }));
+      await expect(boxOf(old).width).toBe(64);
+      await expect(boxOf(fresh).width).toBe(0);
+    });
+
+    await expectNothingPlaysAtFirst(canvasElement, INDICATOR);
   },
 };
 

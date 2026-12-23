@@ -25,8 +25,9 @@
 - **Everything else moves by CSS.** Modal, ModalDialog, the modal sheets, the
   NavigationDrawer, Search and Tooltip move by CSS transitions on React Aria's
   `data-entering` / `data-exiting` states, their classes in `motion.ts`.
-  Snackbar comes in by one from `@starting-style`, and what leaves of it and of
-  a cleared badge is marked `data-exiting` by the kit itself. So do the pop-ups: Menu,
+  Snackbar and a FAB menu's items come in by one from `@starting-style`, and
+  what leaves of them and of a cleared badge is marked `data-exiting` by the
+  kit itself. So do the pop-ups: Menu,
   ContextMenu, Popover, the lists of Select, ComboBox and PhoneField, the
   docked date picker, the colour picker and the preview card. The standard
   SideSheet

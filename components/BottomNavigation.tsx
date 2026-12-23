@@ -35,7 +35,10 @@ const styles = tv({
     // The active indicator: 64×32, pill-shaped, and the box the state layer
     // is painted in. It does not clip, so a badge may reach past its edge.
     indicator:
-      "relative flex h-8 w-16 shrink-0 items-center justify-center rounded-shape-full transition-colors motion-reduce:transition-none duration-short-4",
+      "relative flex h-8 w-16 shrink-0 items-center justify-center rounded-shape-full",
+    // Its colour, an element of its own: it grows from behind the icon, in
+    // width alone, and squeezes neither the icon nor the badge.
+    fill: "absolute inset-0 rounded-[inherit] bg-secondary-container motion-reduce:transition-none",
     // The icon's 24dp box, which a badge is anchored on.
     iconBox: "relative flex",
     icon: "transition-colors motion-reduce:transition-none duration-short-4",
@@ -45,13 +48,15 @@ const styles = tv({
   variants: {
     isActive: {
       true: {
-        indicator: "bg-secondary-container",
+        fill: "scale-x-100 opacity-100 transition-[scale,opacity] duration-[var(--md3-duration-medium-3),var(--md3-duration-short-2)] ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard)]",
         icon: "text-on-secondary-container",
         // Active label: `on-surface` at the prominent (bold) weight, so the
         // selection is carried by more than colour alone.
         label: "font-bold text-on-surface",
       },
       false: {
+        // It fades where it is, and is drawn in once nothing is seen of it.
+        fill: "scale-x-0 opacity-0 transition-[scale,opacity] duration-[0s,var(--md3-duration-short-4)] delay-[var(--md3-duration-short-4),0s] ease-standard",
         icon: "text-on-surface-variant",
         label: "text-on-surface-variant",
       },
@@ -151,6 +156,10 @@ export type BottomNavigationProps = Omit<
  * read after its name (Material's badges page, accessibility). Its
  * `badgeColor` draws it in another role than Material's `error` (`Badge`'s
  * `color`, not Material's). A badge that is cleared shrinks and fades away.
+ *
+ * The indicator (`data-slot="bottom-navigation-indicator"`) grows out from
+ * behind the icon when a destination is chosen, in width alone, and bounces;
+ * the one it leaves fades. Nothing plays when the bar first appears.
  */
 export function BottomNavigation({
   items,
@@ -207,7 +216,7 @@ function Destination({
   isActive: boolean;
   onSelect: () => void;
 }) {
-  const { destination, indicator, iconBox, icon, label } = styles();
+  const { destination, indicator, fill, iconBox, icon, label } = styles();
   const Icon = (isActive && item.activeIcon) || item.icon;
   const name = destinationName(item);
   const { shown, leaving } = useLeaving(hasBadge(item.badge) ? item : undefined);
@@ -218,7 +227,11 @@ function Destination({
     isFocusVisible,
   }: DestinationRenderProps) => (
     <>
-      <span className={indicator({ isActive })}>
+      <span className={indicator()}>
+        <span
+          data-slot="bottom-navigation-indicator"
+          className={fill({ isActive })}
+        />
         {/* The state layer belongs to the indicator, not the whole item:
             "a touch ripple passes through the indicator". */}
         <StateLayer
