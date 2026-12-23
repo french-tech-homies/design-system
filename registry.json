@@ -1115,9 +1115,11 @@
       "name": "dialog-content",
       "type": "registry:ui",
       "title": "Dialog content",
-      "description": "Icon, headline, supporting text and actions for a dialog (server-safe).",
+      "description": "Icon, headline, supporting text and actions for a dialog.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/typography",
         "@ds/button",
@@ -1128,6 +1130,11 @@
           "path": "components/DialogContent.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/DialogContent.tsx"
+        },
+        {
+          "path": "components/DialogContentView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/DialogContentView.tsx"
         }
       ],
       "meta": {

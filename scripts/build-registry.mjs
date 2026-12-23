@@ -571,9 +571,9 @@ const components = [
     name: "dialog-content",
     title: "Dialog content",
     description:
-      "Icon, headline, supporting text and actions for a dialog (server-safe).",
-    files: [file("components/DialogContent.tsx")],
-    deps: ["utils", "icons", "typography", "button"],
+      "Icon, headline, supporting text and actions for a dialog.",
+    files: [file("components/DialogContent.tsx"), file("components/DialogContentView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "typography", "button"],
   }),
   item({
     name: "dialog",

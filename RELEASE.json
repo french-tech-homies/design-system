@@ -94,8 +94,12 @@
       "loose": "bec7d513f974cdc9301747343822832e49afb625f94f94c4e2713aef8ee6174f"
     },
     "components/DialogContent.tsx": {
-      "exact": "993db0ef0f1e43f10ecacf7f25c73eec680fbb54c08bec4a3240c35effac530a",
-      "loose": "bf9fa4e9e93ddae7570368d3488e800e3cd3c7c08c48629f1cb737c15f15fae7"
+      "exact": "f5d4f8ca4d6abdb9d8725860a02d668ca06b909d3b27e4ac567a68f7eff75601",
+      "loose": "cd9d07d9f757408f7be4f6e833dfc87c520593e15569a7bcf3519caac45b90ec"
+    },
+    "components/DialogContentView.tsx": {
+      "exact": "758edf36b6f51d41885de5f2a93e75d9f1fc8da31aed6f2cdf0a0c23d8702168",
+      "loose": "8015156c7a8f196b364c1aaaba99383d9d3ab907f12bd9b083534be35d880cfa"
     },
     "components/Disclosure.tsx": {
       "exact": "ef562ade88453d5742b3251e837d5b91a13e4059e7a83da65471c8e541996b01",
