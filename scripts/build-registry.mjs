@@ -910,7 +910,7 @@ const components = [
     type: "registry:lib",
     title: "Date picker styles",
     description:
-      "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker.",
+      "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker, and the recipe extendDatePickerRecipe extends.",
     files: [file("components/date-picker-styles.ts", "registry:lib")],
     deps: ["utils", "motion"],
   }),
@@ -919,9 +919,12 @@ const components = [
     type: "registry:lib",
     title: "Picker dialog styles",
     description:
-      "The MD3 picker dialog as tailwind-variants slots: container, supporting text, headline, divider, actions and the full-screen layout — the style module behind the date and time pickers' dialogs.",
-    files: [file("components/picker-dialog-styles.ts", "registry:lib")],
-    deps: ["utils"],
+      "The MD3 picker dialog as tailwind-variants slots: container, supporting text, headline, divider, actions and the full-screen layout — the style module behind the date and time pickers' dialogs — and the client half that makes it a recipe a project extends for all of them at once (extendPickerDialogRecipe, the provider's key `pickerDialog`).",
+    files: [
+      file("components/picker-dialog-styles.ts", "registry:lib"),
+      file("components/picker-dialog-recipe.ts", "registry:lib"),
+    ],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "date-picker",
@@ -932,6 +935,8 @@ const components = [
     dependencies: [RAC, "@internationalized/date"],
     deps: [
       "utils",
+      "recipe",
+      "recipes-provider",
       "motion",
       "icons",
       "render-props",
@@ -952,6 +957,8 @@ const components = [
     dependencies: [RAC, "@internationalized/date"],
     deps: [
       "utils",
+      "recipe",
+      "recipes-provider",
       "icons",
       "field-styles",
       "picker-dialog-styles",

@@ -13,9 +13,11 @@ const turn = [
  * The MD3 calendar — the **style module** `DatePicker` and `DateRangePicker`
  * render their calendar from: the docked popover, the header with its menu
  * buttons, the weekday row, the day cell in every state, the year grid, the
- * month and year lists, and a range's month headings. Fork it and both
- * pickers change together; see the kit's docs, "Retheming — the three
- * layers": https://github.com/french-tech-homies/design-system/blob/main/docs/theming.md
+ * month and year lists, and a range's month headings. It is Material's recipe
+ * for the key `datePicker` of `RecipesProvider`: a project changes both
+ * pickers' calendars with `extendDatePickerRecipe` (`./DatePicker.tsx`), and
+ * edits this file only for its anatomy; see the kit's docs, "Retheming — the
+ * three layers": https://github.com/french-tech-homies/design-system/blob/main/docs/theming.md
  *
  * Every interactive part is `group/dpi` (never nested), and its states come
  * from React Aria's attributes: `data-hovered`, `data-focus-visible`,
@@ -55,7 +57,7 @@ const turn = [
  * a month's rows, slide the way the person went. `DatePicker` sets
  * `data-entering`, `data-exiting` and `data-way` on them.
  */
-export const datePickerStyles = tv({
+export const datePickerRecipe = tv({
   slots: {
     /** The docked picker's popover. */
     popover: [
@@ -74,7 +76,7 @@ export const datePickerStyles = tv({
       "shrink-0 transition-transform motion-reduce:transition-none duration-short-4 group-aria-expanded/dpi:rotate-180",
     /** Hover, focus and press for every interactive part but the date. */
     stateLayer: [
-      "pointer-events-none absolute inset-0 rounded-[inherit] bg-on-surface-variant opacity-0 transition-opacity motion-reduce:transition-none",
+      "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-on-surface-variant opacity-0 transition-opacity motion-reduce:transition-none",
       "group-data-hovered/dpi:state-opacity-hover group-data-focus-visible/dpi:state-opacity-focus group-data-pressed/dpi:state-opacity-pressed",
       "group-data-disabled/dpi:hidden",
     ],
@@ -106,7 +108,7 @@ export const datePickerStyles = tv({
       "group-data-disabled/dpi:text-on-surface/38 group-data-unavailable/dpi:text-on-surface/38 group-data-today/dpi:group-data-disabled/dpi:border-on-surface/38",
     ],
     dayStateLayer: [
-      "pointer-events-none absolute inset-0 rounded-shape-full bg-on-surface-variant opacity-0 transition-opacity motion-reduce:transition-none",
+      "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-on-surface-variant opacity-0 transition-opacity motion-reduce:transition-none",
       "group-data-today/dpi:bg-primary",
       "group-data-hovered/dpi:state-opacity-hover group-data-focus-visible/dpi:state-opacity-focus group-data-pressed/dpi:state-opacity-pressed",
     ],
@@ -122,11 +124,37 @@ export const datePickerStyles = tv({
       "outline-none -outline-offset-3 outline-3 outline-ring data-focus-visible:outline-solid",
       "data-selected:bg-surface-variant",
     ],
+    /** The same for a row of the month and year menus. */
+    listStateLayer: [
+      "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-on-surface opacity-0 transition-opacity motion-reduce:transition-none",
+      "group-data-hovered/dpi:state-opacity-hover group-data-focus-visible/dpi:state-opacity-focus group-data-pressed/dpi:state-opacity-pressed",
+      "group-data-disabled/dpi:hidden",
+    ],
     listIcon: "size-6 shrink-0",
     monthHeading:
       "px-6 pb-2 pt-4 text-title-small font-title-small text-on-surface-variant",
   },
   variants: {
+    /** Which calendar it is: its sizes and its side padding. */
+    layout: {
+      none: {},
+      docked: {
+        header: "h-16 justify-between px-1",
+        grid: "mx-auto",
+        list: "h-84",
+      },
+      modal: {
+        calendar: "pb-2",
+        header: "h-14 justify-between pl-4 pr-3",
+        grid: "mx-auto",
+        yearGrid: "h-84",
+      },
+      range: {
+        calendar: "min-h-0 flex-1",
+        weekday: "flex items-center justify-center",
+        monthHeading: "px-3",
+      },
+    },
     /** Docked shows the neighbouring months' dates; the modal leaves them blank. */
     outsideMonth: {
       shown: {
@@ -170,7 +198,9 @@ export const datePickerStyles = tv({
       },
     },
   },
-  defaultVariants: { outsideMonth: "hidden", range: false },
+  defaultVariants: { layout: "none", outsideMonth: "hidden", range: false },
 });
 
-export type DatePickerVariantProps = VariantProps<typeof datePickerStyles>;
+/** What the recipe takes, for a project that draws a calendar of its own from
+    it. The kit's own pickers do not use it. */
+export type DatePickerVariantProps = VariantProps<typeof datePickerRecipe>;
