@@ -260,8 +260,9 @@ are relative to the entry CSS; here it is `src/index.css`):
   `<kit>/RELEASE.json`, `<kit>/changed.mjs`, `<kit>/LICENSE`, and the
   `releases` folder beside them where an adapter or the preset brought one.
   The theme files still reach the build through the imports. Leave
-  `<kit>/utils.ts` and `<kit>/motion.ts` scanned: they hold the focus ring's
-  classes, and the overlays' and the press's motion.
+  `<kit>/utils.ts`, `<kit>/motion.ts` and `<kit>/glide.tsx` scanned: they hold
+  the focus ring's classes, and the motion of the overlays, the press and the
+  chips.
 
 Build the project, then look at it in both schemes.
 

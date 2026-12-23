@@ -77,6 +77,8 @@ export {
   default as Chip,
   ChipGroup,
   type ChipGroupProps,
+  ChipSet,
+  type ChipSetProps,
 } from "./components/Chip";
 export {
   default as Card,

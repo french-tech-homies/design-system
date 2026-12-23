@@ -59,6 +59,31 @@ export default tseslint.config(
     },
   },
   {
+    // Motion is taken from `glide.tsx`, which loads it, times it by the theme
+    // and stills it under reduced motion.
+    files: [
+      "components/**",
+      "primitives/**",
+      "adapters/**",
+      "blocks/**",
+      "*.{ts,tsx}",
+    ],
+    ignores: ["glide.tsx", "glide-features.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(motion|framer-motion)(/|$)",
+              message: "Take Motion from glide.tsx.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.d.ts"],
     rules: { "@typescript-eslint/no-explicit-any": "off" },
   },

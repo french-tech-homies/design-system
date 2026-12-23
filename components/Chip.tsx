@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  glideBounce,
+  GlideChildren,
+  GlidePart,
+  GlideSet,
+  useGliding,
+} from "../glide";
 import { pressArea, pressMotion } from "../motion";
 import { cn, focusRing, tv, type VariantProps } from "../utils";
 import {
@@ -15,6 +22,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import {
+  type ComponentProps,
   type FocusEventHandler,
   type ReactNode,
   type JSX,
@@ -194,7 +202,8 @@ type ChipProps = AssistChipProps | FilterChipProps | InputChipProps;
 /**
  * MD3 chips — assist (`Button`), filter (`ToggleButton`) and input
  * (`Button` + remove action) in one component keyed by `variant`. Filter
- * chips group into a `ChipGroup` (single or multi-select set).
+ * chips group into a `ChipGroup` (single or multi-select set), other chips
+ * into a `ChipSet`.
  *
  *   <ChipGroup label="Days" selectionMode="multiple">
  *     <Chip id="mon" variant="filter">Mon</Chip>
@@ -209,7 +218,8 @@ type ChipProps = AssistChipProps | FilterChipProps | InputChipProps;
  *   <Chip variant="input" onRemove={() => remove(tag)}>{tag}</Chip>
  *
  * The chip that is removed held the focus: move it, to the next chip or to
- * the field the chips belong to. In the two-button form the chip is a
+ * the field the chips belong to. A `ChipSet` around input chips makes the
+ * others glide into its place. In the two-button form the chip is a
  * `span` around the two: `className` is a string there, and every other
  * prop (`id`, `aria-label`, a ref) is the first button's.
  *
@@ -257,6 +267,11 @@ function AssistChip({
   download,
   ...buttonProps
 }: AssistChipProps) {
+  const button = useGliding("button", buttonProps.render);
+  // React Aria draws a disabled link as a span.
+  const link = useGliding(
+    buttonProps.isDisabled ? "span" : "a",
+  ) as LinkProps["render"];
   const baseStyles = composeRenderProps(
     className,
     (className, renderProps: AssistChipRenderProps) =>
@@ -312,6 +327,7 @@ function AssistChip({
         onPressEnd={onPressEnd}
         onPressChange={onPressChange}
         className={baseStyles}
+        render={link}
       >
         {({ isDisabled }) => content({ isDisabled })}
       </Link>
@@ -324,6 +340,7 @@ function AssistChip({
       data-variant="assist"
       {...buttonProps}
       className={baseStyles}
+      render={button}
     >
       {({ isDisabled }) => content({ isDisabled })}
     </Button>
@@ -338,6 +355,7 @@ function FilterChip(props: FilterChipProps) {
     hasTrailingIcon,
     ...toggleButtonProps
   } = props;
+  const render = useGliding("button", toggleButtonProps.render);
 
   const baseStyles = composeRenderProps(className, (className, renderProps) => {
     const hasLeadingIcon = !!Icon;
@@ -356,6 +374,7 @@ function FilterChip(props: FilterChipProps) {
       data-variant="filter"
       {...toggleButtonProps}
       className={baseStyles}
+      render={render}
     >
       {({ isSelected, isPressed, isHovered: _h, ...renderProps }) => (
         <>
@@ -433,6 +452,7 @@ function InputChip({
   const id = useId();
   const labelId = `${id}-label`;
   const removeId = `${id}-remove`;
+  const render = useGliding("button", buttonProps.render);
   // Material: "Remove {chip content}". The name is the word, then the
   // chip's own text wherever it is drawn, so content that is not a string
   // is still said.
@@ -493,7 +513,8 @@ function InputChip({
       "group-hover/part:state-opacity-hover group-data-focus-visible/part:state-opacity-focus group-data-pressed/part:state-opacity-pressed",
     );
     return (
-      <span
+      <GlidePart
+        tag="span"
         data-slot="chip"
         data-variant="input"
         data-disabled={isDisabled || undefined}
@@ -528,7 +549,7 @@ function InputChip({
           <span data-slot="state-layer" className={partLayer} />
           <XIcon size={18} />
         </Button>
-      </span>
+      </GlidePart>
     );
   }
 
@@ -555,6 +576,7 @@ function InputChip({
           }
         : {})}
       className={baseStyles}
+      render={render}
     >
       {({ isPressed: _p, isHovered: _h, ...renderProps }) => (
         <>
@@ -576,6 +598,53 @@ function InputChip({
         </>
       )}
     </Button>
+  );
+}
+
+// The rows of a set, against which a chip that leaves is placed.
+//
+// They clip sideways, so a chip that bounces past the edge gives a page that
+// scrolls nothing to scroll; but not while a chip shows its focus ring, which
+// is drawn outside it and would be cut. A clip margin does not help: Chromium
+// ignores it for a clip on one axis, and for two what it lets out is scrolled.
+//
+// Downwards nothing is clipped, on purpose. A chip that was alone on its row
+// fades below the set, and others come up from there: a clip would hide both.
+// A box that scrolls and just fits the set can be scrolled for that moment.
+const chipRows = cn(
+  "relative flex flex-wrap gap-2 not-has-data-focus-visible:overflow-x-clip",
+  glideBounce,
+);
+
+export type ChipSetProps = ComponentProps<"div">;
+
+/**
+ * Chips that are not a selection: the input chips of a field, a few assist
+ * chips. They wrap onto new rows with 8dp gaps and make room for each other
+ * as a `ChipGroup`'s do. Filter chips go in a `ChipGroup`.
+ *
+ *   <ChipSet role="group" aria-label="Guests">
+ *     {guests.map((guest) => (
+ *       <Chip key={guest.id} variant="input" onRemove={() => remove(guest)}>
+ *         {guest.name}
+ *       </Chip>
+ *     ))}
+ *   </ChipSet>
+ *
+ * The chips are its direct children, each with a `key`: only then does one
+ * that is removed fade as it leaves. It stays on the page for that time,
+ * `inert`: pass over it when you look for the chip to give the focus to
+ * (`[data-slot=chip]:not([inert])`).
+ */
+export function ChipSet({ children, className, ...props }: ChipSetProps) {
+  return (
+    <GlideSet
+      data-slot="chip-set"
+      {...props}
+      className={cn(chipRows, className)}
+    >
+      <GlideChildren>{children}</GlideChildren>
+    </GlideSet>
   );
 }
 
@@ -609,6 +678,12 @@ export type ChipGroupProps = Omit<
  * between chips either way, as the a11y page asks. Chips wrap onto new rows
  * with 8dp gaps; the group is labelled and described for assistive
  * technology, and `errorMessage` replaces `supportingText` when invalid.
+ *
+ * When a chip is added, removed or widens as it is selected, the others glide
+ * to their new place, with the theme's small bounce, and a removed one fades
+ * out, `inert`, over 200 ms (`DESIGN.md`, "Motion"). The chips are its direct
+ * children, each with a `key`. A `render` of your own replaces the row, and
+ * its chips do not glide.
  */
 export function ChipGroup({
   label,
@@ -653,16 +728,32 @@ export function ChipGroup({
         aria-describedby={message ? messageId : undefined}
         {...props}
         isDisabled={isDisabled}
+        render={props.render ?? ((row) => <GlideSet {...row} />)}
         className={cn(
-          "flex gap-2 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start",
-          // Room around the row for a chip's focus ring, which the
-          // scrolling would cut.
           isScrollable
-            ? "-m-1.5 flex-nowrap overflow-x-auto p-1.5 [&>*]:shrink-0"
-            : "flex-wrap",
+            ? ["-m-1.5 overflow-x-auto", glideBounce]
+            : [
+                chipRows,
+                "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start",
+              ],
         )}
       >
-        {children}
+        {isScrollable ? (
+          // The strip that scrolls. It clips, so a removed chip holds none of
+          // its width: a row scrolled to its end is shorter at once, and the
+          // others glide once, not again when the chip has faded. Its padding
+          // is the room of a focus ring, which the scrolling would cut.
+          <div
+            className={cn(
+              "relative flex w-max min-w-full gap-2 overflow-clip p-1.5",
+              props.orientation === "vertical" && "flex-col items-start",
+            )}
+          >
+            <GlideChildren>{children}</GlideChildren>
+          </div>
+        ) : (
+          <GlideChildren>{children}</GlideChildren>
+        )}
       </ToggleButtonGroup>
       {message && (
         <span

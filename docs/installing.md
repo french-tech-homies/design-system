@@ -112,7 +112,8 @@ kit's default back over them.
 | The MIT notice | `<ui>/ds/LICENSE` |
 
 - **Dependencies it adds:** `react-aria-components`, `tailwind-variants`,
-  `clsx`, `tailwind-merge`, `react-phone-number-input` (for `PhoneField`),
+  `clsx`, `tailwind-merge`, `motion` (for `Chip`),
+  `react-phone-number-input` (for `PhoneField`),
   and four dev dependencies for the generator.
 - **Not included, asked for by name:** `@ds/next-adapter`,
   `@ds/react-router-adapter`, `@ds/react-hook-form-adapter` and
@@ -147,8 +148,8 @@ path from your entry CSS to the copy:
 @source not "../app/_components/ui/ds/LICENSE";
 ```
 
-Do not exclude `motion.ts` or `utils.ts`: they hold classes the components
-use.
+Do not exclude `motion.ts`, `glide.tsx` or `utils.ts`: they hold classes the
+components use.
 
 **3. Keep the copy and the skills out of your linter and formatter.** An
 update compares each file with the release it came from, which only works if
@@ -206,15 +207,16 @@ For a project that does not use shadcn's CLI.
 **2. Install the dependencies**, at the ranges the kit is tested on:
 
 ```bash
-npm install "react-aria-components@^1.20.0" "tailwind-variants@^4.0.2" "tailwind-merge@^3.6.0" "clsx@^2.1.1"
+npm install "react-aria-components@^1.20.0" "tailwind-variants@^4.0.2" "tailwind-merge@^3.6.0" "clsx@^2.1.1" "motion@^15.0.3"
 ```
 
 `PhoneField` also needs `react-phone-number-input@^3.4.9`; delete the
 component if you have no phone input.
 
 Tested against: `react-aria-components` ^1.20.0, `tailwind-variants` ^4.0.2,
-`tailwind-merge` ^3.6.0, `tailwindcss` ^4.1.4, `react` ^19.2.0. No Tailwind
-plugin is needed, and Tailwind 3 is not supported.
+`tailwind-merge` ^3.6.0, `motion` ^15.0.3, `tailwindcss` ^4.1.4,
+`react` ^19.2.0. No Tailwind plugin is needed, and Tailwind 3 is not
+supported.
 
 **3. Wire up Tailwind**, in your entry CSS, every `@import` first:
 

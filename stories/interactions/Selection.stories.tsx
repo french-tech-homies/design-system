@@ -5,6 +5,7 @@ import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import Chip, {
   ChipGroup,
+  ChipSet,
 } from "@french-tech-homies/design-system/components/Chip";
 import {
   Checkbox,
@@ -432,20 +433,22 @@ function RemovableChips({ pressable = false }: { pressable?: boolean }) {
   const [opened, setOpened] = React.useState("");
   const list = React.useRef<HTMLDivElement>(null);
   // The removed chip held the focus: it goes to the chip that takes its
-  // place, or to the one before it.
+  // place, or to the one before it, and never to the one still leaving.
   const remove = (tag: string) => {
     const at = tags.indexOf(tag);
     setTags(tags.filter((t) => t !== tag));
     requestAnimationFrame(() => {
       const chips =
-        list.current?.querySelectorAll<HTMLElement>("[data-slot=chip]");
+        list.current?.querySelectorAll<HTMLElement>(
+          "[data-slot=chip]:not([inert])",
+        );
       const next = chips?.[Math.min(at, (chips?.length ?? 1) - 1)];
       (next?.matches("button") ? next : next?.querySelector("button"))?.focus();
     });
   };
   return (
     <div className="flex flex-col gap-4">
-      <div ref={list} className="flex gap-2" role="group" aria-label="People">
+      <ChipSet ref={list} role="group" aria-label="People">
         {tags.map((tag) => (
           <Chip
             key={tag}
@@ -456,7 +459,7 @@ function RemovableChips({ pressable = false }: { pressable?: boolean }) {
             {tag}
           </Chip>
         ))}
-      </div>
+      </ChipSet>
       <p data-testid="opened">{opened}</p>
     </div>
   );

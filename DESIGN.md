@@ -142,6 +142,13 @@ a menu or a popover it opened is open. A press at its very edge is kept. A
 button in a standard group widens instead. A row, a menu item, a tab and a
 table row keep their state layer alone.
 
+Chips make room for each other. When one is added, removed or widens as it is
+selected, the others glide to their new place, across rows too, in 350 ms
+(`medium-3`, `expressive-fast-spatial`). A removed chip fades out where it was
+in 200 ms (`short-4`, `emphasized-accelerate`); a new one is there at once, and
+so is a new width. Nothing glides on first render, nor when the page around the
+chips moves.
+
 A snackbar rises 8 px into place in 300 ms (`medium-2`,
 `emphasized-decelerate`), and drops 8 px as it fades out in 200 ms (`short-4`,
 `emphasized-accelerate`), whether it was closed, timed out or was replaced; the
