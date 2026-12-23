@@ -72,6 +72,7 @@ const unwrapped = (text) => text.replace(/\s*\n\s*(?:\*(?!\/)|\/\/)?\s*/g, " ");
 export const SERVER_SAFE = [
   `${COMPONENTS}/Badge.tsx`,
   `${COMPONENTS}/Card.tsx`,
+  `${COMPONENTS}/EmptyState.tsx`,
   "primitives/StateLayer.tsx",
   "primitives/Typography.tsx",
 ];

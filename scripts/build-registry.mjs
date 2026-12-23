@@ -732,8 +732,8 @@ const components = [
     name: "empty-state",
     title: "Empty state",
     description: "Illustration, headline, supporting text and actions.",
-    files: [file("components/EmptyState.tsx")],
-    deps: ["utils", "typography"],
+    files: [file("components/EmptyState.tsx"), file("components/EmptyStateView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "pressable",

@@ -1597,6 +1597,8 @@
       "description": "Illustration, headline, supporting text and actions.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],
@@ -1605,6 +1607,11 @@
           "path": "components/EmptyState.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/EmptyState.tsx"
+        },
+        {
+          "path": "components/EmptyStateView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/EmptyStateView.tsx"
         }
       ],
       "meta": {

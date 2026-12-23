@@ -110,8 +110,12 @@
       "loose": "7f75bb6aaef3737fb657545f79c07790bc45c0dd4eed46e2633577a543992dc0"
     },
     "components/EmptyState.tsx": {
-      "exact": "3e76474c4a227c91f29c6a26464aea0ab46a185cb4facd515b17927bc15e9661",
-      "loose": "9d7b2eff74f2cc3508aabaf843ac68f487ee903f230b2ed5aedeb962bc62da1a"
+      "exact": "587ac53adcbec558854ff6b266fa8e28c228fc9d99fbc5b703c930c8ed0e9ce3",
+      "loose": "cac22bb25487a3ebba24aa207e325d47ebed656c7ecd7a413444e93654de0602"
+    },
+    "components/EmptyStateView.tsx": {
+      "exact": "2942fca14c29c3e4e039c859840665d5f907f45e248c6c3f6ce4f1fa29ed5155",
+      "loose": "f6be163f886e15b5f67bc9b28dba9067a683aa44f1cb1f55aaa0aebe5baed0f5"
     },
     "components/FabMenu.tsx": {
       "exact": "20b7c152e534cfed04ad0c0a868465233fb7f759adf2f47882a0bf0951add3bd",
