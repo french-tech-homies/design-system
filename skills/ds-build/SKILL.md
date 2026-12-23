@@ -377,7 +377,7 @@ a class on one of its parts are values the project adds with it, in a file of
 its own, all given once at the root by `RecipesProvider`
 (`<kit>/recipes-provider.tsx`). `LoadingIndicator`'s says also which of
 Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`). A `Dialog`
-is restyled by `modal` and `dialogContent`, a `ContextMenu` by `menu` and
+is restyled by `dialogContent` (its box) and `modal` (its scrim), a `ContextMenu` by `menu` and
 `menuItem`. Never copy
 the component for its look, and never write the same classes on every instance.
 Use the names the project's recipe has (read its file, and its `## Shapes and
@@ -408,7 +408,10 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   `className` on the component, a class on one of its
   named parts through `classNames` (on a component whose doc comment lists
   its parts: `Tooltip`, `Card`, `Carousel` and `CarouselItem`, `Table`'s
-  `Column` and `Cell`, `IconButton`, `Chip` and `ChipGroup`, `SplitButton`,
+  `Column` and `Cell`, `Avatar`, `Meter`, `ProgressIndicator`,
+  `LoadingIndicator`, `Snackbar`, `BottomSheet`, `SideSheet`, `Modal`,
+  `DisclosureTrigger`, `Tab`, `TreeItem`, `BottomNavigation`,
+  `NavigationRail`, `NavigationDrawer`, `Toolbar`, `Menu`, `IconButton`, `Chip` and `ChipGroup`, `SplitButton`,
   `Segment`, `Pressable`, `Breadcrumb`, `Checkbox`, `Radio`, their groups,
   `Switch`, `Slider`, the fields, `ImageField`, the search,
   `Tag`, `Badge`, `EmptyState`, `ListItem`, `MenuItem`, `DialogContent`,

@@ -395,6 +395,12 @@ done; `FabMenu` is what is left.
   given `inherit` too (`Tree.tsx`, the part `item`).
 - **A part that clips draws the ring inside** (`-outline-offset-3`), or the
   keyboard's focus is cut off with the corners.
+- **A root does not read its own context.** The parts under `Tabs` or `Table`
+  read the variant or density around them. The root itself takes its prop, else
+  the recipe's default, or one inside another changes look with no recipe given.
+- **`StateLayer` cannot have one state left out**: its opacity is one plain
+  class, and a `group-hover/<name>:opacity-0` beats every state. A part
+  `stateLayer` says its own opacities, the press last.
 - **A slot's class loses to a value's.** What a project will want to change
   with `slots` (a gap, a corner) is written in the slot, and a value or a
   state holds only what differs.

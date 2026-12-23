@@ -486,11 +486,16 @@ twice, in this order:
    - The shape behind a selected destination is the part `indicator` of
      `bottomNavigation` and `navigationRail`, and `destination` of
      `navigationDrawer`. Give all three the same constant.
-   - A modal sheet or a floating toolbar has its corners from its form, which
+   - A side sheet or a floating toolbar has its corners from its form, which
      wins over a slot. Change them with a rule:
-     `extendBottomSheetRecipe({ compoundVariants: [{ variant: "modal", class: { base: cut } }] })`.
-   - `Dialog` is drawn by `modal` and `dialogContent`, `ContextMenu` by `menu`
-     and `menuItem`: neither has a key.
+     `extendSideSheetRecipe({ compoundVariants: [{ variant: "modal", class: { base: cut } }] })`.
+     A bottom sheet's are in its slot `base`: `slots` changes both its forms,
+     and a rule is only for the modal one alone.
+   - A tab that is selected and disabled takes your rule for a selected tab:
+     follow it with one of `isDisabled: true`.
+   - `Dialog` has no key: `dialogContent` is its box (colour, corners,
+     elevation, text), `modal` the scrim and the bare panel around it.
+     `ContextMenu` has none either: `menu` and `menuItem` draw it.
    - Where your classes clip a part (`overflow-hidden`), put
      `-outline-offset-3` on what takes the focus in it, or the keyboard's ring
      is cut off.

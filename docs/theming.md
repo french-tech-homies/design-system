@@ -256,7 +256,7 @@ root. What only a rule may name (`isDisabled`, …) is in the comment on each
 | `tooltip` | `content`, `headline`, `supportingText`, `arrow` | `variant` (**plain**) |
 | `previewCard` (`PreviewTrigger`'s card) | none | none |
 | `snackbar` | `region`, `content`, `text`, `action`, `actionStateLayer`, `close`, `closeStateLayer` | none |
-| `modal` (a `Dialog`'s surface) | `overlay` | none |
+| `modal` (the scrim and the bare panel a `Dialog` stands in) | `overlay` | none |
 | `popover` | `content` | none |
 | `bottomSheet` | `dragHandle`, `dragHandlePill`, `header`, `content`, `scrim`, `panel` | none |
 | `sideSheet` | `header`, `content`, `footer`, `scrim`, `panel`, `track` | none |
@@ -295,10 +295,12 @@ const navigationDrawer = extendNavigationDrawerRecipe({ slots: { destination: cu
 ```
 
 **A form the component does not let a project replace is changed by a rule**,
-which comes after Material's: a modal sheet, or a floating toolbar.
+which comes after Material's: a side sheet's corners, or a floating toolbar's,
+which are their form's and win over a slot. The bottom sheet's are in its slot
+`base`, so a slot changes both its forms and a rule the modal one alone.
 
 ```tsx
-const bottomSheet = extendBottomSheetRecipe({
+const sideSheet = extendSideSheetRecipe({
   compoundVariants: [{ variant: "modal", class: { base: "rounded-none" } }],
 });
 const toolbar = extendToolbarRecipe({
@@ -306,7 +308,9 @@ const toolbar = extendToolbarRecipe({
 });
 ```
 
-`Dialog` has no key: its surface is `modal`'s and its text `dialogContent`'s.
+`Dialog` has no key: `dialogContent` draws the box, its colour, corners and
+elevation as well as its text, and `modal` the scrim and the bare panel it
+stands in.
 `ContextMenu` has none either: `menu` and `menuItem` draw it. How a part opens
 and closes stays the kit's.
 
