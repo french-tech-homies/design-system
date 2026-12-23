@@ -31,7 +31,9 @@ const styles = tv({
       "group/button relative inline-flex shrink-0 items-center justify-center transition-all motion-reduce:transition-none duration-short-4 ease-standard",
     ],
     stateLayer: [
-      "absolute inset-0 rounded-[inherit] transition motion-reduce:transition-none pointer-events-none",
+      // `corner-shape` is not inherited as a radius is: the layer takes it too,
+      // so that it stays inside corners a project cut or squared.
+      "absolute inset-0 rounded-[inherit] [corner-shape:inherit] transition motion-reduce:transition-none pointer-events-none",
       "bg-primary opacity-0 group-hover/button:state-opacity-hover group-data-focus-visible/button:state-opacity-focus group-data-pressed/button:state-opacity-pressed group-data-dragging/button:state-opacity-dragged",
     ],
     content: "relative flex items-center justify-center",
@@ -199,7 +201,7 @@ const styles = tv({
  * button squares a little, a selected round one turns square and a selected
  * square one turns round. Written out: Tailwind sees only whole class names.
  */
-const cornerStyles: Record<ButtonShape, Record<ButtonSize, string>> = {
+const cornerStyles: Record<MaterialShape, Record<ButtonSize, string>> = {
   round: {
     xsmall:
       "rounded-shape-full data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-medium",
@@ -235,7 +237,48 @@ const iconSizes: Record<ButtonSize, number> = {
   xlarge: 40,
 };
 
-type ButtonShape = "round" | "square";
+type MaterialShape = "round" | "square";
+
+/**
+ * A shape a project draws for itself: the corner classes of the button at
+ * rest and in each state, as whole class names (Tailwind reads only those).
+ * They take the place of Material's (`rounded-shape-*`, and what a press and
+ * a selection turn them into), so what is left out does not happen: corners
+ * with no `data-pressed:` class keep their shape under a press.
+ *
+ *   const cut = defineButtonShape(
+ *     "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] " +
+ *     "data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]",
+ *   );
+ *
+ * The focus ring, the outlined variant's line, the elevation and the state
+ * layer follow a shape made of `border-radius` and `corner-shape`. A shape
+ * made with `clip-path` cuts the ring and the shadow off: not this seam's.
+ */
+export type CustomButtonShape = { corners: string };
+
+/** Names a project's shape: see `CustomButtonShape`. */
+export const defineButtonShape = (corners: string): CustomButtonShape => ({ corners });
+
+type ButtonShape = MaterialShape | CustomButtonShape;
+
+/**
+ * The shape of every button under it that names none: a project sets its own
+ * once, at its root, as it sets React Aria's router.
+ *
+ *   <ButtonShapeContext.Provider value={cut}>…</ButtonShapeContext.Provider>
+ */
+export const ButtonShapeContext = React.createContext<ButtonShape | undefined>(undefined);
+
+/** The shape a button draws with: its own, else the one given above it,
+ *  else Material's `round`. */
+function useShape(shape: ButtonShape | undefined) {
+  const given = React.useContext(ButtonShapeContext);
+  return shape ?? given ?? "round";
+}
+
+/** The shape as `data-shape` says it. */
+const shapeName = (shape: ButtonShape) => (typeof shape === "string" ? shape : "custom");
 type CommonVariant = "filled" | "outlined" | "text" | "elevated" | "tonal";
 type FabSize = "small" | "medium" | "large";
 
@@ -264,8 +307,10 @@ type BaseButtonProps = {
    *  to say, in a snackbar or a `role="status"` line. */
   loadingLabel?: string;
   /**
-   * `round` (default) or `square`, Material's two shapes. A FAB keeps its
-   * own corners.
+   * `round` (default) or `square`, Material's two shapes, or one the project
+   * drew (`defineButtonShape`). Left out, it is the shape given above it
+   * (`ButtonShapeContext`), else `round`. A FAB keeps its own corners, and a
+   * button of a connected or split group its group's.
    */
   shape?: ButtonShape;
   color?: "primary" | "error";
@@ -393,7 +438,7 @@ function useButtonLayout(
       ? connectedItemStyles[size]
       : group?.variant === "split"
         ? splitItemStyles[size]
-        : `${cornerStyles[shape][size]} ${
+        : `${typeof shape === "string" ? cornerStyles[shape][size] : shape.corners} ${
           group?.variant === "standard" ? standardPressedButtonStyles[size] : ""
         }`;
   const press =
@@ -502,7 +547,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
       loadingLabel = "Loading",
       variant = "filled",
       size: sizeProp,
-      shape = "round",
+      shape: shapeProp,
       color = "primary",
       icon,
       href,
@@ -526,6 +571,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
 
     const isFab = variant === "fab";
     const isExtendedFab = isFab && children !== undefined;
+    const shape = useShape(shapeProp);
     const { size, layout } = useButtonLayout(variant, sizeProp, shape);
 
     const baseStyles = composeRenderProps(
@@ -565,7 +611,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
       "data-slot": "button",
       "data-variant": variant,
       "data-size": size,
-      "data-shape": isFab ? undefined : shape,
+      "data-shape": isFab ? undefined : shapeName(shape),
       "data-color": color,
     };
 
@@ -638,11 +684,12 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
       isLoading,
       variant = "filled",
       size: sizeProp,
-      shape = "round",
+      shape: shapeProp,
       icon,
       isSelected,
       ...toggleProps
     } = props;
+    const shape = useShape(shapeProp);
     const { size, layout } = useButtonLayout(variant, sizeProp, shape);
 
     const baseStyles = composeRenderProps(
@@ -661,7 +708,7 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
         data-slot="button"
         data-variant={variant}
         data-size={size}
-        data-shape={shape}
+        data-shape={shapeName(shape)}
         {...toggleProps}
         // Only a controlled toggle hands `isSelected` on: `undefined` would
         // be read as uncontrolled anyway, and `false` must not be invented.
