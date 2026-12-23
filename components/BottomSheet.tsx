@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createContext,
   useId,
   useRef,
   useState,
@@ -12,13 +13,23 @@ import {
   Modal as AriaModal,
   ModalOverlay,
 } from "react-aria-components";
-import { cn, tv } from "../utils";
+import { extendRecipe, type RecipeExtension } from "../recipe";
+import { useRecipe } from "../recipes-provider";
+import { tv } from "../utils";
 import { ChevronDownIcon, XIcon } from "../icons";
 import { scrimMotion, slideMotion, useSwipe } from "../motion";
 import IconButton from "./IconButton";
 import { Body, Title } from "../primitives/Typography";
 
-const styles = tv({
+/**
+ * Material's bottom sheet, as a recipe: its parts (`slots`), and no axis. It is
+ * the one drawn where neither `BottomSheetRecipeContext` nor `RecipesProvider`
+ * gives one; a project's own is `extendBottomSheetRecipe`.
+ *
+ * Where the sheet stands and how high it is (`variant`, `height`, `hasHandle`,
+ * `isOpen`) is not its look: only a rule names it.
+ */
+export const bottomSheetRecipe = tv({
   slots: {
     // Full window width up to 640dp; above a 640dp window, 56dp side margins.
     base: [
@@ -41,6 +52,9 @@ const styles = tv({
     ],
     header: "flex shrink-0 items-center justify-between gap-2 px-6 pb-2",
     content: "min-h-0 grow overflow-y-auto px-6 pb-6",
+    // The modal sheet's two: what darkens the page, and the box that slides.
+    scrim: ["bg-scrim/50 fixed inset-0 z-50", scrimMotion],
+    panel: ["fixed inset-x-0 bottom-0 flex flex-col", slideMotion.bottom],
   },
   variants: {
     variant: {
@@ -57,6 +71,7 @@ const styles = tv({
       true: {},
       false: { base: "pt-6" },
     },
+    isOpen: { true: {}, false: {} },
   },
   compoundVariants: [
     // A modal sheet opens at most half the screen high, and pulls up to the
@@ -84,15 +99,86 @@ const styles = tv({
       height: "expanded",
       class: { base: "h-[calc(100%-72px)] min-[641px]:h-[calc(100%-56px)]" },
     },
+    // Closed, a standard sheet is still there, below its container.
+    {
+      variant: "standard",
+      isOpen: true,
+      class: { base: "visible [translate:var(--swipe)]" },
+    },
+    {
+      variant: "standard",
+      isOpen: false,
+      class: { base: "invisible translate-y-full" },
+    },
   ],
   defaultVariants: {
     variant: "standard",
     height: "partial",
     hasHandle: true,
+    isOpen: true,
   },
 });
 
 export type BottomSheetHeight = "partial" | "expanded";
+
+/** The type of a bottom sheet's recipe: the kit's, or a project's extension of it. */
+export type BottomSheetRecipe = typeof bottomSheetRecipe;
+
+type BottomSheetPart =
+  | "dragHandle"
+  | "dragHandlePill"
+  | "header"
+  | "content"
+  | "scrim"
+  | "panel";
+
+/** What a project adds to a bottom sheet's recipe, or puts in place of a value of it:
+ *  `RecipeExtension` says what each part does. */
+export type BottomSheetRecipeExtension = RecipeExtension<
+  "base" | BottomSheetPart,
+  Record<never, never>,
+  {
+    variant?: "standard" | "modal";
+    height?: BottomSheetHeight;
+    hasHandle?: boolean;
+    isOpen?: boolean;
+  }
+>;
+
+declare module "../recipes-provider" {
+  interface Recipes {
+    bottomSheet: BottomSheetRecipe;
+  }
+}
+
+/**
+ * A project's bottom sheet: a recipe (Material's unless another is given) with
+ * the project's classes added to its parts. Given to `RecipesProvider` as
+ * `bottomSheet`, every bottom sheet under it is drawn with it.
+ *
+ *   const bottomSheet = extendBottomSheetRecipe({
+ *     slots: { base: "rounded-t-none", dragHandlePill: "bg-primary" },
+ *     compoundVariants: [{ variant: "modal", class: { base: "border-t-4 border-primary" } }],
+ *   });
+ *
+ * It has no axis. A rule may name `variant` (`standard`, `modal`), `height`
+ * (`partial`, `expanded`), `hasHandle` and `isOpen`: that is how the modal sheet
+ * alone is restyled. Its rule comes after Material's and wins where both set
+ * the same property, so leave the heights and the place out of it. A base of
+ * another colour sets `--md3-field-notch` to it too, which is what an outlined
+ * field's label is cut out with. `scrim` and `panel`, the box that slides, are
+ * the modal sheet's, and their motion is the kit's.
+ */
+export function extendBottomSheetRecipe(
+  extension: BottomSheetRecipeExtension,
+  from: BottomSheetRecipe = bottomSheetRecipe,
+): BottomSheetRecipe {
+  return extendRecipe("BottomSheet", from, extension);
+}
+
+/** A recipe for what is under it alone. It wins over `RecipesProvider`, the
+    usual way; empty where none is given. */
+export const BottomSheetRecipeContext = createContext<BottomSheetRecipe | null>(null);
 
 /** How far, in px, a slow drag of the handle has to travel to move the sheet
     to another height, or to close it. A flick needs no distance. */
@@ -136,7 +222,7 @@ export type BottomSheetProps = {
   onHeightChange?: (height: BottomSheetHeight) => void;
   className?: string;
   /** Classes for the parts, keyed by slot. */
-  classNames?: { dragHandle?: string; header?: string; content?: string };
+  classNames?: Partial<Record<BottomSheetPart, string>>;
 };
 
 const DEFAULT_HEIGHTS: readonly BottomSheetHeight[] = ["partial", "expanded"];
@@ -216,9 +302,15 @@ const DEFAULT_HEIGHTS: readonly BottomSheetHeight[] = ["partial", "expanded"];
  *   window.
  *
  * Parts, each reachable through `classNames` and by `data-slot`:
- * `dragHandle` (`bottom-sheet-drag-handle`), `header`
- * (`bottom-sheet-header`) and `content` (`bottom-sheet-content`). The root
- * carries `data-slot="bottom-sheet"`, `data-variant` and `data-height`.
+ * `dragHandle` (`bottom-sheet-drag-handle`), `dragHandlePill`
+ * (`bottom-sheet-drag-handle-pill`), `header` (`bottom-sheet-header`) and
+ * `content` (`bottom-sheet-content`); of a modal sheet, `scrim`
+ * (`bottom-sheet-overlay`) and `panel` (`bottom-sheet-panel`) too. The root
+ * carries `data-slot="bottom-sheet"`, `data-variant` and `data-height`, and
+ * takes `className`.
+ *
+ * Its look is a recipe (`bottomSheetRecipe`): a project gives its own classes to
+ * a part with `extendBottomSheetRecipe` and `RecipesProvider`.
  */
 export default function BottomSheet(props: BottomSheetProps) {
   const {
@@ -281,7 +373,8 @@ export default function BottomSheet(props: BottomSheetProps) {
     },
   });
 
-  const s = styles({ variant, height, hasHandle: showDragHandle });
+  const recipe = useRecipe("bottomSheet", BottomSheetRecipeContext, bottomSheetRecipe);
+  const s = recipe({ variant, height, hasHandle: showDragHandle, isOpen });
   const titleId = useId();
   // The modal stays mounted while it animates out; a caller that drops its
   // content on close leaves a nameless dialog for that long. Name that one
@@ -304,7 +397,11 @@ export default function BottomSheet(props: BottomSheetProps) {
             onPress={cycle}
             className={s.dragHandle({ className: classNames?.dragHandle })}
           >
-            <span aria-hidden="true" className={s.dragHandlePill()} />
+            <span
+              data-slot="bottom-sheet-drag-handle-pill"
+              aria-hidden="true"
+              className={s.dragHandlePill({ className: classNames?.dragHandlePill })}
+            />
           </AriaButton>
         </div>
       )}
@@ -363,17 +460,12 @@ export default function BottomSheet(props: BottomSheetProps) {
         onOpenChange={(open) => {
           if (!open) onClose?.();
         }}
-        className={cn(
-          "bg-scrim/50 fixed inset-0 z-50",
-          scrimMotion,
-        )}
+        className={s.scrim({ className: classNames?.scrim })}
       >
         <AriaModal
           ref={modalRef}
-          className={cn(
-            "fixed inset-x-0 bottom-0 flex flex-col",
-            slideMotion.bottom,
-          )}
+          data-slot="bottom-sheet-panel"
+          className={s.panel({ className: classNames?.panel })}
         >
           <AriaDialog
             ref={(el) => {
@@ -408,14 +500,7 @@ export default function BottomSheet(props: BottomSheetProps) {
       // alone would leave its controls in the tab order; `inert` takes the
       // subtree out of both.
       inert={!isOpen}
-      className={s.base({
-        className: cn(
-          isOpen
-            ? "visible [translate:var(--swipe)]"
-            : "invisible translate-y-full",
-          className,
-        ),
-      })}
+      className={s.base({ className })}
     >
       {body}
     </div>

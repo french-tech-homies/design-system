@@ -622,7 +622,7 @@ const components = [
       "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or swipe, a swipe down that closes it, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
     files: [file("components/BottomSheet.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "icon-button", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "icon-button", "typography"],
   }),
   item({
     name: "tooltip",
