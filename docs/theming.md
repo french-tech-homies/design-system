@@ -117,9 +117,16 @@ export const button = extendButtonRecipe({
   `press`.
 - **A variant of the project's says what it is in `color="error"`**, with a
   rule of its own as above. Asked a colour it has no rule for, the button
-  throws in development.
+  says so as an error in the console.
 - **A wrong name throws** where the recipe is made, naming the ones there
-  are.
+  are. A button given a name its recipe lacks says so as an error in the
+  console, and does not take the page down.
+- **A size of your own keeps the 48dp target** and the corner measures the
+  shapes read (`--button-corner-square`, `--button-corner-pressed`): they are
+  rules of the recipe, not part of the size's value.
+- **A dip of your own writes its own press area.** The kit's `dip` grows the
+  button's `::before` as the button shrinks, so a press at the edge is kept
+  (`motion.ts`, `pressArea`); another depth needs another growth.
 - **Corners are the browser's.** The focus ring, the outline, the elevation
   and the state layer follow a shape made of `border-radius` and
   `corner-shape` (Chromium, and listed for Safari 27.3; elsewhere a bevel is

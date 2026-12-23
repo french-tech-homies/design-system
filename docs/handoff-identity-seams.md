@@ -45,7 +45,8 @@ gives the values, and a project extends the recipe.
    spread over `compoundVariants`, or a project that redefines the name gets
    Material's rules back on top of its own. Where a value depends on another
    axis, that axis sets a measure as a CSS variable and the value reads it:
-   a size sets `--button-corner-square` and `--button-corner-pressed`, and
+   a rule keyed by the size sets `--button-corner-square` and
+   `--button-corner-pressed`, and
    `round` is `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`.
 2. **A state's effect is part of the value.** Material's `round` is
    `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`. A
@@ -77,8 +78,19 @@ gives the values, and a project extends the recipe.
 7. **A project's variant owes its own rules.** Material's rules for
    `color="error"` name Material's variants. A project's variant says what it
    is in `error` with a compound of its own; a button that asks a colour its
-   variant has no rule for throws in development, as a name the recipe does
-   not have does.
+   variant has no rule for says so as an error in the console, as a name the
+   recipe does not have does. It does not throw at render, and reads no
+   `process.env`: the kit is source in projects whose `tsc` has no Node types.
+8. **What must survive a replaced value is a rule, not part of the value.**
+   A size's corner measures and its 48dp target are `compoundVariants` keyed
+   by the size, so a project's own height and padding keep them.
+9. **Every part is asked with every axis.** The root and the inner parts call
+   the recipe with the same look (`shape` and `press` included), or a value's
+   classes for an inner part follow the default and not the button.
+10. **Read the tokens where the component is.** A measure written as
+    `var(--radius-shape-*)` is resolved at the root; write
+    `var(--md-sys-shape-corner-*)`, which a part of a page may set for
+    itself.
 
 What a project writes, whole:
 
@@ -121,7 +133,7 @@ name `shape={defineButtonShape("…")}`.
 | Corners in `cornerStyles[shape][size]`, a table outside the recipe, joined by hand | A `shape` axis (`round`, `square`, `none`) whose values are whole; each size sets the two corner measures they read |
 | The press dip appended after the recipe (`pressMotion.all`) | A `press` axis (`dip`, `none`); a standard group asks `none` |
 | `shape`, `variant` and `color` defaulted in destructurings | No default in code; the recipe's `defaultVariants` |
-| A wrong name drew a button with classes missing | `extendButtonRecipe` throws, and in development so does a button naming a value the recipe lacks |
+| A wrong name drew a button with classes missing | `extendButtonRecipe` throws, and a button naming a value the recipe lacks says so in the console |
 | `type ButtonShape = "round" \| "square"`, `CommonVariant` a literal union | `interface ButtonShapes`, `interface ButtonVariants`, open |
 | State layer `rounded-[inherit]` | Also `[corner-shape:inherit]`, so it follows a cut corner |
 | A FAB's and a grouped button's corners from their own tables | Unchanged; such a button asks the recipe for `shape: "none"` |

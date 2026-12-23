@@ -335,7 +335,9 @@ twice, in this order:
    - Every default is the recipe's: `variant`, `size`, `shape`, `color`,
      `press`.
    - A variant of the project's needs a rule for `color="error"`, as above.
-   - A wrong name throws where the recipe is made.
+   - A wrong name throws where the recipe is made; a button given a name
+     the recipe lacks, or a colour its variant has no rule for, says so as
+     an error in the console. Read the console after writing a recipe.
 
 Then look at it: the component's stories under the project's theme, a press
 and the keyboard ring included, in both schemes. A shape made of

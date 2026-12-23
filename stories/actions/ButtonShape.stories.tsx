@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
-import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, spyOn, userEvent, waitFor, within } from "storybook/test";
 import Button, {
   ButtonRecipeContext,
   type ButtonRecipeExtension,
@@ -41,8 +41,12 @@ const CUT = "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:beve
 const identity = {
   variants: {
     shape: {
-      // Two corners cut, and cut a little less under a press.
-      cut: `${CUT} data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]`,
+      // Two corners cut, and cut a little less under a press. A value may
+      // name an inner part too: the state layer is a little stronger here.
+      cut: {
+        base: `${CUT} data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]`,
+        stateLayer: "group-hover/button:opacity-20",
+      },
       // The same corners with no pressed ones: the press does not move them.
       still: CUT,
     },
@@ -63,7 +67,7 @@ const Row = ({ children }: { children: React.ReactNode }) => (
 
 const material = ["filled", "tonal", "elevated", "outlined", "text"] as const;
 
-const style = (el: Element) => getComputedStyle(el);
+const style = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo);
 const named = (canvasElement: HTMLElement, name: string) =>
   within(canvasElement).getByRole("button", { name });
 /** Holds Enter on `button`, runs `held`, and lets go. */
@@ -118,6 +122,12 @@ export const NamedInTheRecipe: Story = {
     await expect(style(layer).getPropertyValue("corner-shape")).toBe(
       style(cut).getPropertyValue("corner-shape"),
     );
+    // A value's classes for an inner part follow the button's shape, not the
+    // recipe's default.
+    await expect(layer.className).toContain("group-hover/button:opacity-20");
+    await expect(round.querySelector('[data-slot="state-layer"]')!.className).not.toContain(
+      "group-hover/button:opacity-20",
+    );
   },
 };
 
@@ -158,6 +168,8 @@ export const AsTheDefault: Story = {
     const theirs = named(canvasElement, "Material's");
     await expect(theirs).toHaveAttribute("data-shape", "round");
     await expect(style(theirs).height).toBe("40px");
+    // A toggle has one colour, whatever the recipe's default.
+    await expect(style(toggle).color).not.toBe(style(own).color);
   },
 };
 
@@ -219,6 +231,34 @@ export const NoMorph: Story = {
   },
 };
 
+const ownSize = extendButtonRecipe({ variants: { size: { small: { base: "h-9 px-3" } } } });
+
+/** A size of the project's own keeps what the size gives a shape and the
+ *  pointer: the corner measures and the 48dp target. And the measures are
+ *  read where the button is, so a part of a page with its own shape tokens
+ *  is followed. */
+export const ASizeOfItsOwn: Story = {
+  render: () => (
+    <ButtonRecipeContext.Provider value={ownSize}>
+      <Row>
+        <Button shape="square">Lower</Button>
+        <div style={{ "--md-sys-shape-corner-medium": "5px" } as React.CSSProperties}>
+          <Button shape="square">Scoped</Button>
+        </div>
+      </Row>
+    </ButtonRecipeContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    const lower = named(canvasElement, "Lower");
+    await expect(style(lower).height).toBe("36px");
+    await expect(style(lower).borderTopLeftRadius).toBe(
+      style(lower).getPropertyValue("--md-sys-shape-corner-medium"),
+    );
+    await expect(style(lower, "::before").content).not.toBe("none");
+    await expect(style(named(canvasElement, "Scoped")).borderTopLeftRadius).toBe("5px");
+  },
+};
+
 const noDip = extendButtonRecipe({ defaultVariants: { press: "none" } });
 const deeperDip = extendButtonRecipe({
   variants: { press: { dip: "transition-[scale] duration-short-2 data-pressed:scale-90" } },
@@ -246,8 +286,11 @@ export const ThePressDip: Story = {
     await pressing(named(canvasElement, "Material's"), () =>
       waitFor(() => expect(kit()).toBe("0.97")),
     );
-    await pressing(named(canvasElement, "None"), async () => {
+    const still = named(canvasElement, "None");
+    await pressing(still, async () => {
       await expect(none()).toBe("none");
+      // Nor does the area that answers the dip grow.
+      await expect(style(still, "::before").scale).toBe("none");
     });
     await pressing(named(canvasElement, "Deeper"), () =>
       waitFor(() => expect(deeper()).toBe("0.9")),
@@ -340,11 +383,34 @@ export const ForOneButton: Story = {
   },
 };
 
+const unruled = extendButtonRecipe({
+  variants: { variant: { quiet: { base: "bg-surface-container-high text-on-surface" } } },
+});
+
 /** A wrong name is refused where the recipe is made, saying the names there
- *  are: a part, an axis, a value a rule or a default names. */
+ *  are: a part, an axis, a value a rule or a default names. A button given a
+ *  name its recipe lacks, or a colour its variant has no rule for, says so
+ *  in the console and is still drawn. */
 export const WrongNamesAreRefused: Story = {
-  render: () => <Button>Nothing wrong here</Button>,
-  play: async () => {
+  // The console is watched from before the first render: each message is
+  // said once.
+  beforeEach: () => {
+    const said = spyOn(console, "error").mockImplementation(() => undefined);
+    return () => said.mockRestore();
+  },
+  render: () => (
+    <ButtonRecipeContext.Provider value={unruled}>
+      <Row>
+        <Button shape={"cutt" as never}>Misspelt</Button>
+        <Button variant="quiet" color="error">
+          Unruled
+        </Button>
+        <Button variant="quiet">Plain</Button>
+        <Button variant="fab" color="error" aria-label="Material's own" icon={Download} />
+      </Row>
+    </ButtonRecipeContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
     const wrong = (extension: unknown) => () =>
       extendButtonRecipe(extension as ButtonRecipeExtension, recipe);
     await expect(wrong({ defaultVariants: { shape: "cutt" } })).toThrow(/"cutt" is not one of .*"cut"/);
@@ -359,5 +425,16 @@ export const WrongNamesAreRefused: Story = {
     await expect(
       wrong({ compoundVariants: [{ variant: "quite", color: "error", class: "text-error" }] }),
     ).toThrow(/"quite"/);
+    await expect(wrong({ defaultVariants: { shape: undefined } })).not.toThrow();
+    // Each is still drawn, and the two that are wrong were said, alone.
+    for (const name of ["Misspelt", "Unruled", "Plain", "Material's own"]) {
+      await expect(named(canvasElement, name)).toBeVisible();
+    }
+    const messages = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls
+      .map((call) => String(call[0]))
+      .filter((message) => message.startsWith("Button:"));
+    await expect(messages).toHaveLength(2);
+    await expect(messages[0]).toMatch(/shape "cutt" is not in the recipe/);
+    await expect(messages[1]).toMatch(/variant "quiet" has no rule for color "error"/);
   },
 };

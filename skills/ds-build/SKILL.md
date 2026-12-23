@@ -302,7 +302,7 @@ dip under a press are values the project adds to the recipe in a file of its
 own, given once at the root. Never copy the component for its look, and never
 write the same classes on every instance. Use the names the project's recipe
 has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
-it lacks throws in development. How a recipe is written: the `ds-theme`
+it lacks is an error in the console. How a recipe is written: the `ds-theme`
 skill, "What tokens cannot say", and the comment on `extendButtonRecipe` in
 `<kit>/components/Button.tsx`.
 
