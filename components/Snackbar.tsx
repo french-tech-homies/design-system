@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useRef } from "react";
+import { type RefObject, useContext, useEffect, useRef } from "react";
 import {
   Button as AriaButton,
   Text,
@@ -14,7 +14,7 @@ import {
 } from "react-aria-components";
 
 import { XIcon } from "../icons";
-import { snackbarMotion } from "../motion";
+import { snackbarMotion, transitionsEnd } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { focusRing, tv } from "../utils";
 
@@ -57,11 +57,14 @@ import { focusRing, tv } from "../utils";
  * `aria-live="polite"` on the message so it queues after the current
  * announcement instead of interrupting, as the accessibility page asks. A
  * long action is not moved to a third line: the text clamps to two lines and
- * the action stays trailing. The exit is instant (React Aria drives exit
- * motion through view transitions, which need global CSS the kit does not
- * ship); the entrance rises 8px and fades in over medium-2 with
- * emphasized-decelerate, or is instant under reduced motion and in a browser
- * without `@starting-style`.
+ * the action stays trailing. The entrance rises
+ * 8px and fades in over medium-2 with emphasized-decelerate, or is instant
+ * under reduced motion and in a browser without `@starting-style`. The exit
+ * drops 8px and fades over short-4 with emphasized-accelerate, however the
+ * snackbar closes, and is instant under reduced motion. React Aria removes a
+ * closed snackbar at once, so what leaves is a picture of it, inert and hidden
+ * from assistive technology (`data-slot="snackbar-leaving"`), which the next
+ * snackbar is drawn over and does not wait for.
  */
 const styles = tv({
   slots: {
@@ -168,6 +171,89 @@ export function snackbar(text: string, options: SnackbarOptions = {}) {
   return { key, close: () => snackbarQueue.close(key) };
 }
 
+/** What says that an element is read, focused or answered, and the names no
+    second element may have. A copy keeps none of it. */
+const LIVE =
+  /^(id|role|tabindex|aria-.+|data-(focused|focus-visible|hovered|pressed|snackbar-key))$/;
+
+/** Puts a copy of `el`, a snackbar about to be removed, where it stands, and
+    plays its exit. The copy is in `leaving` for as long as it is on the page. */
+function leave(el: HTMLElement, region: HTMLElement, leaving: Set<Element>) {
+  const box = el.getBoundingClientRect();
+  const { opacity, direction } = getComputedStyle(el);
+  const copy = el.cloneNode(true) as HTMLElement;
+  for (const part of [copy, ...copy.querySelectorAll("*")])
+    for (const name of part.getAttributeNames())
+      if (LIVE.test(name)) part.removeAttribute(name);
+  copy.dataset.slot = "snackbar-leaving";
+  copy.inert = true;
+  copy.setAttribute("aria-hidden", "true");
+  copy.dir = direction;
+  Object.assign(copy.style, {
+    position: "fixed",
+    margin: "0",
+    // A project may have moved the region to another layer.
+    zIndex: getComputedStyle(region).zIndex,
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    // From where its entrance had brought it, which `box` holds already.
+    opacity,
+    translate: "0px",
+  });
+  // Before the region, so that the next snackbar is drawn over it.
+  region.before(copy);
+  leaving.add(copy);
+  // Read, so that the exit starts from what is written above.
+  void getComputedStyle(copy).opacity;
+  copy.setAttribute("data-exiting", "");
+  copy.style.opacity = "";
+  copy.style.translate = "";
+  const remove = () => {
+    copy.remove();
+    leaving.delete(copy);
+  };
+  const end = transitionsEnd(copy);
+  if (end) void end.then(remove);
+  else remove();
+}
+
+/**
+ * Shows each snackbar of `queue` leaving. React Aria takes a closed one off
+ * the page with no exit, and its region with it, which is how the focus is
+ * given back: neither can be held. The queue tells its subscribers before
+ * React has drawn the change, so the snackbar is still there to be copied.
+ */
+function useLeavingSnackbars(
+  queue: AriaToastQueue<SnackbarContent>,
+  regionRef: RefObject<HTMLDivElement | null>,
+) {
+  useEffect(() => {
+    let visible = queue.visibleToasts;
+    const leaving = new Set<Element>();
+    const unsubscribe = queue.subscribe(() => {
+      const gone = visible.filter(
+        ({ key }) => !queue.visibleToasts.some((toast) => toast.key === key),
+      );
+      visible = queue.visibleToasts;
+      const region = regionRef.current;
+      for (const { key } of gone) {
+        // By its key: the queue may change several times before React draws,
+        // and one closed before it was drawn has nothing to show.
+        const el = [
+          ...(region?.querySelectorAll<HTMLElement>("[data-snackbar-key]") ?? []),
+        ].find((snackbar) => snackbar.dataset.snackbarKey === key);
+        if (region && el) leave(el, region, leaving);
+      }
+    });
+    return () => {
+      unsubscribe();
+      for (const copy of leaving) copy.remove();
+    };
+  }, [queue, regionRef]);
+}
+
 export type SnackbarRegionProps = Omit<
   AriaToastRegionProps<SnackbarContent>,
   "queue" | "children" | "className"
@@ -187,8 +273,11 @@ export function SnackbarRegion({
   ...props
 }: SnackbarRegionProps) {
   const s = styles();
+  const ref = useRef<HTMLDivElement>(null);
+  useLeavingSnackbars(queue, ref);
   return (
     <AriaToastRegion
+      ref={ref}
       data-slot="snackbar-region"
       {...props}
       queue={queue}
@@ -230,6 +319,7 @@ export function Snackbar({ toast, className }: SnackbarProps) {
     <AriaToast
       ref={ref}
       data-slot="snackbar"
+      data-snackbar-key={toast.key}
       toast={toast}
       className={composeTailwindRenderProps(className, s.base())}
     >
