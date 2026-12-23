@@ -10,7 +10,7 @@ import {
 } from "@french-tech-homies/design-system/components/DatePicker";
 import { TimePicker } from "@french-tech-homies/design-system/components/TimePicker";
 // Michroma from the catalog itself (`@fontsource/michroma`, SIL OFL 1.1), not
-// from Google Fonts while the story runs: its screenshot is drawn offline.
+// from Google Fonts while the story runs, so the test needs no network.
 import michroma from "@fontsource/michroma/files/michroma-latin-400-normal.woff2?url";
 
 import { arrived, departed } from "./motion-reading";
@@ -332,10 +332,6 @@ export const RangePicksStartAndEnd: Story = {
 /** Today, when it is an end of the range or the one date chosen, is still
     read: its number is not the colour of the disc behind it. */
 export const TodaySelectedIsRead: Story = {
-  tags: ["no-screenshot"],
-  parameters: {
-    screenshot: { reason: "it draws today, which is another day tomorrow" },
-  },
   render: () => {
     const now = today(getLocalTimeZone());
     return (
@@ -836,9 +832,8 @@ const holds = (box: DOMRect, digits: DOMRect) =>
 /** A spin button whose text overflows nothing. */
 const holdsText = (field: HTMLElement) => field.scrollWidth <= field.clientWidth;
 
-/** Under the kit's own preset the boxes are Material's: 96 by 80dp on the
-    dial, 52 by 80dp for the period, 96 by 72dp typed. Under Editorial, whose
-    face is the system's serif, the digits are whole. */
+/** The boxes are Material's: 96 by 80dp on the dial, 52 by 80dp for the
+    period, 96 by 72dp typed. The digits are whole in them. */
 export const TimeMaterialSizes: Story = {
   render: () => (
     <TimePicker
@@ -848,24 +843,19 @@ export const TimeMaterialSizes: Story = {
       defaultValue={new Time(7, 0)}
     />
   ),
-  play: async ({ canvasElement, globals }) => {
-    const material = globals.preset !== "editorial";
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /alarm/i }));
     let dialog = await arrived(screen.findByRole("dialog", { name: "Select time" }));
     await document.fonts.ready;
     for (const { box, digits } of timeBoxes(dialog)) {
-      if (material) {
-        await expect([box.width, box.height]).toEqual([96, 80]);
-      }
+      await expect([box.width, box.height]).toEqual([96, 80]);
       await expect(holds(box, digits)).toBe(true);
     }
-    if (material) {
-      const period = within(dialog)
-        .getByRole("radiogroup", { name: "AM or PM" })
-        .getBoundingClientRect();
-      await expect([period.width, period.height]).toEqual([52, 80]);
-    }
+    const period = within(dialog)
+      .getByRole("radiogroup", { name: "AM or PM" })
+      .getBoundingClientRect();
+    await expect([period.width, period.height]).toEqual([52, 80]);
 
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Toggle input picker" }),
@@ -874,14 +864,14 @@ export const TimeMaterialSizes: Story = {
     for (const name of [/hour/i, /minute/i]) {
       const field = within(dialog).getByRole("spinbutton", { name });
       const { width, height } = field.getBoundingClientRect();
-      if (material) await expect([width, height]).toEqual([96, 72]);
+      await expect([width, height]).toEqual([96, 72]);
       await expect(holdsText(field)).toBe(true);
     }
   },
 };
 
 /** Michroma, a wide face, as the display face of the whole page while the
-    story is mounted: on `<html>`, where it outweighs either preset. */
+    story is mounted: on `<html>`, where it outweighs the theme. */
 function WideDisplayFace({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const face = new FontFace("Michroma", `url(${michroma}) format("woff2")`);

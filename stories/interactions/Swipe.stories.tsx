@@ -36,14 +36,7 @@ import { arrived, hold, token } from "./motion-reading";
  */
 const meta = {
   title: "MD3/Interactions/Swipe",
-  // Written again on each story: the index reads tags as written there.
-  parameters: {
-    layout: "fullscreen",
-    screenshot: {
-      reason:
-        "the play ends on a closed or a resting overlay, which the components' own stories picture",
-    },
-  },
+  parameters: { layout: "fullscreen" },
 } satisfies Meta;
 
 export default meta;
@@ -282,7 +275,6 @@ async function drawerParts() {
 
 /** 30 px is short of the 48 a slow drag needs: the speed closes it. */
 export const SheetFlickCloses: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
   play: async () => {
@@ -295,7 +287,6 @@ export const SheetFlickCloses: Story = {
 
 /** Past 48 px, with a rest before it is let go. */
 export const SheetSlowDragCloses: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
   play: async () => {
@@ -309,7 +300,6 @@ export const SheetSlowDragCloses: Story = {
 /** One height at a time, slow or flicked however far. The taller sheet
     slides down whole, and takes its lower height once that shows nothing. */
 export const SheetGoesToItsNextHeight: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
   play: async () => {
@@ -361,7 +351,6 @@ export const SheetGoesToItsNextHeight: Story = {
 
 /** 30 px and slow, cancelled after 100, or thrown back the way it came. */
 export const SheetReturns: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
   play: async () => {
@@ -390,7 +379,6 @@ export const SheetReturns: Story = {
 /** Caught on its way back, or still on its way in, it goes on from where it
     is drawn. */
 export const SheetCaughtAgain: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
   play: async ({ canvasElement }) => {
@@ -441,7 +429,6 @@ export const SheetCaughtAgain: Story = {
 
 /** `isDismissable: false`: it follows the finger, and no swipe closes it. */
 export const SheetNotDismissableReturns: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet modalProps={{ isDismissable: false }} />,
   play: async () => {
@@ -464,7 +451,6 @@ export const SheetNotDismissableReturns: Story = {
 
 /** A caller that keeps it open gets it back in its place. */
 export const SheetKeptOpenReturns: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet ignoresClose />,
   play: async () => {
@@ -479,7 +465,6 @@ export const SheetKeptOpenReturns: Story = {
     return, and the sheet leaves the page. React Aria never removes a panel
     whose exit was cancelled. */
 export const SheetClosedOnItsWayBackLeaves: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
   play: async () => {
@@ -501,7 +486,6 @@ export const SheetClosedOnItsWayBackLeaves: Story = {
 
 /** The faster the finger, the shorter the way out, never the steeper. */
 export const SheetNeverPassesItsEnd: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
   play: async () => {
@@ -523,7 +507,6 @@ export const SheetNeverPassesItsEnd: Story = {
 
 /** The standard sheet, by a mouse: it slides out as the modal one does. */
 export const StandardSheetFlickCloses: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet variant="standard" aria-label="Now playing" />,
   play: async ({ canvasElement }) => {
@@ -544,7 +527,6 @@ export const StandardSheetFlickCloses: Story = {
 
 /** From a destination, which is then not chosen. */
 export const DrawerFlickCloses: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Drawer />,
   play: async () => {
@@ -558,7 +540,6 @@ export const DrawerFlickCloses: Story = {
 
 /** Past half its width, with a rest before it is let go. */
 export const DrawerSlowDragCloses: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Drawer />,
   play: async () => {
@@ -575,7 +556,6 @@ export const DrawerSlowDragCloses: Story = {
 
 /** Short of half its width and slow, or cancelled past it. */
 export const DrawerReturns: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Drawer />,
   play: async () => {
@@ -600,7 +580,6 @@ export const DrawerReturns: Story = {
 /** Closed by Escape while the finger still holds it: it leaves the page, and
     what the finger does next closes nothing more. */
 export const DrawerClosedUnderTheFingerLeaves: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => <Drawer />,
   play: async () => {
@@ -618,7 +597,6 @@ export const DrawerClosedUnderTheFingerLeaves: Story = {
 
 /** A scroll, a mouse, a field, a slider and selected text keep their drag. */
 export const DrawerLeavesOtherDragsAlone: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => (
     <Drawer
@@ -698,7 +676,6 @@ function reduceMotion() {
 /** The panel follows the finger, which is not an animation, and its release
     is drawn at once. */
 export const ReleaseIsDrawnAtOnceUnderReducedMotion: Story = {
-  tags: ["no-screenshot"],
   beforeEach,
   render: () => (
     <>

@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { compare, comparedStories } from "./check-screenshots.mjs";
+import { compare, comparedStories, listed } from "./check-screenshots.mjs";
 import { failures } from "./screenshots-report.mjs";
 import { imageFor, userFor } from "./screenshots.mjs";
 
@@ -48,25 +48,41 @@ test("the container writes as the caller, except under rootless Docker, whose ro
   assert.deepEqual(userFor(["name=seccomp,profile=builtin"], undefined, undefined), []);
 });
 
-test("every compared story has four pictures, and no picture outlives its story", () => {
+test("a catalog story has one picture, a behaviour test none, and nothing else is kept", () => {
   const index = {
     entries: {
       "a--one": { type: "story", id: "a--one", tags: ["dev", "test"] },
       "a--moving": { type: "story", id: "a--moving", tags: ["dev", "test", "no-screenshot"] },
       "a--untested": { type: "story", id: "a--untested", tags: ["dev"] },
+      "a-project-identity--cut": { type: "story", id: "a-project-identity--cut", tags: ["dev", "test"] },
+      "md3-interactions-fields--types": { type: "story", id: "md3-interactions-fields--types", tags: ["dev", "test"] },
+      "md3-your-theme--page": { type: "story", id: "md3-your-theme--page", tags: ["dev", "test"] },
       "a--docs": { type: "docs", id: "a--docs", tags: ["dev", "test"] },
     },
   };
   const ids = comparedStories(index);
-  assert.deepEqual(ids, ["a--one"]);
-  const whole = ["material", "editorial"].flatMap((p) =>
-    ["light", "dark"].map((t) => `${p}/a--one.${t}.png`),
-  );
+  assert.deepEqual(ids, ["a--one", "a-project-identity--cut"]);
+  const whole = ["material/a--one.dark.png", "material/a-project-identity--cut.dark.png"];
   assert.deepEqual(compare(ids, whole), { missing: [], orphaned: [] });
-  assert.deepEqual(compare(ids, [...whole.slice(1), "material/a--gone.light.png"]), {
-    missing: ["material/a--one.light.png"],
-    orphaned: ["material/a--gone.light.png"],
+  const left = [
+    "editorial/a--one.dark.png",
+    "material/a--gone.dark.png",
+    "material/a--one.light.png",
+    "material/md3-interactions-fields--types.dark.png",
+  ];
+  assert.deepEqual(compare(ids, [...whole.slice(1), ...left]), {
+    missing: ["material/a--one.dark.png"],
+    orphaned: left,
   });
+});
+
+test("a picture is found in whatever folder it was left", () => {
+  const dir = mkdtempSync(join(tmpdir(), "md3-shots-"));
+  for (const preset of ["material", "editorial"]) {
+    mkdirSync(join(dir, preset));
+    writeFileSync(join(dir, preset, "a--one.dark.png"), "");
+  }
+  assert.deepEqual(listed(dir).sort(), ["editorial/a--one.dark.png", "material/a--one.dark.png"]);
 });
 
 test("a failed comparison is found by its actual image, a story with no baseline by its new one", () => {

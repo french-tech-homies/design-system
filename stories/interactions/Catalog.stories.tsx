@@ -5,8 +5,7 @@ import { expect } from "storybook/test";
 /**
  * The catalog's own ground (`.storybook/storybook.css`): in dark, a story's
  * canvas and a Docs page are drawn on the current preset's `surface`; in
- * light, nothing is set and the page's white shows. Run under both presets,
- * as every story is, so each finds its own preset's `surface`.
+ * light, nothing is set and the page's white shows.
  */
 const meta = {
   title: "MD3/Interactions/Catalog",
