@@ -121,8 +121,8 @@ over them.
   your product), `ds-build` (build screens), `ds-spec` (read what Material
   says) and `ds-update` (take a new release). "Make it look like cyberpunk"
   is a request your agent can carry out.
-- **Every story is a test**: rendered in Chromium, played, checked by axe
-  and compared to its screenshot, under two themes.
+- **Every story is a test**: rendered in Chromium, played and checked by axe,
+  and the catalog's compared to their pictures.
 
 ## Where it stands
 

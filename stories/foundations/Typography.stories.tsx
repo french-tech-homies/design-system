@@ -305,8 +305,7 @@ export const WeightFromTheTheme: Story = {
         `${role} 700`,
       );
     }
-    // title-large is regular from its token, in both presets: neither moves
-    // it. No compound in the primitive says so any more.
+    // title-large is regular from its token. No compound in the primitive says so any more.
     await expect(weight(STANDS, "title-large", "primitive")).toBe("400");
     await expect(weight(STANDS, "body-medium", "primitive")).toBe("400");
     // A kit component that draws its text through a primitive follows too.
@@ -606,7 +605,7 @@ export const FamilyInComponents: Story = {
  * passes a `className` or a `color`. Regression cover for #124: before it, the
  * primitives hard-coded `text-on-surface` and every one of these panels
  * rendered on-surface text on a colored container (2.57:1 under Material,
- * 1.77:1 under Editorial). axe checks the contrast, under both presets.
+ * 1.77:1 under Editorial). axe checks the contrast.
  */
 export const OnColoredContainers: Story = {
   render: () => (

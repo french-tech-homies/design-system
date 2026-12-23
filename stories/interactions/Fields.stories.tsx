@@ -433,10 +433,8 @@ export const SelectAndComboBoxFollowTheirOwnTokens: Story = {
     await expect(outline.outlineColor).toBe(primary);
 
     const pointer = await realPointer();
-    // The hover half needs `:hover`, which only the test runner can give —
-    // and a label that hover may colour: the editorial preset lifts the label
-    // out of the box and pins it to `on-surface-variant`.
-    if (!pointer || canvasElement.closest(".preset-editorial")) return;
+    // The hover half needs `:hover`, which only the test runner can give.
+    if (!pointer) return;
     await userEvent.tab();
     await userEvent.tab();
     await expect(filledSelect).not.toHaveFocus();
@@ -789,8 +787,6 @@ export const OutlinedLabelTakesItsCardsColour: Story = {
       '[data-slot="card"], [data-slot="side-sheet"]',
     );
     await expect(cards).toHaveLength(4);
-    // The Editorial preset stacks the label above the field: no notch.
-    if (canvasElement.closest(".preset-editorial")) return;
     for (const card of cards) {
       const label = card.querySelector('[data-slot="label"]');
       if (!label) throw new Error("no label");

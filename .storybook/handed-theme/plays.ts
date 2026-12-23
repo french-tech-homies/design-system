@@ -3,7 +3,7 @@
    The tests of `MD3/Your theme`, as `play` functions
 
    `stories/YourTheme.stories.tsx` gives each one a story, so each runs in
-   Chromium under both of the catalog's test projects (Material, Editorial).
+   Chromium.
    They are kept here because the catalog's stylesheet scans `stories/`.
 
    Every test measures the default first, reads real components, and ends on
@@ -239,15 +239,11 @@ export function reset() {
   handedTheme.forget();
 }
 
-const editorial = () => html.classList.contains("preset-editorial");
-const identity = () => (editorial() ? "editorial" : "material");
-
 /* ---- a handed theme redraws ------------------------------------------- */
 
 /** The generated pair, in light: a role, a corner, the face and an elevation
     each leave the default's value for the fixture's, and come back. */
 export const pairRedraws: Play = async ({ canvasElement }) => {
-  const wasEditorial = editorial();
   const before = await settled(canvasElement);
   const theme = fixture(DESIGN_MD_CLASS);
   const want = theme.expected("light");
@@ -259,14 +255,12 @@ export const pairRedraws: Play = async ({ canvasElement }) => {
   hand(canvasElement, theme.pair());
   await draws(canvasElement, want);
   await expect(html).toHaveClass("theme-handed");
-  // Editorial carries component rules of its own: off while a theme draws.
-  await expect(html).not.toHaveClass("preset-editorial");
   // The kit's own `--alpha()` elevation still draws a shadow, and the very
   // one Tailwind compiles for the default.
   const second = shadowOf(sample(canvasElement).second);
   await expect(second).not.toBe("none");
   await expect(second).toMatch(/\dpx/);
-  if (!wasEditorial) await expect(second).toBe(secondBefore);
+  await expect(second).toBe(secondBefore);
   await expect(status(canvasElement)).toHaveTextContent(
     "theme.css + theme.v4.css",
   );
@@ -277,7 +271,6 @@ export const pairRedraws: Play = async ({ canvasElement }) => {
   await forget(canvasElement);
   await draws(canvasElement, before);
   await expect(html).not.toHaveClass("theme-handed");
-  await expect(editorial()).toBe(wasEditorial);
   await expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
 };
 
@@ -404,7 +397,6 @@ async function readPair(theme: ReturnType<typeof fixture>) {
     storage draws the theme again. One switch puts the default back while the
     theme stays held; forgetting empties the storage. */
 export const heldAcrossAReload: Play = async ({ canvasElement }) => {
-  const kit = identity();
   const before = await settled(canvasElement);
   const theme = fixture(DESIGN_MD_CLASS);
   const want = theme.expected("light");
@@ -426,7 +418,7 @@ export const heldAcrossAReload: Play = async ({ canvasElement }) => {
   await draws(canvasElement, want);
 
   // Preset → the kit's own: the default is back and the theme is still held.
-  second.show(kit);
+  second.show("material");
   await draws(canvasElement, before);
   await expect(store.getItem(STORAGE_KEY)).not.toBeNull();
   second.show(HANDED);
@@ -454,7 +446,6 @@ export const refused = createController({
     page says it is kept until the reload. Storage holding rubbish: the default
     draws, or only what passes the reader's rules. */
 export const storageRefusedOrBroken: Play = async ({ canvasElement }) => {
-  const kit = identity();
   const before = await settled(canvasElement);
   const theme = fixture(DESIGN_MD_CLASS);
 
@@ -531,7 +522,7 @@ export const storageRefusedOrBroken: Play = async ({ canvasElement }) => {
     "--md-sys-color-primary",
     "--md-sys-shape-corner-full",
   ]);
-  partial.show(kit);
+  partial.show("material");
   await draws(canvasElement, before);
   partial.dispose();
 };
