@@ -4,12 +4,12 @@
  * the CI runs in: the same Chromium and the same fonts, so a baseline made
  * here is the CI's to the pixel.
  *
- *     npm run screenshots                       # compare every story, as the CI does
+ *     npm run screenshots                       # compare every pictured story, as the CI does
  *     npm run screenshots -- stories/actions/Button.stories.tsx
  *     npm run screenshots:update -- stories/actions/Button.stories.tsx
- *     npm run screenshots:update -- --project=editorial -t Filled
+ *     npm run screenshots:update -- stories/actions/Button.stories.tsx -t Filled
  *
- * Whatever follows `--` is Vitest's: a file filter, `--project`, `-t`. The
+ * Whatever follows `--` is Vitest's: a file filter, `-t`. The
  * update writes the baselines of what it ran into `screenshots/`: run it on
  * what was changed on purpose, and commit the pictures with the change.
  *

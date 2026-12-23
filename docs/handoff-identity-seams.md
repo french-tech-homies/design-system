@@ -169,7 +169,7 @@ with a cut shape, a project's `quiet` variant, the cut shape as the default
 with one button keeping `round`, the focus ring, the outlined variant's line
 and the elevation following the cut, a press moving 12 px to 6 px for `cut`
 and staying at 12 px for `still`. Each point above has a story with its test
-in `stories/actions/ButtonShape.stories.tsx`, under both presets, and
+in `stories/actions/ButtonShape.stories.tsx`, and
 Material's own Button pictures are unchanged.
 
 The keyboard's ring on a project's shape is asked of every tab stop of those
@@ -306,9 +306,8 @@ context. Suggested order: `Tag`, `Card`, then the rest.
   (rule 4). Check it with a story that redefines a Material name and reads
   the computed style, under a press too. Classes given through `className`
   are merged after the recipe's and win by `tailwind-merge`.
-- **Both presets.** Every story runs under Material and Editorial, whose
-  corners are 2 px: assert a corner against the variable or a value the story
-  wrote, never against Material's number.
+- **A project's corners are its own.** Assert a corner against the variable or
+  a value the story wrote, never against Material's number.
 - **A component in a group** asks its own recipe for no corners
   (`shape: "none"`) in a connected group and no dip (`press: "none"`) in a
   standard one, whatever the project's defaults, and takes the group's

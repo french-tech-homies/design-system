@@ -355,7 +355,8 @@ whole catalog at runtime.
 ### The preset that proves it
 
 `tokens/preset-editorial.css` is a deliberately un-Material identity, shipped
-to be read as much as used:
+to be read as much as used. It is an example, and the kit's tests do not run
+under it:
 
 ```bash
 npx shadcn add @ds/preset-editorial
