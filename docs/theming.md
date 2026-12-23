@@ -71,9 +71,9 @@ spec gives `primary`) until its own fix card.
 ### A component's recipe: shapes, variants and defaults of your own
 
 A token changes a value. A **recipe** changes what a name means: it is the
-table of classes a component is drawn from, by part and by prop. `Button` and
-`IconButton` each export their own (`buttonRecipe`, `iconButtonRecipe`,
-Material's) and are drawn with the project's where `RecipesProvider` gives
+table of classes a component is drawn from, by part and by prop. `Button`,
+`IconButton` and `FabMenu` each export their own (`buttonRecipe`,
+`iconButtonRecipe`, `fabMenuRecipe`, Material's) and are drawn with the project's where `RecipesProvider` gives
 one, so a project changes the look without copying a component or editing a
 kit file:
 
@@ -128,7 +128,8 @@ file, as a recipe is a function, which a server layout cannot hand over; the
 layout renders `<Identity>`.
 
 - **Which recipe draws a component**: the one its own context gives
-  (`ButtonRecipeContext`, `IconButtonRecipeContext`, for one part of a page),
+  (`ButtonRecipeContext`, `IconButtonRecipeContext`, `FabMenuRecipeContext`,
+  for one part of a page),
   else the provider's, else Material's. The own context wins wherever each one
   sits. A provider inside another replaces the recipes it names and keeps the
   others.
@@ -186,8 +187,29 @@ layout renders `<Identity>`.
 - **A button in a connected or split group keeps the group's corners**, and
   one in a standard group widens under a press instead of dipping.
 
+**A FAB menu** (`extendFabMenuRecipe`, the provider's key `fabMenu`) opens
+the same way, and adds what a menu has:
+
+- **Parts**: `base`; the FAB's `fab`, `fabStateLayer`, `fabIcons`, `fabIcon`
+  and `closeIcon`; `list`; and for each item `row`, `connector`, `item`,
+  `itemStateLayer`, `icon` and `label`. `connector` is what a project draws
+  between an item and the FAB, a line say. Material draws nothing there, and
+  without a class it is not in the page.
+- **Axes**: `color` (open, in `FabMenuColors`), `size`, `shape` (`round`),
+  `motion` (`grow`, or `none` to open and close at once) and `press`.
+- **Open and closed** are named by a rule: `{ state: "open", class: { fab:
+  "…" } }`. A menu that is closing is `closed`; its items and connectors carry
+  `data-exiting` until the last of them has gone, so a connector can wait for
+  its item to leave first.
+- **An item's place** is two variables on its row: `--fab-menu-index`, the
+  number of items between it and the FAB, and `--fab-menu-rank`, the same from
+  0 to 1.
+
+`stories/actions/FabMenuIdentity.stories.tsx` draws one whole: a FAB whose cut
+closes and whose colour changes, items as plates, and a line from each.
+
 What an update promises: a recipe's part names (`base`, `stateLayer`, `icon`,
-and `Button`'s `content` and `label`), its axes, Material's value names,
+`Button`'s `content` and `label`, and `FabMenu`'s above), its axes and states, Material's value names,
 `RecipesProvider` and its keys are kept, and a release that renames one lists
 it as a break. What a value contains
 may change. The project's recipe, its names and its provider are its own
@@ -195,7 +217,7 @@ files: no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
-"What tokens cannot say"). `Button` and `IconButton` have a recipe;
+"What tokens cannot say"). `Button`, `IconButton` and `FabMenu` have a recipe;
 `docs/handoff-identity-seams.md` is how the others get theirs.
 
 ### Every scale is a variable

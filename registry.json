@@ -597,6 +597,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/license"

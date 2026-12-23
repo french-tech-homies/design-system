@@ -404,12 +404,83 @@ twice, in this order:
      `isContained={false}` changes nothing; a transparent one needs
      `isDisabled: true` too, or it turns grey when disabled. Nothing warns of
      these.
-   - For one part of a page, `ButtonRecipeContext` or
-     `IconButtonRecipeContext` gives another recipe, and wins over the
+   - For one part of a page, `ButtonRecipeContext`, `IconButtonRecipeContext`
+     or `FabMenuRecipeContext` gives another recipe, and wins over the
      provider.
    - A wrong name throws where the recipe is made; a button given a name
      the recipe lacks, or a colour its variant has no rule for, says so as
      an error in the console. Read the console after writing a recipe.
+
+### A FAB menu's recipe
+
+`FabMenu` takes one too, under the provider's key `fabMenu`: what its FAB
+becomes as the menu opens, how each item is drawn, and a line between them.
+The comment on `extendFabMenuRecipe` in `<kit>/components/FabMenu.tsx` gives
+the rules whole.
+
+```tsx
+const fabMenu = extendFabMenuRecipe({
+  slots: {
+    list: "pe-10", // room beside the items for the lines
+    // From the middle of the item's edge, across and down to the FAB. It
+    // stays whole until its item has left: its wait is the item's own wait
+    // and fade.
+    connector:
+      "absolute start-full top-1/2 w-3 h-[calc(1.75rem+var(--fab-menu-index)*3.75rem+0.5rem)] border-t border-e border-outline transition-opacity duration-short-3 ease-standard motion-reduce:transition-none motion-safe:data-exiting:opacity-0 motion-safe:data-exiting:duration-short-1 motion-safe:data-exiting:delay-[calc(var(--md3-duration-short-2)*var(--fab-menu-rank)+var(--md3-duration-short-3))]",
+  },
+  variants: {
+    shape: {
+      round: {
+        fab: "rounded-none rounded-tr-[16px] rounded-bl-[16px] [corner-shape:bevel]",
+        item: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]",
+      },
+    },
+    motion: {
+      grow: {
+        fab: "transition-[border-radius,background-color,color] duration-short-4 ease-standard motion-reduce:transition-none",
+        item: "transition-opacity duration-short-3 ease-standard delay-[calc(var(--md3-duration-short-2)*var(--fab-menu-rank))] motion-reduce:transition-none motion-safe:data-exiting:opacity-0",
+      },
+    },
+  },
+  compoundVariants: [
+    // Open: the cut closes and the colour changes.
+    {
+      state: "open",
+      class: {
+        fab: "rounded-tr-[0px] rounded-bl-[0px] bg-tertiary text-on-tertiary",
+        fabStateLayer: "bg-on-tertiary",
+      },
+    },
+    { enters: true, class: { item: "motion-safe:starting:opacity-0", connector: "motion-safe:starting:opacity-0" } },
+  ],
+});
+```
+
+- **Parts**: `base`; the FAB's `fab`, `fabStateLayer`, `fabIcons`, `fabIcon`
+  and `closeIcon`; `list`; and for each item `row` (its place, which keeps
+  still), `connector` (drawn beside the item only where it has a class, taking
+  no pointer), `item`, `itemStateLayer`, `icon` and `label`.
+- **Axes**: `color` (`primary`, `secondary`, `tertiary`, and the project's,
+  named in `FabMenuColors`), `size` (the FAB's: `small`, `medium`, `large`),
+  `shape` (`round`), `motion` (`grow`, `none`) and `press` (`dip`, `none`).
+  A colour says all four of `fab`, `fabStateLayer`, `item` and
+  `itemStateLayer`.
+- **States**, which only a rule names: `state: "open"` and `"closed"`, and
+  `enters: true` for where an item comes from. A menu that is closing is
+  `closed` already: its items and connectors carry `data-exiting`. Open, the
+  FAB is 56dp unless a `state: "open"` rule gives another width and height.
+- **An item's place**: `--fab-menu-index` counts the items between it and the
+  FAB (0 for the nearest), for a length; `--fab-menu-rank` goes from 0 to 1,
+  for a delay. The first height in the example is half a 56dp item, then
+  60dp an item (56 and the gap of 4), then the 8dp over the FAB: an item of
+  another height or a label that wraps needs its own sum.
+- **Motion**: `defaultVariants: { motion: "none" }` opens and closes at once.
+  For another curve alone, `slots.base` sets
+  `[--md-sys-motion-easing-expressive-fast-spatial:cubic-bezier(…)]`. A
+  replaced `grow` is each part's whole transition, the shadow and the dip
+  included, and needs its own `enters: true` rule. Keep each delay and its
+  duration at 350 ms together: the items stay until the last connector has
+  gone.
 
 Then look at it: the component's stories under the project's theme, a press
 and the keyboard ring included, in both schemes. A shape made of
@@ -418,8 +489,8 @@ shadow; say in `DESIGN.md` that browsers without `corner-shape` draw it
 rounded.
 
 Nothing checks that the words and the recipe agree: change both together, in
-one commit. Today `Button` and `IconButton` have a recipe; for another
-component the look is written under `## Where we differ from Material` as wanted, and asked of the
+one commit. Today `Button`, `IconButton` and `FabMenu` have a recipe; for
+another component the look is written under `## Where we differ from Material` as wanted, and asked of the
 kit.
 
 ## After a kit update

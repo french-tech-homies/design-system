@@ -221,11 +221,11 @@ export const OpensAsItsOwn: Story = {
 };
 
 const still = { fabMenu: extendFabMenuRecipe({ defaultVariants: { motion: "none" } }) };
-const CURVE = "cubic-bezier(0.4, 0, 0.2, 1)";
+const CURVE = "cubic-bezier(0.3, 0.1, 0.3, 1)";
 const ownCurve = {
   fabMenu: extendFabMenuRecipe({
     slots: {
-      base: "[--md-sys-motion-easing-expressive-fast-spatial:cubic-bezier(0.4,0,0.2,1)]",
+      base: "[--md-sys-motion-easing-expressive-fast-spatial:cubic-bezier(0.3,0.1,0.3,1)]",
     },
   }),
 };
@@ -298,7 +298,6 @@ export const MotionOffOrItsOwnCurve: Story = {
       for (const name of ["Own curve", "Material's"]) {
         await userEvent.click(fabOf(canvasElement, name));
         for (const item of partsOf(menuOf(name), "item")) await arrived(Promise.resolve(item));
-        // A press outside closes it: read before the next opens.
         const item = style(partsOf(menuOf(name), "item")[0]!);
         const [curve] = item.transitionTimingFunction.split(/,(?![^(]*\))/);
         if (name === "Own curve") await expect(curve).toBe(CURVE);
