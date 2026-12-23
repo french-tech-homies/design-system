@@ -220,7 +220,7 @@ is already an exported style module), `Select`, `Link`, `Card`, then the rest.
 ## 6. Not decided
 
 - **Decided (owner, 2026-12-23): identity is written in `DESIGN.md` in
-  words**, under `## Shapes and variants`, and an agent with the `ds-theme`
+  words**, under `## Shapes and variants`, and an agent with the `ds-identity`
   skill writes the recipe file from it. The format does not change, and
   nothing checks that the two agree.
 - **Decided: one context per component, and one provider with the second

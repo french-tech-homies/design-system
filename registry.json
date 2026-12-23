@@ -2282,7 +2282,7 @@
       "name": "ds",
       "type": "registry:style",
       "title": "MD3 kit (everything)",
-      "description": "The one install: every component and primitive with the kit's barrel index, the theme files and the kit's DESIGN.md, the DESIGN.md generator, the ds-theme, ds-build and ds-spec skills for Claude Code, and the update check with the record of this release. Writes nothing into your CSS: the theme, and the shadcn bridge, are files your entry CSS imports.",
+      "description": "The one install: every component and primitive with the kit's barrel index, the theme files and the kit's DESIGN.md, the DESIGN.md generator, the ds-identity, ds-build and ds-spec skills for Claude Code, and the update check with the record of this release. Writes nothing into your CSS: the theme, and the shadcn bridge, are files your entry CSS imports.",
       "registryDependencies": [
         "@ds/utils",
         "@ds/render-props",
@@ -2360,7 +2360,8 @@
         "@ds/tokens",
         "@ds/design-md",
         "@ds/spec-skill",
-        "@ds/theme-skill",
+        "@ds/identity-skill",
+        "@ds/update-skill",
         "@ds/build-skill",
         "@ds/changed",
         "@ds/license"
@@ -2382,7 +2383,7 @@
         "version": "0.13.0",
         "license": "MIT"
       },
-      "docs": "MD3 kit 0.13.0, under <ui>/ds/ (the release is recorded in <ui>/ds/RELEASE.json). This install wrote nothing into your entry CSS.\n\nA first install: import the theme from your entry CSS, with every @import above any other at-rule. The path is from that file to your ui folder: ./components/ui/ds/ from src/index.css to src/components/ui, ../app/_components/ui/ds/ from src/styles/globals.css to src/app/_components/ui.\n\n  @import \"tailwindcss\";\n  @import \"./components/ui/ds/tokens/theme.css\";\n  @import \"./components/ui/ds/tokens/theme.v4.css\";\n\nAn update, or a theme of your own already imported (theme/theme.css, theme/theme.v4.css): keep your lines as they are.\n\nStock shadcn components in the project read the Material roles through one more import, written after theme.css:\n\n  @import \"./components/ui/ds/tokens/bridge-shadcn.css\";\n\nFor a look of your own, open your agent and ask for one: the ds-theme skill (.claude/skills/ds-theme) writes your DESIGN.md, generates your theme into theme/ and imports that instead."
+      "docs": "MD3 kit 0.13.0, under <ui>/ds/ (the release is recorded in <ui>/ds/RELEASE.json). This install wrote nothing into your entry CSS.\n\nA first install: import the theme from your entry CSS, with every @import above any other at-rule. The path is from that file to your ui folder: ./components/ui/ds/ from src/index.css to src/components/ui, ../app/_components/ui/ds/ from src/styles/globals.css to src/app/_components/ui.\n\n  @import \"tailwindcss\";\n  @import \"./components/ui/ds/tokens/theme.css\";\n  @import \"./components/ui/ds/tokens/theme.v4.css\";\n\nAn update, or a theme of your own already imported (theme/theme.css, theme/theme.v4.css): keep your lines as they are.\n\nStock shadcn components in the project read the Material roles through one more import, written after theme.css:\n\n  @import \"./components/ui/ds/tokens/bridge-shadcn.css\";\n\nFor a look of your own, open your agent and ask for one: the ds-identity skill (.claude/skills/ds-identity) writes your DESIGN.md, generates your theme into theme/ and imports that instead."
     },
     {
       "name": "spec-skill",
@@ -2411,24 +2412,46 @@
       }
     },
     {
-      "name": "theme-skill",
+      "name": "identity-skill",
       "type": "registry:file",
-      "title": "ds-theme skill",
-      "description": "Claude Code skill: give the project a look of its own. Write its DESIGN.md from a brief, generate the theme with the kit's generator, read the warnings, wire the entry CSS, and take a kit update without losing the theme. Carries the DESIGN.md contract the kit reads.",
+      "title": "ds-identity skill",
+      "description": "Claude Code skill: give the project an identity of its own. Write its DESIGN.md from a brief, generate the theme with the kit's generator, write the recipes for what tokens cannot say, read the warnings and wire the entry CSS. Carries the DESIGN.md contract the kit reads.",
       "files": [
         {
-          "path": "skills/ds-theme/SKILL.md",
+          "path": "skills/ds-identity/SKILL.md",
           "type": "registry:file",
-          "target": "~/.claude/skills/ds-theme/SKILL.md"
+          "target": "~/.claude/skills/ds-identity/SKILL.md"
         },
         {
-          "path": "skills/ds-theme/design-md.md",
+          "path": "skills/ds-identity/design-md.md",
           "type": "registry:file",
-          "target": "~/.claude/skills/ds-theme/design-md.md"
+          "target": "~/.claude/skills/ds-identity/design-md.md"
         }
       ],
       "registryDependencies": [
         "@ds/design-md",
+        "@ds/license"
+      ],
+      "meta": {
+        "kit": "french-tech-homies/design-system",
+        "version": "0.13.0",
+        "license": "MIT"
+      }
+    },
+    {
+      "name": "update-skill",
+      "type": "registry:file",
+      "title": "ds-update skill",
+      "description": "Claude Code skill: take a new release of the kit. The three commands, the check that names the kit files the project edited before they are overwritten, and what to put back and generate again.",
+      "files": [
+        {
+          "path": "skills/ds-update/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/ds-update/SKILL.md"
+        }
+      ],
+      "registryDependencies": [
+        "@ds/changed",
         "@ds/license"
       ],
       "meta": {
