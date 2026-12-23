@@ -297,6 +297,8 @@ export const TheNotch: Story = {
       await expect(Math.abs(text - typed)).toBeLessThan(1);
       // The line starts at the end of the corner.
       await expect(left - container.getBoundingClientRect().left).toBeGreaterThanOrEqual(28);
+      // And it is hidden behind the label, which is painted.
+      await expect(style(label).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     }
   },
 };
