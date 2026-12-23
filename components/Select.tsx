@@ -178,7 +178,14 @@ export function Select<T extends object>(props: SelectProps<T>) {
   } = props;
   const s = useFieldStyles(
     "select",
-    { variant, shape, kind: "trigger", hasLeadingIcon: !!leadingIcon },
+    {
+      variant,
+      shape,
+      kind: "trigger",
+      hasLeadingIcon: !!leadingIcon,
+      // The chevron, always drawn.
+      hasTrailingIcon: true,
+    },
     classNames,
   );
   const m = useRecipe("select", SelectRecipeContext, selectRecipe)();

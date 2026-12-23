@@ -7,6 +7,8 @@ import {
 } from "@french-tech-homies/design-system/components/ImageField";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
+import { settled } from "../settled";
+
 /**
  * A project's identity on the kit's image field: its corners, a ratio of its
  * own by name, its default and what a drag over it does. Its buttons are
@@ -73,6 +75,7 @@ export const ItsOwnRatio: Story = {
     await expect(ratio(part(square!, "drop-zone"))).toBeCloseTo(1, 1);
     const rest = style(zone).backgroundColor;
     zone.setAttribute("data-drop-target", "true");
+    await settled();
     await expect(style(zone).backgroundColor).toBe(rest);
     zone.removeAttribute("data-drop-target");
   },

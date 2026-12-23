@@ -8,6 +8,8 @@ import {
 } from "@french-tech-homies/design-system/components/PhoneField";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
+import { settled } from "../settled";
+
 /**
  * A project's identity on the kit's phone field: its box is the recipe every
  * field shares (`field`, see the text field's "Project identity"), and its
@@ -78,6 +80,7 @@ export const ItsOwnCountryPicker: Story = {
     const popover = list.closest<HTMLElement>('[data-slot="phone-field-country-popover"]')!;
     await expect(style(popover).borderTopLeftRadius).toBe("0px");
     await expect(popover).toHaveClass("bg-surface-container-lowest");
+    await settled();
     await expect(style(part(trigger, "phone-field-country-chevron")).rotate).toBe("0deg");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());

@@ -317,11 +317,14 @@ export function PhoneField(props: PhoneFieldProps) {
       <div data-slot="supporting-text" className={s.supporting()}>
         {/* Live region so assistive tech announces the swapped-in error. */}
         <div role="alert" className="contents">
-          <FieldError className={s.supportingText()}>{errorMessage}</FieldError>
+          <FieldError data-slot="supporting-text-line" className={s.supportingText()}>
+            {errorMessage}
+          </FieldError>
         </div>
         {supportingText && (
           <Text
             slot="description"
+            data-slot="supporting-text-line"
             className={`${s.supportingText()} group-data-invalid/tf:hidden`}
           >
             {supportingText}

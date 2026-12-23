@@ -674,16 +674,16 @@ function SingleSurface({
         />
       )}
       <div data-slot="date-picker-header" className={p.header()}>
-        <span className={p.supporting()}>{labels.selectDate}</span>
-        <div className={p.headlineRow()}>
+        <span data-slot="date-picker-supporting" className={p.supporting()}>{labels.selectDate}</span>
+        <div data-slot="date-picker-headline-row" className={p.headlineRow()}>
           <span data-slot="date-picker-headline" className={p.headline()}>
             {headline}
           </span>
           <ModeToggle mode={mode} setMode={setMode} labels={labels} />
         </div>
       </div>
-      <div className={p.divider()} />
-      <div className={p.body()}>
+      <div data-slot="date-picker-divider" className={p.divider()} />
+      <div data-slot="date-picker-body" className={p.body()}>
         {mode === "calendar" ? (
           <ModalCalendar
             value={draft}
@@ -798,10 +798,10 @@ function RangeSurface({
         />
       )}
       <div data-slot="date-picker-header" className={p.header()}>
-        <span className={p.supporting()}>
+        <span data-slot="date-picker-supporting" className={p.supporting()}>
           {mode === "input" ? labels.enterRange : labels.selectRange}
         </span>
-        <div className={p.headlineRow()}>
+        <div data-slot="date-picker-headline-row" className={p.headlineRow()}>
           <span
             data-slot="date-picker-headline"
             className={p.headline()}
@@ -811,8 +811,8 @@ function RangeSurface({
           <ModeToggle mode={mode} setMode={switchMode} labels={labels} />
         </div>
       </div>
-      <div className={p.divider()} />
-      <div className={p.body()}>
+      <div data-slot="date-picker-divider" className={p.divider()} />
+      <div data-slot="date-picker-body" className={p.body()}>
         {mode === "calendar" ? (
           <MonthList
             value={draft}
@@ -1099,9 +1099,13 @@ function MenuButton({
       onPress={onPress}
       className={d.menuButton()}
     >
-      <span className={d.stateLayer()} />
+      <span data-slot="state-layer" className={d.stateLayer()} />
       <span className="relative">{children}</span>
-      <ChevronDownIcon size={18} className={`relative ${d.menuIcon()}`} />
+      <ChevronDownIcon
+        size={18}
+        data-slot="date-picker-menu-icon"
+        className={`relative ${d.menuIcon()}`}
+      />
     </AriaButton>
   );
 }
@@ -1122,7 +1126,9 @@ function DayGrid({
     >
       <CalendarGridHeader>
         {(day) => (
-          <CalendarHeaderCell className={d.weekday()}>{day}</CalendarHeaderCell>
+          <CalendarHeaderCell data-slot="date-picker-weekday" className={d.weekday()}>
+            {day}
+          </CalendarHeaderCell>
         )}
       </CalendarGridHeader>
       <CalendarGridBody data-slot="date-picker-days" className={d.days()}>
@@ -1134,9 +1140,9 @@ function DayGrid({
           >
             {({ formattedDate }) => (
               <>
-                <span className={d.band()} />
-                <span className={d.day()}>
-                  <span className={d.dayStateLayer()} />
+                <span data-slot="date-picker-band" className={d.band()} />
+                <span data-slot="date-picker-day-box" className={d.day()}>
+                  <span data-slot="state-layer" className={d.dayStateLayer()} />
                   <span className="relative">{formattedDate}</span>
                 </span>
               </>
@@ -1393,14 +1399,15 @@ function MenuList({
     >
       {(item) => (
         <ListBoxItem
+          data-slot="date-picker-menu-item"
           id={item.id}
           textValue={item.name}
           className={d.listItem()}
         >
           {({ isSelected }) => (
             <>
-              <span className={d.listStateLayer()} />
-              <span className={d.listIcon()}>
+              <span data-slot="state-layer" className={d.listStateLayer()} />
+              <span data-slot="date-picker-menu-check" className={d.listIcon()}>
                 {isSelected && <CheckIcon size={24} />}
               </span>
               <span className="relative">{item.name}</span>
@@ -1509,11 +1516,12 @@ function YearGrid({
     >
       {(item) => (
         <ListBoxItem
+          data-slot="date-picker-year"
           id={item.id}
           textValue={String(item.id)}
           className={d.year()}
         >
-          <span className={d.stateLayer()} />
+          <span data-slot="state-layer" className={d.stateLayer()} />
           <span className="relative">{item.id}</span>
         </ListBoxItem>
       )}
@@ -1695,7 +1703,7 @@ function RangeMonth({
       data-month={`${month.year}-${month.month}`}
       className="mx-auto w-fit"
     >
-      <h3 className={d.monthHeading()}>
+      <h3 data-slot="date-picker-month-heading" className={d.monthHeading()}>
         {formatter(locale, { month: "long", year: "numeric" }).format(month.toDate("UTC"))}
       </h3>
       <CalendarGrid
@@ -1716,9 +1724,9 @@ function RangeMonth({
             >
               {({ formattedDate }) => (
                 <>
-                  <span className={d.band()} />
-                  <span className={d.day()}>
-                    <span className={d.dayStateLayer()} />
+                  <span data-slot="date-picker-band" className={d.band()} />
+                  <span data-slot="date-picker-day-box" className={d.day()}>
+                    <span data-slot="state-layer" className={d.dayStateLayer()} />
                     <span className="relative">{formattedDate}</span>
                   </span>
                 </>
@@ -1743,7 +1751,7 @@ function WeekdayRow({ styles: d }: { styles: CalendarStyles }) {
   return (
     <div aria-hidden="true" className="mx-auto flex w-fit shrink-0">
       {days.map((day, i) => (
-        <span key={i} className={d.weekday()}>
+        <span key={i} data-slot="date-picker-weekday" className={d.weekday()}>
           {day}
         </span>
       ))}
@@ -1799,18 +1807,25 @@ function InputField({
         class: "[--md3-field-notch:var(--md-sys-color-surface-container-high)]",
       })}
     >
-      <div className={s.container({ className: "pr-[var(--field-inset,1rem)]" })}>
-        <span className={s.input()}>
+      <div
+        data-slot="date-picker-field"
+        className={s.container({ className: "pr-[var(--field-inset,1rem)]" })}
+      >
+        <span data-slot="date-picker-value" className={s.input()}>
           <DateInput className="flex">
             {(segment) => (
-              <DateSegment segment={segment} className={s.segment()} />
+              <DateSegment
+                data-slot="date-picker-segment"
+                segment={segment}
+                className={s.segment()}
+              />
             )}
           </DateInput>
         </span>
-        <Label className={s.label()}>{label}</Label>
-        <span className={s.indicator()} />
+        <Label data-slot="label" className={s.label()}>{label}</Label>
+        <span data-slot="active-indicator" className={s.indicator()} />
       </div>
-      <div className={s.supporting()}>
+      <div data-slot="supporting-text" className={s.supporting()}>
         <FieldError />
         <Text slot="description" className="group-data-invalid/tf:hidden">
           {datePattern(locale)}

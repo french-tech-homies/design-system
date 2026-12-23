@@ -9,6 +9,8 @@ import {
 import { TextField } from "@french-tech-homies/design-system/components/TextField";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
+import { settled } from "../settled";
+
 /**
  * A project's identity on the kit's text field, through the recipe every
  * field shares (`extendFieldRecipe`): a shape and a variant of its own, its
@@ -246,6 +248,7 @@ export const NoThickerLine: Story = {
     const rest = style(still.line).borderBottomColor;
     await userEvent.click(still.input);
     await waitFor(() => expect(style(still.line).borderBottomColor).not.toBe(rest));
+    await settled();
     await expect(style(still.line).borderBottomWidth).toBe("1px");
   },
 };

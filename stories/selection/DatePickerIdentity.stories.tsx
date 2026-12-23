@@ -12,6 +12,8 @@ import { extendPickerDialogRecipe } from "@french-tech-homies/design-system/comp
 import { TimePicker } from "@french-tech-homies/design-system/components/TimePicker";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
+import { settled } from "../settled";
+
 /**
  * A project's identity on the kit's date pickers: the box is the recipe every
  * field shares (`field`, see the text field's "Project identity"), the
@@ -80,10 +82,8 @@ const openPicker = async (root: HTMLElement) => {
 /** The box a date is drawn in, and its state layer. */
 const dayOf = (grid: HTMLElement, name: RegExp) => {
   const cell = within(grid).getByRole("button", { name });
-  const layer = [...cell.querySelectorAll("span")].find((el) =>
-    el.className.includes("state-opacity-hover"),
-  )!;
-  return { cell, day: layer.parentElement!, layer };
+  const day = cell.querySelector<HTMLElement>('[data-slot="date-picker-day-box"]')!;
+  return { cell, day, layer: day.querySelector<HTMLElement>('[data-slot="state-layer"]')! };
 };
 
 /** The project's calendar under the project's field: its corners, those of a
@@ -108,7 +108,8 @@ export const ItsOwnCalendar: Story = {
     const menu = within(popover).getByRole("button", { name: /^Choose month/ });
     await userEvent.click(menu);
     await waitFor(() => expect(menu).toHaveAttribute("aria-expanded", "true"));
-    await expect(style(menu.querySelector("svg")!).rotate).toBe("0deg");
+    await settled();
+    await expect(style(menu.querySelector('[data-slot="date-picker-menu-icon"]')!).rotate).toBe("0deg");
     await userEvent.click(menu);
     await screen.findByRole("grid");
   },

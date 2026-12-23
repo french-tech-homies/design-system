@@ -259,7 +259,14 @@ export function ComboBox<T extends object, M extends SelectionMode = "single">(
   } = props;
   const s = useFieldStyles(
     "comboBox",
-    { variant, shape, kind: "composite", hasLeadingIcon: !!leadingIcon },
+    {
+      variant,
+      shape,
+      kind: "composite",
+      hasLeadingIcon: !!leadingIcon,
+      // The chevron, always drawn.
+      hasTrailingIcon: true,
+    },
     classNames,
   );
   const c = useRecipe("comboBox", ComboBoxRecipeContext, comboBoxRecipe)();

@@ -8,6 +8,8 @@ import {
 } from "@french-tech-homies/design-system/components/NumberField";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
+import { settled } from "../settled";
+
 /**
  * A project's identity on the kit's number field: its box is the recipe every
  * field shares (`field`, see the text field's "Project identity"), and its
@@ -81,7 +83,8 @@ export const ItsOwnSteppers: Story = {
       const rest = style(stepper).backgroundColor;
       await user.pointer({ keys: "[MouseLeft>]", target: stepper });
       await waitFor(() => expect(stepper).toHaveAttribute("data-pressed"));
-      if (moves) await waitFor(() => expect(style(stepper).backgroundColor).not.toBe(rest));
+      await settled();
+      if (moves) await expect(style(stepper).backgroundColor).not.toBe(rest);
       else await expect(style(stepper).backgroundColor).toBe(rest);
       await user.pointer({ keys: "[/MouseLeft]", target: stepper });
       await waitFor(() => expect(stepper).not.toHaveAttribute("data-pressed"));

@@ -9,6 +9,8 @@ import {
 } from "@french-tech-homies/design-system/components/Select";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
+import { settled } from "../settled";
+
 /**
  * A project's identity on the kit's select: its box is the recipe every field
  * shares (`field`, see the text field's "Project identity"), and its chevron
@@ -80,6 +82,7 @@ export const ItsOwnMenu: Story = {
     await expect(style(popover).borderTopRightRadius).toBe("12px");
     await expect(style(popover).borderTopLeftRadius).toBe("0px");
     await expect(popover).toHaveClass("bg-surface-container-lowest");
+    await settled();
     await expect(style(trigger!.querySelector('[data-slot="select-chevron"]')!).rotate).toBe("0deg");
     // Open, Material's outline is drawn on the project's corners.
     await expect(style(trigger!).outlineStyle).toBe("solid");

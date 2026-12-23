@@ -64,7 +64,7 @@ export type TextFieldProps = Omit<AriaTextFieldProps, "className"> &
  * (`text-field-container`), `input`, `label`, `leadingIcon` (`leading-icon`),
  * `trailingIcon` (`trailing-icon`), `prefix` and `suffix` (both over
  * `affix`), `stateLayer` (`state-layer`), `indicator` (`active-indicator`),
- * `supporting` (`supporting-text`), `supportingText` (its lines) and
+ * `supporting` (`supporting-text`), `supportingText` (its lines, `supporting-text-line`) and
  * `counter` (`character-count`). The root is `data-slot="text-field"` with
  * `data-variant` and `data-shape`, and takes `className`.
  *
@@ -219,11 +219,14 @@ export function TextField(props: TextFieldProps) {
       <div data-slot="supporting-text" className={s.supporting()}>
         {/* Live region so assistive tech announces the swapped-in error. */}
         <div role="alert" className="contents">
-          <FieldError className={s.supportingText()}>{errorMessage}</FieldError>
+          <FieldError data-slot="supporting-text-line" className={s.supportingText()}>
+            {errorMessage}
+          </FieldError>
         </div>
         {supportingText && (
           <Text
             slot="description"
+            data-slot="supporting-text-line"
             className={`${s.supportingText()} group-data-invalid/tf:hidden`}
           >
             {supportingText}

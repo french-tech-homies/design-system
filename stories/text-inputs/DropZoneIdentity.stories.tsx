@@ -8,6 +8,8 @@ import {
 } from "@french-tech-homies/design-system/components/DropZone";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
+import { settled } from "../settled";
+
 /**
  * A project's identity on the kit's drop zone: a look of its own, by name,
  * what a drag over it does, and its default.
@@ -78,7 +80,8 @@ export const NamedInTheRecipe: Story = {
     ] as const) {
       const rest = style(zone).backgroundColor;
       zone.setAttribute("data-drop-target", "true");
-      if (moves) await waitFor(() => expect(style(zone).backgroundColor).not.toBe(rest));
+      await settled();
+      if (moves) await expect(style(zone).backgroundColor).not.toBe(rest);
       else await expect(style(zone).backgroundColor).toBe(rest);
       zone.removeAttribute("data-drop-target");
     }

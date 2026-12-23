@@ -11,6 +11,10 @@ import { tv, type VariantProps } from "../utils";
  * layers":
  * https://github.com/french-tech-homies/design-system/blob/main/docs/theming.md
  *
+ * A part is found by its `data-slot`: `date-picker-` or `time-picker-`, then
+ * the part's name (`date-picker-header`, `time-picker-actions`), and `-dialog`
+ * for the `container`.
+ *
  * Spec: https://m3.material.io/components/date-pickers/specs and
  * https://m3.material.io/components/time-pickers/specs (token db 38.2.9):
  *

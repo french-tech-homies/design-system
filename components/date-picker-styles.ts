@@ -19,6 +19,13 @@ const turn = [
  * edits this file only for its anatomy; see the kit's docs, "Retheming — the
  * three layers": https://github.com/french-tech-homies/design-system/blob/main/docs/theming.md
  *
+ * A part is found by its `data-slot`, `date-picker-` and the part's name
+ * (`date-picker-band`), but for these: a state layer is `state-layer`, in the
+ * part it is on; `cell` is `date-picker-day` and `day`, the circle in it,
+ * `date-picker-day-box`; `list`, `listItem` and `listIcon` are
+ * `date-picker-menu`, `date-picker-menu-item` and `date-picker-menu-check`;
+ * `yearGrid` is `date-picker-years`.
+ *
  * Every interactive part is `group/dpi` (never nested), and its states come
  * from React Aria's attributes: `data-hovered`, `data-focus-visible`,
  * `data-pressed`, `data-selected`, `data-today`, `data-outside-month`,

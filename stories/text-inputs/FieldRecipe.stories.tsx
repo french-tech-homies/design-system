@@ -44,7 +44,13 @@ const cut = extendFieldRecipe({
   defaultVariants: { shape: "cut" },
 });
 
-const everyField = { field: cut };
+// A rule for the fields that draw something after the text.
+const everyField = {
+  field: extendFieldRecipe(
+    { compoundVariants: [{ hasTrailingIcon: true, class: { container: "scroll-mt-4" } }] },
+    cut,
+  ),
+};
 
 const courses = [
   { id: "starters", name: "Starters" },
@@ -105,6 +111,18 @@ export const EveryField: Story = {
       );
       await expect([name, borderTopLeftRadius, borderTopRightRadius]).toEqual([name, "0px", "12px"]);
     }
+    // Steppers, chevrons, calendars and a clock: each of these fields says so.
+    const trailing = Object.keys(fields).filter(
+      (name) => getComputedStyle(box(canvasElement, name)).scrollMarginTop === "16px",
+    );
+    await expect(trailing.map((name) => name.split(" ")[0])).toEqual([
+      "number-field",
+      "select",
+      "combo-box",
+      "date-picker",
+      "date-range-picker",
+      "time-picker",
+    ]);
   },
 };
 

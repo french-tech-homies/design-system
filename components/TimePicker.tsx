@@ -296,7 +296,7 @@ type Part = "hour" | "minute";
  *
  * Parts of the field, each with its `data-slot` and its key in `classNames`:
  * `container` (`time-picker-trigger`), `input` (`time-picker-value`),
- * `label`, `trailingIcon` (the clock), `stateLayer` (`state-layer`),
+ * `label`, `trailingIcon` (`trailing-icon`, the clock), `stateLayer` (`state-layer`),
  * `indicator` (`active-indicator`) and `supporting` (`supporting-text`). The
  * root is `data-slot="time-picker"` with `data-variant` and `data-shape`, and
  * `data-open` while the dialog is open, and takes `className`.
@@ -387,7 +387,7 @@ export function TimePicker(props: TimePickerProps) {
               {label}
             </span>
           )}
-          <ScheduleIcon size={24} className={s.trailingIcon()} />
+          <ScheduleIcon size={24} data-slot="trailing-icon" className={s.trailingIcon()} />
           <span data-slot="state-layer" className={s.stateLayer()} />
           <span data-slot="active-indicator" className={s.indicator()} />
         </AriaButton>
@@ -495,8 +495,8 @@ function TimeDialog({
       aria-label={mode === "dial" ? labels.selectTime : labels.enterTime}
       className={p.container()}
     >
-      <div className={p.header()}>
-        <span className={p.supporting()}>
+      <div data-slot="time-picker-header" className={p.header()}>
+        <span data-slot="time-picker-supporting" className={p.supporting()}>
           {mode === "dial" ? labels.selectTime : labels.enterTime}
         </span>
       </div>
@@ -507,7 +507,7 @@ function TimeDialog({
           }
         >
           <div className={horizontal ? "flex flex-col" : "flex items-center"}>
-            <div className={t.selectors()}>
+            <div data-slot="time-picker-selectors" className={t.selectors()}>
               <ToggleButton
                 data-slot="time-picker-hour"
                 aria-label={`${labels.hour} ${pad(displayHour(draft.hour, hourCycle))}`}
@@ -515,15 +515,19 @@ function TimeDialog({
                 onChange={() => setPart("hour")}
                 className={t.selector()}
               >
-                <span className={t.stateLayer()} />
-                <span className={t.digits()}>
+                <span data-slot="state-layer" className={t.stateLayer()} />
+                <span data-slot="time-picker-digits-box" className={t.digits()}>
                   <DigitSizers className={t.digitSizer()} />
                   <span data-slot="time-picker-digits">
                     {pad(displayHour(draft.hour, hourCycle))}
                   </span>
                 </span>
               </ToggleButton>
-              <span aria-hidden="true" className={t.separator()}>
+              <span
+                data-slot="time-picker-separator"
+                aria-hidden="true"
+                className={t.separator()}
+              >
                 :
               </span>
               <ToggleButton
@@ -533,8 +537,8 @@ function TimeDialog({
                 onChange={() => setPart("minute")}
                 className={t.selector()}
               >
-                <span className={t.stateLayer()} />
-                <span className={t.digits()}>
+                <span data-slot="state-layer" className={t.stateLayer()} />
+                <span data-slot="time-picker-digits-box" className={t.digits()}>
                   <DigitSizers className={t.digitSizer()} />
                   <span data-slot="time-picker-digits">{pad(draft.minute)}</span>
                 </span>
@@ -569,7 +573,7 @@ function TimeDialog({
               {(segment) =>
                 segment.type === "hour" || segment.type === "minute" ? (
                   <span className="flex flex-col">
-                    <span className={t.digits()}>
+                    <span data-slot="time-picker-digits-box" className={t.digits()}>
                       <DigitSizers className={t.digitSizer()} />
                       <DateSegment
                         data-slot="time-picker-input-box"
@@ -577,12 +581,17 @@ function TimeDialog({
                         className={t.inputBox()}
                       />
                     </span>
-                    <span aria-hidden="true" className={t.inputLabel()}>
+                    <span
+                      data-slot="time-picker-input-label"
+                      aria-hidden="true"
+                      className={t.inputLabel()}
+                    >
                       {segment.type === "hour" ? labels.hour : labels.minute}
                     </span>
                   </span>
                 ) : segment.type === "literal" && segment.text.includes(":") ? (
                   <DateSegment
+                    data-slot="time-picker-separator"
                     segment={segment}
                     className={t.separator()}
                   />
@@ -596,7 +605,7 @@ function TimeDialog({
           {period}
         </div>
       )}
-      <div className={p.actions()}>
+      <div data-slot="time-picker-actions" className={p.actions()}>
         <IconButton
           variant="standard"
           icon={mode === "dial" ? KeyboardIcon : ScheduleIcon}
@@ -653,7 +662,7 @@ function PeriodSelector({
           value={id}
           className={itemClassName}
         >
-          <span className={stateLayerClassName} />
+          <span data-slot="state-layer" className={stateLayerClassName} />
           <span className="relative">{id === "am" ? labels.am : labels.pm}</span>
         </Radio>
       ))}
@@ -666,7 +675,7 @@ function PeriodSelector({
     whole under any face and keeps its width as the value changes. */
 function DigitSizers({ className }: { className: string }) {
   return Array.from({ length: 10 }, (_, d) => (
-    <span key={d} aria-hidden="true" className={className}>
+    <span key={d} data-slot="time-picker-digit-sizer" aria-hidden="true" className={className}>
       {`${d}${d}`}
     </span>
   ));
