@@ -8,6 +8,7 @@ import {
 } from "@french-tech-homies/design-system/components/LoadingIndicator";
 import { Label } from "@french-tech-homies/design-system/primitives/Typography";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
+import { colorOf, partOf, style } from "../identity";
 
 /**
  * A project's identity on the kit's LoadingIndicator: which of the seven
@@ -147,6 +148,42 @@ export const ChosenByTheProject: Story = {
 
     await expect(material.turns).toHaveLength(1);
     for (const { turns } of [single, pair, own]) await expect(turns).toEqual(material.turns);
+  },
+};
+
+const coloured = {
+  loadingIndicator: extendLoadingIndicatorRecipe(
+    {
+      variants: {
+        variant: {
+          contained: { container: "fill-tertiary-container", activeIndicator: "fill-on-tertiary-container" },
+        },
+      },
+      defaultVariants: { variant: "contained" },
+    },
+    one.loadingIndicator,
+  ),
+};
+
+/** A project's own `contained`, which its indicators are where they do not
+ *  say, on the shapes of the recipe it was made from. */
+export const OwnColoursContainedByDefault: Story = {
+  render: () => (
+    <RecipesProvider recipes={coloured}>
+      <LoadingIndicator size={72} aria-label="Its colours" />
+    </RecipesProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const own = within(canvasElement).getByRole("progressbar", { name: "Its colours" });
+    await expect(own).toHaveAttribute("data-variant", "contained");
+    await expect(style(partOf(own, "loading-indicator-container")).fill).toBe(
+      colorOf(own, "tertiary-container"),
+    );
+    await expect(style(partOf(own, "loading-indicator-active-indicator")).fill).toBe(
+      colorOf(own, "on-tertiary-container"),
+    );
+    // One shape, as the recipe it extends: it does not morph.
+    await expect(drawn(canvasElement, "Its colours").morphs).toHaveLength(0);
   },
 };
 

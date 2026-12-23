@@ -6,12 +6,22 @@ import {
   type ProgressBarProps as AriaProgressBarProps,
 } from "react-aria-components";
 
-import { sayOnce } from "../recipe";
+import {
+  configOf,
+  extendRecipe,
+  type RecipeExtension,
+  sayOnce,
+  sayUnknownNames,
+} from "../recipe";
 import { useRecipe } from "../recipes-provider";
 import { composeTailwindRenderProps } from "../render-props";
 import { tv } from "../utils";
 
-const styles = tv({
+/**
+ * The classes of Material's loading indicator: the field `look` of its recipe
+ * (`loadingIndicatorRecipe`), whose other field is data.
+ */
+const loadingIndicatorLook = tv({
   slots: {
     base: "inline-flex shrink-0 items-center justify-center align-middle",
     svg: "md3-loading-indicator-spin block overflow-visible",
@@ -332,15 +342,34 @@ const morphStyle = (shapes: Shapes) =>
   );
 
 /**
- * What a project chooses of the loading indicator: `shapes`, the ones it
- * draws, in the order it morphs through them. It is data where another
- * component's recipe is a `tv`, since which outlines are drawn is not a class.
+ * A loading indicator's recipe. `shapes` is the ones it draws, in the order it
+ * morphs through them: data, since which outlines are drawn is not a class.
+ * `look` is its classes, a `tv` as another component's recipe is.
  */
-export type LoadingIndicatorRecipe = { readonly shapes: Shapes };
+export type LoadingIndicatorRecipe = {
+  readonly shapes: Shapes;
+  readonly look: typeof loadingIndicatorLook;
+};
 
-/** Material's: the seven, in Compose's order. Drawn where neither the `shapes`
- *  prop, `LoadingIndicatorRecipeContext` nor `RecipesProvider` gives others. */
-export const loadingIndicatorRecipe: LoadingIndicatorRecipe = { shapes: NAMES };
+type LoadingIndicatorVariant = "default" | "contained";
+
+/** What a project gives its loading indicator: the `shapes`, the classes, or
+ *  both. `RecipeExtension` says what each part of the classes does. */
+export type LoadingIndicatorRecipeExtension = {
+  readonly shapes?: Shapes;
+} & RecipeExtension<
+  "base" | "svg" | "container" | "activeIndicator",
+  { variant: LoadingIndicatorVariant },
+  object
+>;
+
+/** Material's: the seven, in Compose's order, in Material's colours. Drawn
+ *  where neither a prop, `LoadingIndicatorRecipeContext` nor `RecipesProvider`
+ *  says otherwise. */
+export const loadingIndicatorRecipe: LoadingIndicatorRecipe = {
+  shapes: NAMES,
+  look: loadingIndicatorLook,
+};
 
 declare module "../recipes-provider" {
   interface Recipes {
@@ -355,24 +384,47 @@ const notAShape = (name: string) =>
 
 /**
  * A project's loading indicator: the shapes it draws, among the seven, in its
- * own order. Give the result to `RecipesProvider` as `loadingIndicator`, with
- * the project's other recipes, once, outside every component:
+ * own order, and its own classes. Either may be left out, and is then that of
+ * the recipe it is made from (Material's unless another is given). Give the
+ * result to `RecipesProvider` as `loadingIndicator`, with the project's other
+ * recipes, once, outside every component:
  *
- *   const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["sunny"] });
+ *   const loadingIndicator = extendLoadingIndicatorRecipe({
+ *     shapes: ["sunny"],
+ *     variants: {
+ *       variant: {
+ *         contained: { container: "fill-tertiary-container", activeIndicator: "fill-on-tertiary-container" },
+ *       },
+ *     },
+ *     defaultVariants: { variant: "contained" },
+ *   });
  *   const recipes = { button, iconButton, loadingIndicator };
  *
  * One shape turns without morphing. The first of a longer list is the one
- * drawn under reduced motion, and where the browser cannot morph. A name that
- * is not one of the seven, or a list with none, is an error here.
+ * drawn under reduced motion, and where the browser cannot morph.
+ *
+ * `variant` takes no new name: `contained` draws the circle behind the
+ * indicator, `default` draws none. A colour is a `fill-…` class, on the part
+ * `activeIndicator` or `container`; the class of `slots` is the one of
+ * `default`, since Material's `contained` says its own.
+ *
+ * A name that is not one of the seven, a list with none, and a part or a
+ * variant the recipe does not have are errors here.
  */
-export function extendLoadingIndicatorRecipe({
-  shapes,
-}: LoadingIndicatorRecipe): LoadingIndicatorRecipe {
-  for (const name of shapes) {
+export function extendLoadingIndicatorRecipe(
+  { shapes, ...look }: LoadingIndicatorRecipeExtension,
+  from: LoadingIndicatorRecipe = loadingIndicatorRecipe,
+): LoadingIndicatorRecipe {
+  for (const name of shapes ?? []) {
     if (!isShape(name)) throw new Error(`LoadingIndicator recipe: ${notAShape(name)}`);
   }
-  if (!shapes.length) throw new Error("LoadingIndicator recipe: `shapes` names no shape.");
-  return { shapes };
+  if (shapes && !shapes.length) {
+    throw new Error("LoadingIndicator recipe: `shapes` names no shape.");
+  }
+  return {
+    shapes: shapes ?? from.shapes,
+    look: extendRecipe("LoadingIndicator", from.look, look),
+  };
 }
 
 /** A recipe for the loading indicators under it alone. It wins over
@@ -403,8 +455,9 @@ export type LoadingIndicatorProps = Omit<
   | "isIndeterminate"
 > & {
   /** `default` (the active indicator alone, on a surface) or `contained`
-      (on a `primary-container` circle, over other content). */
-  variant?: "default" | "contained";
+      (on a `primary-container` circle, over other content). Left out, it is
+      the recipe's default: `default` in Material's. */
+  variant?: LoadingIndicatorVariant;
   /** Diameter in px, clamped to the spec's 24–240. Default 48. */
   size?: number;
   /** The shapes this one draws, in order, among the seven. One alone turns
@@ -413,7 +466,7 @@ export type LoadingIndicatorProps = Omit<
   shapes?: LoadingIndicatorRecipe["shapes"];
   className?: string;
   /** Classes for the parts, keyed by slot. */
-  classNames?: { container?: string; activeIndicator?: string };
+  classNames?: { svg?: string; container?: string; activeIndicator?: string };
 };
 
 /**
@@ -505,25 +558,31 @@ export type LoadingIndicatorProps = Omit<
  *   list turns without morphing; it still says "working".
  * - **No pull-to-refresh.** The spec gives it to Jetpack Compose only.
  *
- * Parts, each reachable through `classNames` and by `data-slot`:
- * `container` (`loading-indicator-container`, contained only) and
+ * Its colours are the same recipe's: `extendLoadingIndicatorRecipe` takes the
+ * classes of a part or of a `variant` beside `shapes`, and the default variant.
+ *
+ * Parts, each reachable through `classNames` and by `data-slot`: `svg`
+ * (`loading-indicator-svg`), `container` (`loading-indicator-container`, contained only) and
  * `activeIndicator` (`loading-indicator-active-indicator`).
  */
 export function LoadingIndicator({
-  variant = "default",
+  variant: variantProp,
   size = DEFAULT_SIZE,
   shapes,
   className,
   classNames,
   ...props
 }: LoadingIndicatorProps) {
-  const s = styles({ variant });
   const px = Math.min(Math.max(size, MIN_SIZE), MAX_SIZE);
   const recipe = useRecipe(
     "loadingIndicator",
     LoadingIndicatorRecipeContext,
     loadingIndicatorRecipe,
   );
+  sayUnknownNames("LoadingIndicator", recipe.look, { variant: variantProp });
+  const variant =
+    variantProp ?? (configOf(recipe.look).defaultVariants.variant as LoadingIndicatorVariant);
+  const s = recipe.look({ variant });
   const drawn = known(shapes ?? recipe.shapes);
   const morphs = drawn.length > 1;
 
@@ -549,7 +608,8 @@ export function LoadingIndicator({
         height={px}
         viewBox={`${-HALF_BOX} ${-HALF_BOX} ${HALF_BOX * 2} ${HALF_BOX * 2}`}
         aria-hidden="true"
-        className={s.svg()}
+        data-slot="loading-indicator-svg"
+        className={s.svg({ className: classNames?.svg })}
       >
         {variant === "contained" && (
           <circle
