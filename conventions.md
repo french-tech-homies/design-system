@@ -207,7 +207,11 @@ is invited to touch only the first two:
   change. Every axis has its default in the recipe's `defaultVariants`, never
   in the component's code, and a value holds everything that belongs to it (a
   shape's corners at rest, pressed and selected), so a project's value of the
-  same name replaces Material's whole. A replaced value takes the recipe's
+  same name replaces Material's whole. Two axes have one name everywhere:
+  `selection` (`unselected`, `selected`, and `none` where the control may be
+  neither) and `press` (`dip`, or `none` for no effect). A component with no
+  axis of its own is given none: a project changes it through its slots, each
+  reached for one instance by the `classNames` key of the same name. A replaced value takes the recipe's
   `compoundVariants` for that name with it, except a size's, which hold what
   must outlive it (the 48dp target). What must hold under any look (a field's
   padding, its label's float) is keyed by an axis only a rule may name

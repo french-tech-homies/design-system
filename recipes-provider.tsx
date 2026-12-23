@@ -3,7 +3,7 @@
 import * as React from "react";
 
 /**
- * The recipes a project may give, by component (`button`, for example). Empty
+ * The recipes a project may give, by component (`button`, `chip`, …). Empty
  * here, since this file imports no component: each component's own file adds
  * its key, as a type alone (`declare module "../recipes-provider"`), so that
  * providing one recipe brings no other component into a bundle.
@@ -53,12 +53,15 @@ export function RecipesProvider({
 
 /** The recipe a component is drawn with: the one its own context gives, else
     the provider's under `key`, else Material's. */
-export function useRecipe<Key extends keyof Recipes>(
-  key: Key,
-  own: React.Context<Recipes[Key] | null>,
-  material: Recipes[Key],
-): Recipes[Key] {
+export function useRecipe<Recipe extends object>(
+  key: keyof Recipes,
+  own: React.Context<Recipe | null>,
+  material: Recipe,
+): Recipe {
   const mine = React.useContext(own);
-  const shared = React.useContext(RecipesContext)[key];
+  // The recipe is typed by the component's own, and `Recipes` holds the same
+  // type under its key. Typed as `Recipes[Key]`, each call compares every
+  // recipe with every other, past what TypeScript holds as recipes are added.
+  const shared = React.useContext(RecipesContext)[key] as unknown as Recipe | undefined;
   return mine ?? shared ?? material;
 }

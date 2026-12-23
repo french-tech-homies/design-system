@@ -530,12 +530,14 @@ export const pressMotion = {
     "duration-[var(--md3-duration-short-4),var(--md3-duration-short-2)]",
     dip,
   ),
-  colors: classes(
+  /** The transition of a control that moves its colours, without the dip, which
+      is a value of its recipe. */
+  colorsTime: classes(
     "transition-[color,background-color,border-color,scale] motion-reduce:transition-none ease-standard",
     "duration-[var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
-    dip,
   ),
-  /** The dip without a transition, for a button: `bounceMotion` times it. */
+  /** The dip without a transition, for a control that times it apart: by
+      `bounceMotion`, or by `colorsTime`. */
   dip,
   /** For a control that moves nothing else. */
   alone: classes(
