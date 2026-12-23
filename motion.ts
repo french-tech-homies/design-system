@@ -19,7 +19,9 @@ import {
  * dips while it is pressed. The rule every part follows is `DESIGN.md`,
  * "Motion".
  *
- * What leaves animates out too: a closed snackbar and a cleared badge.
+ * What leaves animates out too: a closed snackbar, a cleared badge and the
+ * items of a closed FAB menu, which also come in one after another as its FAB
+ * turns into the close button.
  *
  * It is all CSS transitions, an overlay's on React Aria's `data-entering` and
  * `data-exiting`, which also keep it mounted until its exit has played. Every
@@ -28,7 +30,7 @@ import {
  *
  * What this file holds, in order: which control opened a dialog, the layer
  * and the measures of the morph, what stays on the page until it has left, the
- * classes the overlays share, the press's, and the swipe.
+ * classes the overlays share, the press's, the FAB menu's, and the swipe.
  */
 
 const classes = (...parts: string[]) => parts.join(" ");
@@ -269,9 +271,14 @@ export function MorphLayer({
 
 /** Settles once the transitions `el` has just started are over, or undefined
     where it started none: under reduced motion, where it is not drawn, and in
-    a jsdom, which has no `getAnimations`. What leaves is then gone at once. */
-export function transitionsEnd(el: Element | null) {
-  const running = (el?.getAnimations?.() ?? []).filter(
+    a jsdom, which has no `getAnimations`. What leaves is then gone at once.
+    `subtree`: those of everything in `el` too, where its parts leave one after
+    another. */
+export function transitionsEnd(
+  el: Element | null,
+  options?: { subtree?: boolean },
+) {
+  const running = (el?.getAnimations?.(options) ?? []).filter(
     // A project's own endless animation would hold it for ever.
     (animation) => "transitionProperty" in animation,
   );
@@ -295,22 +302,34 @@ export function transitionsEnd(el: Element | null) {
  * in the same render: it would differ at each and never settle. Call it in
  * the component that draws the element, not in one React Aria reads its
  * collection from.
+ *
+ * With `subtree`, the element is a list whose parts leave one after another,
+ * and it waits for them all.
  */
-export function useLeaving<T>(now: T | undefined) {
+export function useLeaving<T, E extends HTMLElement = HTMLSpanElement>(
+  now: T | undefined,
+  { subtree = false }: { subtree?: boolean } = {},
+) {
   const [last, setLast] = useState(now);
   if (now !== undefined && !Object.is(now, last)) setLast(now);
   const isLeaving = now === undefined && last !== undefined;
-  const ref = useRef<HTMLSpanElement>(null);
+  const ref = useRef<E>(null);
 
   useLayoutEffect(() => {
     if (!isLeaving) return;
-    // Where a value came back meanwhile this takes nothing away: the render
-    // above keeps it again.
-    const drop = () => setLast(undefined);
-    const end = transitionsEnd(ref.current);
+    // An exit cut short by a value that came back takes nothing away, nor does
+    // it end the next one.
+    let isSuperseded = false;
+    const drop = () => {
+      if (!isSuperseded) setLast(undefined);
+    };
+    const end = transitionsEnd(ref.current, { subtree });
     if (end) void end.then(drop);
     else drop();
-  }, [isLeaving]);
+    return () => {
+      isSuperseded = true;
+    };
+  }, [isLeaving, subtree]);
 
   return {
     shown: now ?? last,
@@ -559,6 +578,41 @@ export const pressArea = {
   /** `own`'s `::before` alone, for a control whose dip, and the growth that
       answers it (`target`), are a value of its recipe. */
   box,
+};
+
+/* ---- the FAB menu ------------------------------------------------------ */
+
+/**
+ * A FAB menu's own moves, each the control's whole transition, its dip
+ * included: they stand in for `pressMotion`, and take `pressArea` beside them.
+ *
+ * - `fab`: the FAB turns into the close button and back. Its size and its
+ *   corners bounce.
+ * - `item`: an item comes up from one height below its place and leaves the
+ *   same way, on one transition, so that a menu reopened half-way turns round
+ *   where it is. It waits for its turn: `short-2` times `--fab-menu-rank`,
+ *   from 0 for the item nearest the FAB to 1 for the furthest, so that the
+ *   whole ends at 350 ms however many there are.
+ * - `itemStart`: where an item comes from. Left out of a menu that is open
+ *   from the start, which then does not play.
+ */
+export const fabMenuMotion = {
+  fab: classes(
+    "transition-[width,height,border-radius,box-shadow,scale] motion-reduce:transition-none",
+    "duration-[var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+    "ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard)]",
+    dip,
+  ),
+  item: classes(
+    "transition-[translate,opacity,box-shadow,scale] motion-reduce:transition-none",
+    "duration-[var(--md3-duration-medium-1),var(--md3-duration-short-3),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+    "ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard)]",
+    "delay-[calc(var(--md3-duration-short-2)*var(--fab-menu-rank)),calc(var(--md3-duration-short-2)*var(--fab-menu-rank)),0s,0s]",
+    "motion-safe:data-exiting:translate-y-full motion-safe:data-exiting:opacity-0",
+    dip,
+  ),
+  itemStart:
+    "motion-safe:starting:translate-y-full motion-safe:starting:opacity-0",
 };
 
 /* ---- the swipe --------------------------------------------------------- */
