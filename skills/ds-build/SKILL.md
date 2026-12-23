@@ -361,17 +361,25 @@ departure that `## Where we differ from Material` does not name.
 
 **A component with a recipe is restyled through it.** A component that
 exports `extend<Name>Recipe` has one: look for it in the component's file,
-never in a list, since each release opens more. Today `Button` and
-`IconButton` have one: a shape or a variant of the project's, another default,
-a pressed shape or none, and the dip under a press are values the project adds
-with `extendButtonRecipe` and `extendIconButtonRecipe` in a file of its own,
-all given once at the root by `RecipesProvider`
+never in a list, since each release opens more. Today `Button`,
+`IconButton` and the fields have one: a shape or a variant of the project's,
+another default, a pressed shape or none, and the dip under a press are values
+the project adds with `extendButtonRecipe`, `extendIconButtonRecipe` and
+`extendFieldRecipe` in a file of its own, all given once at the root by `RecipesProvider`
 (`<kit>/recipes-provider.tsx`). Never copy the component for its look, and never
 write the same classes on every instance. Use the names the project's recipe
 has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
 it lacks is an error in the console. How a recipe is written: the `ds-identity`
 skill, "What tokens cannot say", and the comment on each component's
 `extend<Name>Recipe`.
+
+**Every field's box is one recipe**, `extendFieldRecipe`
+(`<kit>/components/field-recipe.ts`), given as `field`: `TextField`,
+`NumberField`, `PhoneField`, `Select`, `ComboBox` and the date and time
+pickers. Restyle it once, never field by field; one field that differs is a
+rule of it (`{ component: "select", class: … }`). What a component draws beside
+the box (a select's menu, the calendar) has a recipe of its own, in the
+component's file, as `ImageField`, `DropZone` and the search have.
 
 One rule: **an edit of a kit file is allowed, priced and rarely needed.**
 
@@ -388,7 +396,7 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   `className` on the component, a class on one of its
   named parts through `classNames` (on a component whose doc comment lists
   its parts: `Tooltip`, `Card`, `Carousel` and `CarouselItem`, `Table`'s
-  `Column` and `Cell`, `IconButton`;
+  `Column` and `Cell`, `IconButton`, the fields, `ImageField`, the search;
   a part's name is a prop, and a release that renames one lists it as a
   break), a wrapper component in the project, a new component beside the
   kit. Edit a kit file last, and write
@@ -401,16 +409,17 @@ and the project's identity lives in the first two.
 | Layer             | Files                                                                                         | The project may                                              | A kit update                                                  |
 | :---------------- | :-------------------------------------------------------------------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------------ |
 | **Tokens**        | the project's `DESIGN.md` and its generated `theme/`                                          | change anything, through `DESIGN.md` (the `ds-identity` skill) | never touches them                                            |
-| **Style modules** | `<kit>/components/field-styles.ts`, the field container behind every text-like field          | edit the file                                                | replaces it, keeping slot and variant names; the edit is put back by hand |
+| **Style modules** | `<kit>/components/field-styles.ts`, the field container behind every text-like field          | extend it as a recipe (`extendFieldRecipe`), or edit the file for its anatomy | replaces it, keeping slot and variant names; the edit is put back by hand |
 | **Behaviour**     | every other kit file: the components, `<kit>/utils.ts`, `<kit>/render-props.ts`, `<kit>/motion.ts`, `<kit>/glide.tsx`, `<kit>/recipe.ts`, `<kit>/recipes-provider.tsx`, `<kit>/icons.tsx` | edit a file, at the price above                              | replaces them, with Material's and accessibility's fixes, keeping no name; the edit is put back by hand |
 
 - **A token change is free.** Colours, type, corners, elevation, motion,
   state opacities, dark mode and the component tokens all come from
   `DESIGN.md`. If a look can be
   reached there, reach it there.
-- **A style-module edit costs one merge per update.** Edit
-  `<kit>/components/field-styles.ts` when the field anatomy itself must change
-  (stacked labels instead of floating ones). Its slot and variant names are
+- **A style-module edit costs one merge per update.** A field's shape, colours,
+  lines and default are a recipe's, and free. Edit
+  `<kit>/components/field-styles.ts` only when the field anatomy itself must
+  change (stacked labels instead of floating ones). Its slot and variant names are
   kept across updates; what a slot contains may change. An update replaces
   the file, and the project's edit is put back by hand from the diff.
 - **An edit of any other kit file costs one merge per file per update**, and
