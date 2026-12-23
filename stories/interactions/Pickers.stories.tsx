@@ -13,7 +13,7 @@ import { TimePicker } from "@french-tech-homies/design-system/components/TimePic
 // from Google Fonts while the story runs: its screenshot is drawn offline.
 import michroma from "@fontsource/michroma/files/michroma-latin-400-normal.woff2?url";
 
-import { arrived } from "./motion-reading";
+import { arrived, departed } from "./motion-reading";
 
 /**
  * Behaviour tests for the date and time pickers. Every story has a `play`
@@ -505,6 +505,7 @@ export const RangeScrollsBack: Story = {
       start: parseDate("2026-01-08"),
       end: parseDate("2026-01-13"),
     });
+    await departed();
   },
 };
 
@@ -565,6 +566,7 @@ export const RangeGrowsFromItsWindow: Story = {
       start: parseDate("2027-06-10"),
       end: parseDate("2027-06-12"),
     });
+    await departed();
   },
 };
 
@@ -749,6 +751,7 @@ export const TimePeriod: Story = {
     await userEvent.click(within(group).getByRole("radio", { name: "PM" }));
     await userEvent.click(within(dialog).getByRole("button", { name: "OK" }));
     await expect(args.onChange).toHaveBeenCalledWith(new Time(19, 30));
+    await departed();
   },
 };
 
@@ -772,6 +775,7 @@ export const Time24h: Story = {
     await userEvent.keyboard("{Enter}");
     await userEvent.click(within(dialog).getByRole("button", { name: "OK" }));
     await expect(args.onChange).toHaveBeenCalledWith(new Time(13, 0));
+    await departed();
   },
 };
 

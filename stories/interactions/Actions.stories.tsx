@@ -23,6 +23,8 @@ import {
   TableHeader,
 } from "@french-tech-homies/design-system/components/Table";
 
+import { departed } from "./motion-reading";
+
 /**
  * Behaviour tests for the action components. See
  * `stories/interactions/Fields.stories.tsx` for why these live apart from the
@@ -741,6 +743,7 @@ export const SplitButtonKeyboard: Story = {
     );
     await userEvent.keyboard("{Enter}");
     await expect(later).toHaveBeenCalledTimes(1);
+    await departed();
   },
 };
 
