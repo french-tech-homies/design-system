@@ -722,6 +722,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -747,6 +749,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/glide",
         "@ds/icons",
         "@ds/render-props",
@@ -855,6 +859,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/glide",
         "@ds/render-props",
         "@ds/icons",
@@ -917,6 +923,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/render-props",
         "@ds/license"
@@ -1000,6 +1008,8 @@
       "description": "Round person picture with an initials fallback when the image is missing or fails, sized by `size`.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/license"
       ],
@@ -1051,6 +1061,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/glide",
         "@ds/render-props",
         "@ds/icons",
@@ -1111,6 +1123,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/menu-item",
         "@ds/license"
@@ -1195,6 +1209,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/license"
       ],
@@ -1244,6 +1260,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/render-props",
         "@ds/license"
@@ -1271,6 +1289,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/icon-button",
@@ -1300,6 +1320,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/icon-button",
@@ -1329,6 +1351,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/typography",
         "@ds/license"
@@ -1356,6 +1380,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/license"
       ],
@@ -1382,6 +1408,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -1412,6 +1440,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -1440,6 +1470,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/state-layer",
@@ -1495,6 +1527,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
@@ -1551,6 +1585,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/state-layer",
@@ -1581,6 +1617,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/state-layer",
@@ -1742,6 +1780,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
@@ -1796,6 +1836,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
