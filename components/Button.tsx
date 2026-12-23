@@ -17,6 +17,7 @@ import { useRecipe } from "../recipes-provider";
 import { announce, focusRing, tv } from "../utils";
 import { type IconComponent, SpinnerIcon } from "../icons";
 import { type ButtonSize, useButtonGroup } from "./ButtonGroup";
+import { useChosenLoadingIndicator } from "./loading-indicator-recipe";
 
 /**
  * Material's button, as a recipe: its parts (`slots`), and on each axis
@@ -470,7 +471,9 @@ type BaseButtonProps = {
    *  until it is false again. It stays in the tab order and keeps its look.
    *  That holds for a button; a link (`href`) and a toggle (`isToggle`)
    *  draw the spinner and still act. A form with one text field is still
-   *  submitted by Enter in that field: guard `onSubmit` there. */
+   *  submitted by Enter in that field: guard `onSubmit` there.
+   *  The spinner is a round arc, or the shapes the project chose for its
+   *  loading indicator (`extendLoadingIndicatorRecipe`). */
   isLoading?: boolean;
   /** What a screen reader hears when the button starts loading while it
    *  holds the focus: "Loading" by default. Say what is happening
@@ -597,6 +600,11 @@ type ButtonComponent = {
  * router's own link takes its place (`ButtonLinkProps`). What only a button
  * takes (`type`, the `form*` props, `isPending`) stays off the link.
  *
+ * Loading (`isLoading`), it draws a round arc in the icon's place, or, where
+ * `RecipesProvider` or `LoadingIndicatorRecipeContext` gives a loading
+ * indicator recipe, that project's shapes, at the icon's size and in the
+ * content's colour. No `LoadingIndicator` is placed in it by hand.
+ *
  * In a `ButtonGroup` it takes the group's size where it sets none, and the
  * group's corners and pressed width.
  *
@@ -688,6 +696,7 @@ function ButtonContent({
 }: ContentProps) {
   const recipe = useButtonRecipe();
   const { stateLayer, content, icon, label } = recipe(styleProps);
+  const chosen = useChosenLoadingIndicator();
   const iconSize = isFab ? 24 : iconSizes[size];
   const hasLabel = isExtendedFab || (!isFab && children !== undefined);
   return (
@@ -697,12 +706,17 @@ function ButtonContent({
         {isLoading ? (
           // Named for the motion rule: one of the four parts that may repeat.
           <span data-slot="button-spinner" className="inline-flex shrink-0">
-            <SpinnerIcon
-              className={icon({
-                className: `animate-spin motion-reduce:animate-none ${classNames?.icon ?? ""}`,
-              })}
-              size={iconSize}
-            />
+            {chosen ? (
+              // The project's shapes turn by themselves.
+              chosen.draw({ size: iconSize, className: icon({ className: classNames?.icon }) })
+            ) : (
+              <SpinnerIcon
+                className={icon({
+                  className: `animate-spin motion-reduce:animate-none ${classNames?.icon ?? ""}`,
+                })}
+                size={iconSize}
+              />
+            )}
           </span>
         ) : (
           Icon && (

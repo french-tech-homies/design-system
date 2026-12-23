@@ -379,7 +379,7 @@ const components = [
       "Filled, tonal, outlined, text, elevated and FAB variants, in Material's five sizes and two shapes, optionally toggleable.",
     files: [file("components/Button.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "button-group"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "button-group", "loading-indicator-recipe"],
   }),
   item({
     name: "button-group",
@@ -769,13 +769,22 @@ const components = [
     deps: ["utils", "render-props"],
   }),
   item({
+    name: "loading-indicator-recipe",
+    type: "registry:lib",
+    title: "Loading indicator recipe",
+    description:
+      "The client half of the loading indicator's recipe, with none of its outlines: the shapes' names, the recipe's type, its context, the provider's key `loadingIndicator`, and the hook a loading button draws the project's shapes by.",
+    files: [file("components/loading-indicator-recipe.ts", "registry:lib")],
+    deps: ["recipes-provider"],
+  }),
+  item({
     name: "loading-indicator",
     title: "Loading indicator",
     description:
       "Material 3 Expressive loading indicator on React Aria ProgressBar, always indeterminate: a looping morph through seven Material shapes, or through those a project chooses among them, default or contained, 24–240dp. Carries its own keyframes; no animation library.",
     files: [file("components/LoadingIndicator.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "recipe", "recipes-provider", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props", "loading-indicator-recipe"],
   }),
   item({
     name: "meter",

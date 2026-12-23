@@ -9,6 +9,13 @@ const reactHooksRecommended =
   reactHooks.configs?.["recommended-latest"] ??
   reactHooks.configs?.recommended;
 
+// Motion is taken from `glide.tsx`, which loads it, times it by the theme and stills it under
+// reduced motion. A later block replaces this rule's options whole, so each one names it.
+const motionFromGlide = {
+  regex: "^(motion|framer-motion)(/|$)",
+  message: "Take Motion from glide.tsx.",
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -59,8 +66,6 @@ export default tseslint.config(
     },
   },
   {
-    // Motion is taken from `glide.tsx`, which loads it, times it by the theme
-    // and stills it under reduced motion.
     files: [
       "components/**",
       "primitives/**",
@@ -70,13 +75,22 @@ export default tseslint.config(
     ],
     ignores: ["glide.tsx", "glide-features.ts"],
     rules: {
+      "no-restricted-imports": ["error", { patterns: [motionFromGlide] }],
+    },
+  },
+  {
+    // A button draws the project's shapes through its recipe: importing them would put their
+    // outlines in every bundle that holds a button.
+    files: ["components/Button.tsx", "components/loading-indicator-recipe.ts"],
+    rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
+            motionFromGlide,
             {
-              regex: "^(motion|framer-motion)(/|$)",
-              message: "Take Motion from glide.tsx.",
+              regex: "/LoadingIndicator(\\.tsx)?$",
+              message: "Draw the recipe useChosenLoadingIndicator() gives: this file holds no outline.",
             },
           ],
         },
