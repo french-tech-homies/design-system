@@ -37,8 +37,9 @@ update ever writes over.
 you want**: "yellow and violet on a warm dark ground, with cut corners". The
 skills the install brings teach it the kit, so it can fill in the identity
 for you: the colours and type go into your `DESIGN.md`, and the theme is
-generated from it. (Here the cut corners are a class on each part; shape is
-getting its own place in the identity.)
+generated from it, and a button's shape, variants and defaults go into a
+recipe of your own ([theming](docs/theming.md)). (On the cards and the tag
+here the cut corners are still a class on each part; their recipes come next.)
 
 ## Quick start
 
@@ -98,7 +99,7 @@ Then point the two theme imports at `theme/` instead:
 `@import "../theme/theme.css";` and `@import "../theme/theme.v4.css";`.
 
 Or open your coding agent in the project and ask for a look ("make it look
-like cyberpunk"): the `ds-theme` skill the install brought does those steps,
+like cyberpunk"): the `ds-identity` skill the install brought does those steps,
 and reads the generator's warnings. The install never writes the project's
 `DESIGN.md` or its `theme/` folder, so no update puts the kit's default back
 over them.
@@ -115,9 +116,11 @@ over them.
 - **One `DESIGN.md` for the look**, in [Google Labs'
   format](https://github.com/google-labs-code/design.md): both colour
   schemes, the type scale and the corners are generated from it.
-- **Made for coding agents.** The install brings three skills (`ds-theme`,
-  `ds-build`, `ds-spec`): "make it look like cyberpunk" is a request your
-  agent can carry out.
+- **Made for coding agents.** The install brings four skills, one for
+  each thing an agent does with the kit: `ds-identity` (make it look like
+  your product), `ds-build` (build screens), `ds-spec` (read what Material
+  says) and `ds-update` (take a new release). "Make it look like cyberpunk"
+  is a request your agent can carry out.
 - **Every story is a test**: rendered in Chromium, played, checked by axe
   and compared to its screenshot, under two themes.
 

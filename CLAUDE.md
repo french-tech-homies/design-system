@@ -49,7 +49,7 @@ are its own is listed once: `README.md`, "The kit's own".
 - `screenshots/`: every story's committed baseline,
   `<preset>/<story-id>.<theme>.png`, four a story, compared by the story
   tests inside the Playwright image (`.storybook/screenshot.setup.ts`).
-- `skills/`: what a project's agent reads (`ds-theme`, `ds-build`,
+- `skills/`: what a project's agent reads (`ds-identity`, `ds-build`,
   `ds-spec`).
 - `scripts/`: the registry build and its five rule checks, the publish
   decision (`decide-publish.mjs`) and the release from labels
