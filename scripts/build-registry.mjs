@@ -712,6 +712,8 @@ const components = [
     dependencies: [RAC],
     deps: [
       "utils",
+      "recipe",
+      "recipes-provider",
       "motion",
       "icons",
       "state-layer",
