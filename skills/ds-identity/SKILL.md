@@ -103,9 +103,10 @@ matter and one CSS block.
   as it closes; `medium-1` times the tabs' indicator, `short-2` a press and a
   tab's old content, or a calendar's old month or view, as it leaves, then
   `short-4` the new one; `medium-3` times the bounce of a few small parts (a
-  button's corners, the switch): keep every
-  duration a component uses at 350 ms or less, `short-2` and `short-4` together
-  too, and every easing free of overshoot but
+  button's corners, the switch), and `medium-1` each item of a FAB menu, the
+  last after a wait of `short-2`: keep every duration a component uses at
+  350 ms or less, `short-2` with `short-4` and `short-2` with `medium-1`
+  together too, and every easing free of overshoot but
   `--md-sys-motion-easing-expressive-fast-spatial`, the bounce itself. A look
   that wants no bounce writes a flat curve there
   (`cubic-bezier(0.4, 0, 0.2, 1)`) and edits no component. That

@@ -94,7 +94,8 @@ Other scales, one utility family each:
   "Motion": a change moves once, from its cause, for at most 350 ms with its
   delay, with no loop; under reduced motion everything is drawn at once. Only
   the small parts it names may overshoot, in their corners, widths and
-  positions, on `ease-expressive-fast-spatial` over `medium-3`: such a part
+  positions, on `ease-expressive-fast-spatial` over `medium-3` (a FAB menu's
+  items, which wait their turn, over `medium-1`): such a part
   names each bouncing property in its transition, never `all`, and gives its
   colours and opacity another curve. So **every
   `transition*` class carries `motion-reduce:transition-none`**, under the same
