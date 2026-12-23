@@ -461,9 +461,9 @@ const components = [
     name: "tag",
     title: "Tag",
     description:
-      "Static label on a colour-role container (tonal / filled / outlined × neutral / primary / secondary / tertiary / error) — order numbers, plans, statuses. Server-safe.",
+      "Static label on a colour-role container (tonal / filled / outlined × neutral / primary / secondary / tertiary / error) — order numbers, plans, statuses.",
     files: [file("components/Tag.tsx")],
-    deps: ["utils", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "link",

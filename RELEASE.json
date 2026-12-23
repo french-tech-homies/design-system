@@ -238,8 +238,8 @@
       "loose": "69351747d6fc230f2f97491debbb71873713150ef01d73b0eb814a2b5044f967"
     },
     "components/Tag.tsx": {
-      "exact": "c4cf1ebafe1b00690c2715d9a431a165e168a8dcd670ea6fad92ef0fabaaf501",
-      "loose": "69c93a546a50b4272afe484762a6de91f20bee4f59f97fd89329970ca06c5ddf"
+      "exact": "1f9414fc15fddbc940e65179de5bcf2150ba7b23d098de40fdb87dd42b76933d",
+      "loose": "fd0c1eed54b8cc976bb72b4315a06c79dc7e70f641c8ccd7c99af12ea8dc1c97"
     },
     "components/TextField.tsx": {
       "exact": "e83662fde4a6c80860ce1ae572cbd76097144763c9be411a8ec1fb9037e27211",
