@@ -283,7 +283,15 @@ export const MotionOffOrItsOwnCurve: Story = {
         }
       };
       await expectGoneAtOnce(() => userEvent.keyboard("{Escape}"));
-      await expectGoneAtOnce(() => userEvent.click(partsOf(menu, "item")[1]!));
+      // Pressed for a while, so that the item's state layer and its dip have
+      // something to fade from as the press that closes the menu ends.
+      await expectGoneAtOnce(async () => {
+        const item = partsOf(menu, "item")[1]!;
+        const user = userEvent.setup();
+        await user.pointer({ keys: "[MouseLeft>]", target: item });
+        await waitFor(() => expect(style(item).scale).toBe("0.97"));
+        await user.pointer({ keys: "[/MouseLeft]", target: item });
+      });
     });
 
     await step("its own curve, on Material's times", async () => {
