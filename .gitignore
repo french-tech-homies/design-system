@@ -9,3 +9,5 @@ node_modules/
 /_site/
 # the actual and diff images of a failed screenshot comparison
 /.vitest-attachments/
+# Vitest's own artifact folder
+/.vitest/
