@@ -211,6 +211,10 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     the content slides the way the person went. The old panel stays on the
     page, inert, for 100 ms: a test that reads a panel by its text waits for
     the old one to go.
+  - **A date picker moves by itself**: its months slide the way the person
+    went, and its year grid and menus fade in. The old month or view stays on
+    the page, inert, for 100 ms: a test finds a day or a year by its role,
+    which skips it, or waits for it to go.
   - **A closed FAB menu's items leave one after another**, and stay on the
     page for up to 350 ms, inert: a test that closes the menu waits for them
     to go.

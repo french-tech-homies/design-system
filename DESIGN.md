@@ -129,6 +129,13 @@ that way in 200 ms (`short-4`, `standard-decelerate`). Right-to-left, both are
 mirrored. What is below the tabs does not jump, and nothing plays on first
 render.
 
+A date picker's months slide as a tab's content does: the old days 12 px
+against the way the person went, then the new ones from that way, in the same
+times and mirrored right-to-left. The weekdays stay. Another view of the
+calendar (the year grid, the docked month and year menus) only fades: the old
+one out in `short-2`, then the new one in, in `short-4`. A range picker's
+months scroll.
+
 A compact control (a button, an icon button, a FAB, a FAB menu's item, a chip,
 a split button's half, a segment) dips to 97 % while it is pressed, in 100 ms
 (`short-2`, `standard`), together with its state layer, and stays dipped while
@@ -157,7 +164,8 @@ Where this departs from Material:
 - **A basic dialog grows from its control.** Material gives that to a
   full-screen dialog and to a sheet (a container transform), and a basic
   dialog a plain enter and exit.
-- **A tab's content fades as it slides.** Material slides it without a fade.
+- **A tab's content and a calendar's month fade as they slide.** Material
+  slides them without a fade.
 - **A pressed control dips.** Material changes its state layer, its corners and
   a standard group's widths, and scales nothing.
 - **Only small parts bounce.** Material's expressive scheme springs larger
