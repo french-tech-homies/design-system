@@ -550,7 +550,7 @@ const components = [
       "React Aria GridList collection with MD3 state layers on items.",
     files: [file("components/GridList.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "glide", "render-props", "icons", "icon-button"],
+    deps: ["utils", "recipe", "recipes-provider", "glide", "render-props", "icons", "icon-button"],
   }),
   item({
     name: "menu-item",
