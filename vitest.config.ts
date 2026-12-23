@@ -114,6 +114,10 @@ export default defineConfig({
     // the browser pool reads it off the project's own config, so a
     // `--maxWorkers` flag silently leaves the run unbounded.
     fileParallelism: false,
+    // Storybook's add-on turns the test server's file writing off unless this
+    // file sets it, and a failed comparison then ends in "Couldn't write file
+    // to fs" and leaves no actual or diff picture.
+    api: { allowWrite: true },
     // Every story's screenshot, after it played and passed axe. Compared only
     // inside the Playwright image (`MD3_SCREENSHOTS`), where the baselines
     // were made: see `.storybook/screenshot.setup.ts`. An array, never a
