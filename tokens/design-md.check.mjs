@@ -967,12 +967,12 @@ test("a value the block leaves out is the kit's own, not what the theme file hel
   }
 });
 
-test("a file with no reference block gets the kit's 27 values, and they are the committed ones", () => {
+test("a file with no reference block gets the kit's 28 values, and they are the committed ones", () => {
   const { theme, themeV4Css, warnings } = generateTheme(seedOnly, kitV4);
   assert.deepEqual(warnings, []);
   assert.deepEqual(theme.reference.values, REFERENCE_DEFAULTS);
   assert.deepEqual(theme.reference.written, []);
-  assert.equal(Object.keys(REFERENCE_DEFAULTS).length, 27);
+  assert.equal(Object.keys(REFERENCE_DEFAULTS).length, 28);
   // Type and corners aside, the kit's theme.v4.css is written with the defaults.
   assert.equal(applyThemeV4(kitV4, deriveTheme(project)).css, kitV4);
   // The dark choice is read, never declared in the theme.

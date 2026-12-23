@@ -1808,8 +1808,8 @@ export const EntrancesTakeTheirWrittenTime: Story = {
 
 /** What `.storybook/motion.setup.ts` asks of every story does refuse: too
     long, delayed too long, endless, overshooting, and moving under reduced
-    motion, a named exception included; and it does not pass a page it cannot
-    see. */
+    motion, a named exception included; it accepts a bounce only on a named
+    part's named property; and it does not pass a page it cannot see. */
 export const MotionReaderRefuses: Story = {
   render: () => <p className="text-on-surface">Read by the test.</p>,
   play: async ({ canvasElement }) => {
@@ -1842,6 +1842,17 @@ export const MotionReaderRefuses: Story = {
     );
     await expect(read("transition: opacity 300ms")).toEqual([]);
     await expect(read(endless, "skeleton")).toEqual([]);
+
+    // A bounce is accepted by part and by property, within the same 350 ms.
+    const bounce = (what: string, time = "350ms") =>
+      `transition: ${what} ${time} cubic-bezier(0.42, 1.67, 0.21, 0.9)`;
+    await expect(read(bounce("border-radius"), "button")).toEqual([]);
+    await refused(read(bounce("border-radius"), "tab-indicator"), /overshoots/);
+    await refused(read(bounce("background-color"), "button"), /overshoots/);
+    await refused(read(bounce("all"), "button"), /overshoots/);
+    // The press dip.
+    await refused(read(bounce("scale"), "button"), /overshoots/);
+    await refused(read(bounce("border-radius", "400ms"), "button"), /400 ms/);
 
     await refused(
       read("transition: opacity 50ms", undefined, true),

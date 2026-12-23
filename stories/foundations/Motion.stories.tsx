@@ -41,6 +41,7 @@ const easingClass: Record<Easing, string> = {
   emphasized: "ease-emphasized",
   "emphasized-accelerate": "ease-emphasized-accelerate",
   "emphasized-decelerate": "ease-emphasized-decelerate",
+  "expressive-fast-spatial": "ease-expressive-fast-spatial",
 };
 
 const easingUse: Record<Easing, string> = {
@@ -50,6 +51,7 @@ const easingUse: Record<Easing, string> = {
   emphasized: "large layout changes",
   "emphasized-accelerate": "exit (modals, side sheets)",
   "emphasized-decelerate": "enter (modals, side sheets)",
+  "expressive-fast-spatial": "small parts that bounce, over medium-3",
 };
 
 function Row({
@@ -113,7 +115,7 @@ export const Durations: Story = {
   ),
 };
 
-/** Six easing curves, all at duration-long-2 (500 ms) so the shape shows. */
+/** Seven easing curves, all at duration-long-2 (500 ms) so the shape shows. */
 export const Easing: Story = {
   tags: ["no-motion-check"],
   parameters: {

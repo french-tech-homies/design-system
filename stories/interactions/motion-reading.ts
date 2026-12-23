@@ -2,8 +2,9 @@
  * Does anything on the page move longer than the kit's rule allows?
  *
  * The rule (`DESIGN.md`, "Motion"): a change moves once, from its cause;
- * nothing lasts past 350 ms with its delay, loops or overshoots, but the four
- * named exceptions; under reduced motion everything is drawn at once.
+ * nothing lasts past 350 ms with its delay, or loops, but the four parts that
+ * say "working"; nothing overshoots, but the named properties of a few small
+ * parts; under reduced motion everything is drawn at once.
  *
  * It is asked of what the browser computed, not of a class name and not of
  * the animations that happen to run: a transition no test plays is judged
@@ -29,6 +30,22 @@ const MAY_LOOP = [
   '[data-slot="skeleton"]',
   '[data-slot="button-spinner"]',
 ].join(",");
+
+/** What may pass its end and come back, by part (`data-slot`) and by property:
+    corners, widths and positions. `scale` is left out of every part a person
+    presses, since the press dip does not bounce. `padding-inline` is how a
+    standard group's pressed button widens. Whatever the curve: a project may
+    write its own. */
+const MAY_BOUNCE: Record<string, readonly string[]> = {
+  button: ["border-radius", "width", "padding-inline"],
+  "icon-button": ["border-radius", "width", "padding-inline"],
+  "switch-target": ["left", "translate"],
+  "switch-handle": ["width", "height"],
+  "fab-menu-fab": ["border-radius", "width", "height"],
+  "fab-menu-item": ["border-radius", "width", "translate"],
+  "bottom-navigation-indicator": ["width", "scale"],
+  chip: ["translate"],
+};
 
 /** Storybook's own screens (its loader, its error page), hidden in the page. */
 const STORYBOOKS_OWN = 'body > [class^="sb-"]';
@@ -56,16 +73,29 @@ function overshoots(easing: string) {
 }
 
 /** What is wrong with how `style` moves, the first thing met, or nothing: one
-    utility times ten properties at once, and one line says it. */
-function judge(style: CSSStyleDeclaration, mayLoop: boolean, reduced: boolean) {
+    utility times ten properties at once, and one line says it. A transition
+    of a property in `mayBounce` may overshoot; an animation never may, since
+    its style does not say what it moves. */
+function judge(
+  style: CSSStyleDeclaration,
+  mayLoop: boolean,
+  mayBounce: readonly string[],
+  reduced: boolean,
+) {
   const wrong: string[] = [];
-  const one = (what: string, time: number, easing: string, loops: boolean) => {
+  const one = (
+    what: string,
+    time: number,
+    easing: string,
+    { loops = false, bounces = false },
+  ) => {
     if (time <= 0) return;
     if (reduced) wrong.push(`${what} still moves under reduced motion`);
     else if (mayLoop) return;
     else if (loops) wrong.push(`${what} repeats`);
     else if (time > LONGEST_MS) wrong.push(`${what} lasts ${Math.round(time)} ms`);
-    else if (overshoots(easing)) wrong.push(`${what} overshoots`);
+    else if (!bounces && overshoots(easing))
+      wrong.push(`${what} overshoots`);
   };
 
   const properties = list(style.transitionProperty);
@@ -78,7 +108,7 @@ function judge(style: CSSStyleDeclaration, mayLoop: boolean, reduced: boolean) {
       `the transition of ${property}`,
       at(durations, i) + at(delays, i),
       at(easings, i),
-      false,
+      { bounces: mayBounce.includes(property) },
     );
   });
 
@@ -95,7 +125,7 @@ function judge(style: CSSStyleDeclaration, mayLoop: boolean, reduced: boolean) {
       `the animation ${name}`,
       at(lengths, i) * count + at(waits, i),
       at(curves, i),
-      count > 1,
+      { loops: count > 1 },
     );
   });
   return wrong.slice(0, 1);
@@ -113,7 +143,7 @@ function expectToSee(reduced: boolean) {
   el.style.transition = "opacity 400ms";
   document.body.append(el);
   try {
-    if (!judge(getComputedStyle(el), false, reduced).length)
+    if (!judge(getComputedStyle(el), false, [], reduced).length)
       throw new Error(
         "the motion reader sees no transition on this page: a style sheet stops them all, Storybook's perhaps",
       );
@@ -135,10 +165,17 @@ export function motionMisses(
   const misses = new Set<string>();
   const read = (el: Element, state = "") => {
     const mayLoop = el.closest(MAY_LOOP) !== null;
+    // The part's own, and neither its children's nor its pseudo-elements'.
+    const mayBounce = MAY_BOUNCE[el.getAttribute("data-slot") ?? ""] ?? [];
     for (const pseudo of [undefined, "::before", "::after"]) {
       const style = getComputedStyle(el, pseudo);
       if (pseudo && style.content === "none") continue;
-      for (const wrong of judge(style, mayLoop, reduced))
+      for (const wrong of judge(
+        style,
+        mayLoop,
+        pseudo ? [] : mayBounce,
+        reduced,
+      ))
         misses.add(
           `${describeControl(el)}${pseudo ?? ""}${state}: ${wrong} (class "${(el.getAttribute("class") ?? "").slice(0, 80)}")`,
         );

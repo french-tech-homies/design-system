@@ -134,7 +134,7 @@ and twice: as it is, and under `prefers-reduced-motion: reduce`. Read are the
 computed transition and animation of every element, of its `::before` and
 `::after`, and of what an overlay does as it leaves. A story fails, naming the
 element, on a change that lasts past 350 ms with its delay, that repeats or
-that overshoots, and on anything that would still move under reduced motion.
+that overshoots outside the parts below, and on anything that would still move under reduced motion.
 The rule is `DESIGN.md`, "Motion". Each read first proves that it can see, on
 a 400 ms transition of its own: a style sheet that stopped every transition
 would otherwise pass every story.
@@ -142,6 +142,11 @@ would otherwise pass every story.
 - **Four parts may repeat**, and are named by `data-slot` in the reader:
   `loading-indicator`, `progress-indicator` with no value, `skeleton` and
   `button-spinner`. Under reduced motion they are held to the rule as well.
+- **A few parts may bounce**, by `data-slot` and by property, in the reader's
+  `MAY_BOUNCE`: a button's corners, not its colour nor its press dip. The
+  exception is the element's own, not its children's or its `::before`'s, and
+  is for whatever curve the theme gives. `transition: all` and a keyframe
+  animation that overshoot are refused there too, and the 350 ms limit holds.
 - **A story that moves longer on purpose** carries the tag `no-motion-check`
   and its reason in `parameters.motion.reason`: the demonstrations of the
   duration tokens.

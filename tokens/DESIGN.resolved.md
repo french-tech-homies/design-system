@@ -203,7 +203,16 @@ writes no type at all gets Roboto from the generator.
 Every change a person causes moves once, from its cause. Nothing moves by
 itself.
 
-- **Short.** Nothing lasts past 350 ms with its delay, loops or overshoots.
+- **Short.** Nothing lasts past 350 ms with its delay, or loops. Nothing
+  overshoots but the small parts below.
+- **Small parts may bounce.** Buttons and the switch, the FAB menu, the bottom
+  navigation indicator, and chips making room may pass their end by about 9 %
+  and come back, on `expressive-fast-spatial` over 350 ms (`medium-3`). Only
+  corners, widths and positions bounce. Colour and opacity never do, nor does
+  the press dip, nor do dialogs, sheets, pop-ups, tabs, rail items, rows,
+  calendar months or a sheet let go after a swipe. A look that wants no bounce
+  writes a flat curve for `--md-sys-motion-easing-expressive-fast-spatial` in
+  its reference block, and edits no component: the Editorial preset does.
 - **Still when asked.** Under `prefers-reduced-motion: reduce` everything is
   drawn at once, fades included.
 - **Four exceptions, by name.** LoadingIndicator, the indeterminate
@@ -249,6 +258,8 @@ Where this departs from Material:
 - **A tab's content fades as it slides.** Material slides it without a fade.
 - **A pressed control dips.** Material changes its state layer, its corners and
   a standard group's widths, and scales nothing.
+- **Only small parts bounce.** Material's expressive scheme springs larger
+  parts too.
 - **Reduced motion drops the fades too.** Material keeps subtle ones.
 
 ## Reference CSS
@@ -284,6 +295,7 @@ the kit's own elevation, state layer opacities, easings and durations.
   --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
   --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-expressive-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
   --md3-duration-short-1: 50ms;
   --md3-duration-short-2: 100ms;
   --md3-duration-short-3: 150ms;
