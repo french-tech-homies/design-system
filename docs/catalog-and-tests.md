@@ -158,6 +158,14 @@ stopped every transition would otherwise pass every story.
   which hold the first and the last, and the furthest of what bounces. A press
   at the edge of each kind of control is read there half-way
   too.
+- **What Motion moves is not read there.** It writes one inline style after
+  another (`glide.tsx`), so nothing computed says how long it lasts. A
+  component that uses it has its own tests with
+  `stories/interactions/motion-moves.ts`: `movesOf(parts, act)` plays the act
+  on a clock the test holds and gives each part's path, peak, end and time, and
+  `movesMisses` lists what breaks the rule, an act that moved nothing included.
+  `MD3/Interactions/Chip motion` is the example, and proves that the reader
+  refuses.
 - **What a swipe does** to a bottom sheet and a navigation drawer is asked by
   `MD3/Interactions/Swipe`. Its pointer events are synthetic and carry
   written times, so a speed is exact. They cannot show the browser giving up

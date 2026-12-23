@@ -33,9 +33,9 @@ are its own is listed once: `README.md`, "The kit's own".
 ## Layout
 
 - `components/`, `primitives/`, `adapters/`, `icons.tsx`, `utils.ts`,
-  `render-props.ts`, `motion.ts`, `recipe.ts`, `recipes-provider.tsx`,
-  `index.ts`: the kit, as a project receives it. Imports between kit files are
-  relative.
+  `render-props.ts`, `motion.ts`, `glide.tsx`, `glide-features.ts`, `recipe.ts`,
+  `recipes-provider.tsx`, `index.ts`: the kit, as a project receives it. Imports
+  between kit files are relative, and only the two `glide` files import Motion.
 - `tokens/`: the theme (`theme.css`, `theme.v4.css`), the DESIGN.md
   derivation and generator (`design-md.mjs`, `generate-theme.mjs`), the
   shadcn bridge, the Editorial preset, the resolved snapshot.
