@@ -2,8 +2,27 @@
 
 - **No ripple.** MD3's press ripple is approximated by the state-layer
   opacity, with a dip to 97 % on the compact controls. Deliberate: it keeps
-  every control free of JS animation.
-- **No animation library.** Modal, ModalDialog, the modal sheets, the
+  every press free of JS animation.
+- **CSS moves the kit, and Motion only what changes place.** CSS animates what
+  an element looks like: a fade, a slide, a dip, a size. It cannot animate a
+  change of place in the layout, so when a chip was removed the others jumped.
+  That alone is Motion's (`motion`): in a `ChipGroup` or a `ChipSet` the chips
+  glide to their new place, and a removed one stays until it has faded. A
+  component takes Motion from `glide.tsx` and nowhere else, which lint holds.
+  - **What it costs.** Gzipped, without React: 11.6 kB with the first page that
+    draws a chip, the kit's own part of it included, and 41.3 kB loaded after
+    it, on demand. A page with no chip loads neither, where its bundler splits
+    by page. Until the second part is there chips work and do not glide.
+  - **A curve and not a spring.** Motion's springs would not read the theme,
+    and `DESIGN.md` promises that a look with a flat curve has no bounce
+    anywhere. So a glide takes the theme's bounce curve and its 350 ms, read
+    from the set's box as it starts. The price: a glide that a second change
+    interrupts goes on from where the chip is, without its speed.
+  - **Reduced motion** is read there too, by the `motion-safe:` classes that
+    carry the times. Motion's own setting would stop a move and keep a fade.
+  - **Only the place glides.** A chip that widens has its new width at once:
+    Motion would scale it, and stretch its text.
+- **Everything else moves by CSS.** Modal, ModalDialog, the modal sheets, the
   NavigationDrawer, Search and Tooltip move by CSS transitions on React Aria's
   `data-entering` / `data-exiting` states, their classes in `motion.ts`.
   Snackbar comes in by one from `@starting-style`, and what leaves of it and of

@@ -216,6 +216,13 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     destination's name already changed. A test finds a snackbar by its role or
     by `data-slot="snackbar"`; one that reads either by its text waits for it
     to go. Clear a badge by its value (no `badge`, or 0), and keep its host.
+  - **Chips make room by themselves** in a `ChipGroup` (filter chips) and a
+    `ChipSet` (input chips, a few assist chips): they glide when one is added,
+    removed or widens. Give the set its chips as direct children, each with a
+    `key`, and not a `div` or a fragment around them. A removed chip fades for
+    200 ms and is `inert` meanwhile: a test waits for it to go, and code that
+    looks for the next chip to focus passes over it
+    (`[data-slot=chip]:not([inert])`). Import nothing from `motion` for it.
   - **A compact control dips to 97 % while it is pressed** (a button, an icon
     button, a FAB, a chip, a segment), and while the menu it opened is open. A
     row, a table row, a menu item and a tab do not, and a button in a standard
@@ -381,7 +388,7 @@ and the project's identity lives in the first two.
 | :---------------- | :-------------------------------------------------------------------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------------ |
 | **Tokens**        | the project's `DESIGN.md` and its generated `theme/`                                          | change anything, through `DESIGN.md` (the `ds-identity` skill) | never touches them                                            |
 | **Style modules** | `<kit>/components/field-styles.ts`, the field container behind every text-like field          | edit the file                                                | replaces it, keeping slot and variant names; the edit is put back by hand |
-| **Behaviour**     | every other kit file: the components, `<kit>/utils.ts`, `<kit>/render-props.ts`, `<kit>/motion.ts`, `<kit>/icons.tsx` | edit a file, at the price above                              | replaces them, with Material's and accessibility's fixes, keeping no name; the edit is put back by hand |
+| **Behaviour**     | every other kit file: the components, `<kit>/utils.ts`, `<kit>/render-props.ts`, `<kit>/motion.ts`, `<kit>/glide.tsx`, `<kit>/icons.tsx` | edit a file, at the price above                              | replaces them, with Material's and accessibility's fixes, keeping no name; the edit is put back by hand |
 
 - **A token change is free.** Colours, type, corners, elevation, motion,
   state opacities, dark mode and the component tokens all come from

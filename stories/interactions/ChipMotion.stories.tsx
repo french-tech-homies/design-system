@@ -447,7 +447,7 @@ export const TheBounceScrollsNothing: Story = {
   render: () => (
     <Changing
       render={(names) => (
-        <div data-testid="box" className="w-fit overflow-x-auto p-2">
+        <div data-testid="box" className="w-fit overflow-x-auto">
           {filters(names)}
         </div>
       )}

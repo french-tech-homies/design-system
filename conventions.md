@@ -101,6 +101,12 @@ Other scales, one utility family each:
   there too, writes its outline's width in `--press-outline` beside its border
   class, and does not clip. The story tests read this from every story
   (`docs/catalog-and-tests.md`, "Motion").
+- What changes place in the layout, or leaves a list, is the one thing CSS
+  cannot move: it takes `GlideSet`, `GlideChildren` and `useGliding` from
+  `glide.tsx`, and its times as `motion-safe:` classes on the set's box, as
+  `glideBounce` does. Everything else is CSS. No other file imports `motion`
+  (lint refuses it), and each such move has a test of its frames, since the
+  check of every story cannot see it (`stories/interactions/motion-moves.ts`).
 - State: `state-opacity-{hover,focus,pressed,dragged}` (8/10/10/16 %, read from
   `--md-sys-state-*`); `opacity-38` disabled content, `/12` disabled
   containers. Never Tailwind's numeric `opacity-8` for a state layer — it
@@ -177,7 +183,7 @@ is invited to touch only the first two:
   shape's corners at rest, pressed and selected), so a project's value of the
   same name replaces Material's whole.
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
-  `motion.ts`, `icons.tsx`. An update replaces them and promises no name in them. An app's
+  `motion.ts`, `glide.tsx`, `glide-features.ts`, `icons.tsx`. An update replaces them and promises no name in them. An app's
   edit of one is allowed, priced and rarely needed; an app that needs
   different behaviour is better served by its own component on React Aria
   beside the kit.

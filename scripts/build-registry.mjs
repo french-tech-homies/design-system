@@ -320,6 +320,18 @@ const components = [
     files: [file("motion.ts", "registry:lib")],
   }),
   item({
+    name: "glide",
+    type: "registry:lib",
+    title: "Layout motion",
+    description:
+      "How what makes room glides and what is removed leaves, with Motion: its light form, its features loaded on demand, timed by the theme, and still under reduced motion (client-only).",
+    files: [
+      file("glide.tsx", "registry:lib"),
+      file("glide-features.ts", "registry:lib"),
+    ],
+    dependencies: ["motion"],
+  }),
+  item({
     name: "icons",
     type: "registry:lib",
     title: "Icon contract",
@@ -397,10 +409,11 @@ const components = [
   item({
     name: "chip",
     title: "Chip",
-    description: "Assist, filter and input chips.",
+    description:
+      "Assist, filter and input chips, and their sets, whose chips glide to make room for each other.",
     files: [file("components/Chip.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "typography"],
+    deps: ["utils", "motion", "glide", "icons", "typography"],
   }),
   item({
     name: "card",

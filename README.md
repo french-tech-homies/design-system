@@ -224,7 +224,7 @@ where every variant is drawn, in light and dark.
 | Communication | [`Badge`][badge], [`Divider`][divider], [`LoadingIndicator`][loading], [`ProgressIndicator`][progress], [`Snackbar`][snackbar], [`Tooltip`][tooltip] |
 | Containment | [`BottomSheet`][bottomsheet], [`Card`][card], [`Carousel`][carousel], [`Dialog`][dialog] and `ModalDialog`, [`DialogContent`][dialogcontent], [`GridList`][list], [`ListItem`][listitem], [`Modal`][modal], [`SideSheet`][sidesheet], [`Tabs`][tabs] |
 | Navigation | [`BottomNavigation`][bottomnav], [`Menu`][menu], [`MenuItem`][menuitem], [`NavigationDrawer`][drawer], [`NavigationRail`][rail], [`Search`][search], [`Toolbar`][toolbar], [`TopAppBar`][topappbar] |
-| Selection | [`Checkbox`][checkbox], [`Chip`][chip], [`DatePicker`][datepicker] and `DateRangePicker`, [`Radio`][radio], [`Select`][select], [`Slider`][slider], [`Switch`][switch], [`TimePicker`][timepicker] |
+| Selection | [`Checkbox`][checkbox], [`Chip`][chip], `ChipGroup` and `ChipSet`, [`DatePicker`][datepicker] and `DateRangePicker`, [`Radio`][radio], [`Select`][select], [`Slider`][slider], [`Switch`][switch], [`TimePicker`][timepicker] |
 | Text inputs | [`TextField`][textfield], [`ComboBox`][combobox], and the [react-hook-form adapter][form] |
 
 ### The kit's own
@@ -382,8 +382,8 @@ on, and an update of the kit never replaces it. What a block is:
   its answers, and what each item does to your CSS variables.
 - [The catalog and the tests](docs/catalog-and-tests.md): the hosted catalog,
   your own theme in it, every story a test, and the screenshot baselines.
-- [Design decisions worth knowing](docs/design-decisions.md): no ripple, no
-  animation library, the snackbar queue, focus, links, server components, and
+- [Design decisions worth knowing](docs/design-decisions.md): no ripple, where
+  Motion is used and what it costs, the snackbar queue, focus, links, server components, and
   more.
 - [Troubleshooting](docs/troubleshooting.md): the failures that are silent,
   and what to do about each.
