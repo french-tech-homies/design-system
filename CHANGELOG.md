@@ -43,6 +43,44 @@ before it stay as they were written.
 
 ## [Unreleased]
 
+## [0.14.0] — 2026-12-23
+
+### Action needed
+
+#### Button: a project gives its own shapes, variants and defaults through an exported recipe ([#112](https://github.com/french-tech-homies/design-system/pull/112))
+
+Nothing to do: Button looks and behaves as before. To give buttons a shape, variant or default of your own, see "A component's recipe" in `docs/theming.md`, or ask your agent, which has the `ds-identity` skill for it.
+
+#### components: ProgressIndicator offers Material's wavy form ([#115](https://github.com/french-tech-homies/design-system/pull/115))
+
+In a right-to-left page, the linear `ProgressIndicator` now fills from the right, in its default flat form too, as Material asks. If your project already mirrored it with a class or a wrapper of its own, remove that: the two would cancel out. A left-to-right page sees no change.
+
+#### skills: ds-theme is ds-identity, and ds-update takes a release ([#120](https://github.com/french-tech-homies/design-system/pull/120))
+
+The skill `ds-theme` is now `ds-identity`, and a fourth skill, `ds-update`, comes with the install. After the update:
+
+- delete the old folder, which an update does not remove: `rm -r .claude/skills/ds-theme`;
+- where the project names the skill (an agent's `skills:` list, a `CLAUDE.md`, a prompt), write `ds-identity`, and add `ds-update` where an agent takes kit updates;
+- a project that installed the skill alone by `@ds/theme-skill` asks for `@ds/identity-skill`.
+
+### Breaking
+
+- skills: ds-theme is ds-identity, and ds-update takes a release ([#120](https://github.com/french-tech-homies/design-system/pull/120))
+
+### Added
+
+- Button: a project gives its own shapes, variants and defaults through an exported recipe ([#112](https://github.com/french-tech-homies/design-system/pull/112))
+- components: ProgressIndicator offers Material's wavy form ([#115](https://github.com/french-tech-homies/design-system/pull/115))
+
+### Fixed
+
+- Button: a link button is drawn by your router's link through render ([#111](https://github.com/french-tech-homies/design-system/pull/111))
+
+### Docs
+
+- README: the kit in three layers (behaviour, philosophy, identity) ([#113](https://github.com/french-tech-homies/design-system/pull/113))
+- docs: The README's two pictures show an identity swapped ([#117](https://github.com/french-tech-homies/design-system/pull/117))
+
 ## [0.13.0] — 2026-12-22
 
 ### Action needed

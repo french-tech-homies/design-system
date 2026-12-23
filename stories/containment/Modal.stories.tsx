@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/react-vite";
 import Modal from "@french-tech-homies/design-system/components/Modal";
 import Button from "@french-tech-homies/design-system/components/Button";
 import { Card, CardContent } from "@french-tech-homies/design-system/components/Card";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 
 const meta: Meta<typeof Modal> = {
   title: "MD3/Containment/Modal",

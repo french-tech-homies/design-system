@@ -74,7 +74,7 @@ const COMMANDS = {
 /** The kit's own skills, by folder. A fixed list, not what skills/ holds: a
     skill of someone else's copied into that folder is then refused, where a
     listing would take it for the kit's. A new skill of the kit's joins here. */
-export const OWN_SKILLS = ["ds-theme", "ds-build", "ds-spec"];
+export const OWN_SKILLS = ["ds-identity", "ds-build", "ds-spec", "ds-update"];
 
 /** Adobe's React Aria skill: how it is installed, where the kit may say so,
     and the MCP server the kit names nowhere an install reaches. */

@@ -1,6 +1,6 @@
 {
   "item": "preset-editorial",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "kit": {
     "tokens/preset-editorial.css": {
       "exact": "a396bb059180c7bf45010ba72aded4f4d1cbc332ae346266ea2a882cf42ed524",
