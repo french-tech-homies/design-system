@@ -681,6 +681,8 @@
       "description": "Filled, outlined and elevated cards with CardContent.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],
@@ -689,6 +691,11 @@
           "path": "components/Card.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/Card.tsx"
+        },
+        {
+          "path": "components/CardView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/CardView.tsx"
         }
       ],
       "meta": {

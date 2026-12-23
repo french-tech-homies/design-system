@@ -54,8 +54,12 @@
       "loose": "891606faf439552a71b79ce380371047970aa86152426c3d172a5d0e3ce7b2fc"
     },
     "components/Card.tsx": {
-      "exact": "5653fc18c9a108b722b04867c3f73dc0c3a369f933872cb5706977603fdb66b3",
-      "loose": "30ccc5b53fb63c5fdf4dcf2660feadc366f8b009fbb4a129c8bb95c350e0dadb"
+      "exact": "f21af3851edd9a003675e80cc2422579a304b86b4d2fceb66236e8a42647b262",
+      "loose": "95f3376364e31b2b8e884e25f4d4c8da7da225570a9d382be3849e78cc0c93d3"
+    },
+    "components/CardView.tsx": {
+      "exact": "f5bf19ef72d15b82bdc3902928e43d38bfbb5080d83b98549c3596fc8fb2f430",
+      "loose": "d4644d66d12578d32fc76091ab68e192856870d2d95295d7463fdd8e6a0f49d4"
     },
     "components/Carousel.tsx": {
       "exact": "44a8153a85326d3e8096578b3495d0cc2f384c130c81b6f868dacfd0df782c3e",

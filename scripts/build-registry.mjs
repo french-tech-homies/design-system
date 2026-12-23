@@ -436,8 +436,8 @@ const components = [
     name: "card",
     title: "Card",
     description: "Filled, outlined and elevated cards with CardContent.",
-    files: [file("components/Card.tsx")],
-    deps: ["utils", "typography"],
+    files: [file("components/Card.tsx"), file("components/CardView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "carousel",
