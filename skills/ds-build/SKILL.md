@@ -174,12 +174,19 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
   `-large-increased`, `-extra-large`, `-full`. Never `rounded-lg`: it does not follow the theme.
 - **Elevation**: `shadow-elevation-1` to `shadow-elevation-5`.
 - **Motion**: `duration-short-1` to `duration-long-4`, `ease-standard`,
-  `ease-emphasized` and their `-accelerate` / `-decelerate` forms. Enter with
+  `ease-emphasized` and their `-accelerate` / `-decelerate` forms, and
+  `ease-expressive-fast-spatial`, the bounce. Enter with
   `ease-emphasized-decelerate`, exit with `ease-emphasized-accelerate`.
   - **The rule**: every change a person causes moves once, from its cause.
-    Nothing lasts past 350 ms with its delay, loops or overshoots. Under
-    reduced motion everything is drawn at once, fades included: write
-    `motion-reduce:transition-none` beside each `transition-*` class.
+    Nothing lasts past 350 ms with its delay, or loops, and nothing
+    overshoots but the parts named next. Under reduced motion everything is
+    drawn at once, fades included: write `motion-reduce:transition-none` beside each `transition-*` class.
+  - **A few small parts of the kit may bounce**, over `duration-medium-3`:
+    buttons and the switch, the FAB menu, the bottom navigation indicator, and
+    chips making room. Only their corners, widths and positions do, each named
+    in the transition, never `transition-all`. Colour, opacity and the press
+    dip never bounce, nor does anything else: a dialog, a sheet, a pop-up, a
+    tab, a rail item, a row, a calendar month.
   - **Four parts may repeat**, to say that something is under way:
     `LoadingIndicator`, the indeterminate `ProgressIndicator`, `Skeleton` and
     the loading `Button`'s spinner. All four are still under reduced motion.

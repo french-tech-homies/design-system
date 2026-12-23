@@ -129,6 +129,7 @@ for (const e of [
   "emphasized",
   "emphasized-accelerate",
   "emphasized-decelerate",
+  "expressive-fast-spatial",
 ]) {
   motion.easing[e] = raw(`md-sys-motion-easing-${e}`);
 }
