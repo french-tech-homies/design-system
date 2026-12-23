@@ -536,10 +536,15 @@ export type TabPanelProps = AriaTabPanelProps;
  * Spec: https://m3.material.io/components/tabs/{overview,specs,guidelines,accessibility}
  */
 export function TabPanel({ className, children, ...props }: TabPanelProps) {
-  const s = styles({
-    variant: useContext(VariantContext),
-    way: useContext(WayContext),
-  });
+  const way = useContext(WayContext);
+  const isShown = useContext(TabListStateContext)?.selectedKey === props.id;
+  // The way it came or left by, kept until it is next chosen or left. A panel
+  // on its way out does not turn when the person does: that would restart its
+  // transition, and React Aria (since 1.23) never removes a panel whose exit
+  // was cut short.
+  const [held, setHeld] = useState({ isShown, way });
+  if (held.isShown !== isShown) setHeld({ isShown, way });
+  const s = styles({ variant: useContext(VariantContext), way: held.way });
   const ref = useRef<HTMLDivElement>(null);
 
   return (

@@ -38,7 +38,7 @@ import {
   PreviewTrigger,
 } from "@french-tech-homies/design-system/components/PreviewTrigger";
 
-import { arrived } from "./motion-reading";
+import { arrived, departed } from "./motion-reading";
 
 /**
  * Behaviour tests for everything that opens over the page. What matters here
@@ -748,6 +748,7 @@ export const TooltipArrowWhenAsked: Story = {
     await expect(arrows).toHaveLength(1);
     await expect(arrows[0]).toHaveClass("fill-primary");
     await userEvent.keyboard("{Escape}");
+    await departed();
   },
 };
 
@@ -845,6 +846,7 @@ export const TooltipVariantAskedForIsDrawn: Story = {
     );
     await expect(screen.getByRole("tooltip")).toHaveTextContent("Last 7 days");
     await userEvent.keyboard("{Escape}");
+    await departed();
   },
 };
 
@@ -886,6 +888,7 @@ export const TooltipCornerPlacement: Story = {
     // together, once the entering slide and zoom have ended.
     await waitFor(() => expect(edges()).toEqual({ gap: 4, start: 0 }));
     await userEvent.keyboard("{Escape}");
+    await departed();
   },
 };
 

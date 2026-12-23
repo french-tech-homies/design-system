@@ -52,7 +52,7 @@ classes of tokens, teams can update design decisions globally or apply a
 change to a single component."
 
 The component tokens the kit reads, each with the part that reads it and the
-role it defaults to, are listed in `skills/ds-theme/design-md.md`, "The body:
+role it defaults to, are listed in `skills/ds-identity/design-md.md`, "The body:
 one reference block". A token is one line of the reference block's `:root`
 rule, and its value is one colour role:
 
@@ -141,7 +141,7 @@ may change. The project's recipe, its names and its provider are its own
 files: no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
-variants`; the recipe file is written from it (`skills/ds-theme/SKILL.md`,
+variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
 "What tokens cannot say"). `Button` is the first component with a recipe;
 `docs/handoff-identity-seams.md` is how the others get theirs.
 
@@ -266,14 +266,14 @@ there, in place of the kit's `tokens/theme.css` and `tokens/theme.v4.css`. The
 kit's `tokens/theme.v4.css` is the template your copy is written from, so
 regenerate after a kit update.
 
-**The contract is `skills/ds-theme/design-md.md`**: what the kit reads in the
+**The contract is `skills/ds-identity/design-md.md`**: what the kit reads in the
 front matter (`scheme`, `seed`, the six `*-key` colours, the 49 role names,
 the 15 type roles, the 6 corners) and in the reference block (27 variables and
 `--md3-dark-mode`), how colour names that are not the kit's are mapped by an
 agent, what is ignored and listed as a warning, what is refused, the font
 hook, the limits, and what `DESIGN.resolved.md` holds. It lives with the skill
 and not here because it travels: it is the file an agent reads in a project
-that installed the kit, where these pages are not. `skills/ds-theme/SKILL.md`
+that installed the kit, where these pages are not. `skills/ds-identity/SKILL.md`
 is the path through it, step by step.
 
 **The default the kit ships** comes from the kit's own `DESIGN.md`, at the
