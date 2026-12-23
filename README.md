@@ -146,8 +146,8 @@ The quick start above is the recommended route. What a project needs:
 - **shadcn's CLI 4.0.0 or later** for an update: `--dry-run` and `--diff`
   came with it. `npx shadcn` fetches one when your project has none.
 - What `add` installs for you: `react-aria-components`, `tailwind-variants`,
-  `clsx`, `tailwind-merge`, `react-phone-number-input` for
-  `PhoneField`, and the generator's four dev dependencies. The kit ships no
+  `clsx`, `tailwind-merge`, `motion` for `Chip`, `react-phone-number-input`
+  for `PhoneField`, and the generator's four dev dependencies. The kit ships no
   icon library: any component taking `{ size, className }` drops in.
 - The router adapters are asked for by name, or `Button href` does full page
   loads: `npx shadcn add @ds/next-adapter` or `@ds/react-router-adapter`.

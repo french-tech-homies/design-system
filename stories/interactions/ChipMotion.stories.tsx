@@ -136,6 +136,7 @@ function Changing({
   const buttons: [string, () => void][] = [
     ["Add", () => setNames(["Alan", ...names])],
     ["Remove", () => setNames(without)],
+    ["Remove last", () => setNames(names.slice(0, -1))],
     ["Put back", () => setNames(NAMES)],
     ["Render", again],
     [
@@ -398,6 +399,38 @@ export const TheGlideIsNotDisturbed: Story = {
       ada.offsetWidth * 0.015 + 0.5,
     );
 
+    // Held down as it glides, a chip dips on its way and leaves neither its
+    // path nor its place.
+    await movesOf(chips, () => user.click(ada));
+    const free = (await movesOf(chips, () => user.click(ada))).get(linus)!;
+    await movesOf(chips, () => user.click(ada));
+    const dips = new Set<string>();
+    const dipped = (
+      await movesOf(chips, () => user.click(ada), {
+        during: async (at) => {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          if (at > 40 && at < 60)
+            await user.pointer({ keys: "[MouseLeft>]", target: linus });
+          if (at > 160 && at < 300) dips.add(getComputedStyle(linus).scale);
+        },
+      })
+    ).get(linus)!;
+    await expect(length(free)).toBeGreaterThan(15);
+    await expect([...dips]).toContain("0.97");
+    const edge = linus.offsetWidth * 0.015 + 0.5;
+    await expect(
+      furthest(dipped.path.map((at, i) => at.x - free.path[i]!.x)),
+    ).toBeLessThan(edge);
+    await expect(
+      Math.abs(
+        dipped.end.x -
+          linus.offsetParent!.getBoundingClientRect().x -
+          linus.offsetLeft,
+      ),
+    ).toBeLessThan(edge);
+    await user.pointer({ keys: "[/MouseLeft]", target: linus });
+    await expect(linus).toHaveAttribute("aria-pressed", "false");
+
     // The set jumps with the page, and its chips stay on its row.
     const set = setIn(canvasElement);
     const moves = await movesOf(
@@ -442,7 +475,8 @@ export const ReducedMotionIsAtOnce: Story = {
   },
 };
 
-/** A set just wide enough for its chips, in a box that scrolls. */
+/** A box that scrolls and just fits its set has nothing to scroll sideways
+    while the chips glide. */
 export const TheBounceScrollsNothing: Story = {
   render: () => (
     <Changing
@@ -455,14 +489,66 @@ export const TheBounceScrollsNothing: Story = {
   ),
   play: async ({ canvasElement }) => {
     const box = within(canvasElement).getByTestId("box");
-    const seen = new Set<number>();
+    for (const act of ["Remove last", "Put back", "Add"]) {
+      const seen = new Set<number>();
+      const moves = await movesOf(
+        chipsIn(canvasElement),
+        press(canvasElement, act),
+        { during: () => seen.add(box.scrollWidth - box.clientWidth) },
+      );
+      // What a chip that comes or goes at the end moves is itself alone.
+      if (act === "Add") await expect(movesMisses(moves)).toEqual([]);
+      await expect([...seen]).toEqual([0]);
+    }
+  },
+};
+
+/** The first chip touches the set's edge, and its ring is drawn outside it:
+    the picture holds the ring whole. */
+export const TheFocusRingIsWhole: Story = {
+  render: () => <div className="p-4">{filters(NAMES)}</div>,
+  play: async ({ canvasElement }) => {
+    await userEvent.tab();
+    await expect(named(canvasElement, "Ada")).toHaveFocus();
+    await expect(getComputedStyle(setIn(canvasElement)).overflow).toBe("visible");
+  },
+};
+
+/** One row that scrolls, at its end: when its last chip goes, the row is
+    shorter at once and the others glide once, in time. */
+export const AScrolledRowGlidesOnce: Story = {
+  render: () => (
+    <Changing
+      className={ROWS}
+      render={(names) => (
+        <ChipGroup aria-label="People" selectionMode="multiple" isScrollable>
+          {names.map((name) => (
+            <Chip key={name} id={name} variant="filter">
+              {name}
+            </Chip>
+          ))}
+        </ChipGroup>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const row = setIn(canvasElement);
+    row.scrollLeft = row.scrollWidth;
+    const before = row.scrollLeft;
+    await expect(before).toBeGreaterThan(100);
+    const last = named(canvasElement, "Edsger");
     const moves = await movesOf(
       chipsIn(canvasElement),
-      press(canvasElement, "Add"),
-      { during: () => seen.add(box.scrollWidth - box.clientWidth) },
+      press(canvasElement, "Remove last"),
     );
     await expect(movesMisses(moves)).toEqual([]);
-    await expect([...seen]).toEqual([0]);
+    await expect(moves.get(last)!.goneAt).toBeGreaterThan(100);
+    const barbara = moves.get(named(canvasElement, "Barbara"))!;
+    await expect(barbara.end.x - barbara.start!.x).toBeCloseTo(
+      before - row.scrollLeft,
+      0,
+    );
+    await expect(length(barbara)).toBeGreaterThan(40);
   },
 };
 

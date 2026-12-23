@@ -601,13 +601,20 @@ function InputChip({
   );
 }
 
-// A chip that leaves is placed against the row. A wrapping row clips sideways
-// 24px outside itself: a chip that bounces past the edge gives a page that
-// scrolls nothing to scroll, and a focus ring stays whole.
-const chipSet = {
-  box: cn("relative flex gap-2", glideBounce),
-  wrap: "flex-wrap [overflow-clip-margin:1.5rem] supports-[overflow-clip-margin:1px]:overflow-x-clip",
-};
+// The rows of a set, against which a chip that leaves is placed.
+//
+// They clip sideways, so a chip that bounces past the edge gives a page that
+// scrolls nothing to scroll; but not while a chip shows its focus ring, which
+// is drawn outside it and would be cut. A clip margin does not help: Chromium
+// ignores it for a clip on one axis, and for two what it lets out is scrolled.
+//
+// Downwards nothing is clipped, on purpose. A chip that was alone on its row
+// fades below the set, and others come up from there: a clip would hide both.
+// A box that scrolls and just fits the set can be scrolled for that moment.
+const chipRows = cn(
+  "relative flex flex-wrap gap-2 not-has-data-focus-visible:overflow-x-clip",
+  glideBounce,
+);
 
 export type ChipSetProps = ComponentProps<"div">;
 
@@ -634,7 +641,7 @@ export function ChipSet({ children, className, ...props }: ChipSetProps) {
     <GlideSet
       data-slot="chip-set"
       {...props}
-      className={cn(chipSet.box, chipSet.wrap, className)}
+      className={cn(chipRows, className)}
     >
       <GlideChildren>{children}</GlideChildren>
     </GlideSet>
@@ -723,16 +730,30 @@ export function ChipGroup({
         isDisabled={isDisabled}
         render={props.render ?? ((row) => <GlideSet {...row} />)}
         className={cn(
-          chipSet.box,
-          "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start",
-          // Room around the row for a chip's focus ring, which the
-          // scrolling would cut.
           isScrollable
-            ? "-m-1.5 flex-nowrap overflow-x-auto p-1.5 [&>*]:shrink-0"
-            : chipSet.wrap,
+            ? ["-m-1.5 overflow-x-auto", glideBounce]
+            : [
+                chipRows,
+                "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start",
+              ],
         )}
       >
-        <GlideChildren>{children}</GlideChildren>
+        {isScrollable ? (
+          // The strip that scrolls. It clips, so a removed chip holds none of
+          // its width: a row scrolled to its end is shorter at once, and the
+          // others glide once, not again when the chip has faded. Its padding
+          // is the room of a focus ring, which the scrolling would cut.
+          <div
+            className={cn(
+              "relative flex w-max min-w-full gap-2 overflow-clip p-1.5",
+              props.orientation === "vertical" && "flex-col items-start",
+            )}
+          >
+            <GlideChildren>{children}</GlideChildren>
+          </div>
+        ) : (
+          <GlideChildren>{children}</GlideChildren>
+        )}
       </ToggleButtonGroup>
       {message && (
         <span

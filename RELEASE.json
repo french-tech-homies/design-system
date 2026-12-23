@@ -66,8 +66,8 @@
       "loose": "28d280d254dd6ee267758570b13c85ad357d5d6c05d521ff84499ea6599879e2"
     },
     "components/Chip.tsx": {
-      "exact": "18fed43eead691a2fa33a837475392fb44d25e26077ce7b72ecec3986a9f4078",
-      "loose": "822baf433133cbdaf87a5bc03e4ef3db19ebd47a914428e5c571e3448daedd55"
+      "exact": "9e19e09cf1083da35868f460f39fe6cd027e10a4c2c436411e3194cde8d44b55",
+      "loose": "115b2c28507ed133ee2d9093bdc1e4c4c98e508a878c6fa8fd5ada9527d30922"
     },
     "components/ComboBox.tsx": {
       "exact": "3f0fd5662b2840badb18158d01eaa0c0e2a2820bac594dbae013ba7817f18a17",
