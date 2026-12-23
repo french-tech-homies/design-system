@@ -2095,6 +2095,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/field-styles",

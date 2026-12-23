@@ -62,6 +62,7 @@ import {
   EditIcon,
   XIcon,
 } from "../icons";
+import { transitionsEnd } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { Button } from "./Button";
 import { datePickerStyles } from "./date-picker-styles";
@@ -1128,13 +1129,9 @@ class Turn extends Component<
     goes.dataset.exiting = "";
     goes.style.opacity = "";
     goes.style.translate = "";
-    // None under reduced motion, nor where there is no such thing (jsdom).
-    const moves = goes.getAnimations?.() ?? [];
-    if (!moves.length) copy.remove();
-    else
-      void Promise.allSettled(moves.map((move) => move.finished)).then(() =>
-        copy.remove(),
-      );
+    const end = transitionsEnd(goes);
+    if (end) void end.then(() => copy.remove());
+    else copy.remove();
   }
 
   render() {

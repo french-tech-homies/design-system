@@ -899,6 +899,7 @@ const components = [
     dependencies: [RAC, "@internationalized/date"],
     deps: [
       "utils",
+      "motion",
       "icons",
       "render-props",
       "field-styles",
