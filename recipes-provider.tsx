@@ -52,12 +52,14 @@ export function RecipesProvider({
 }
 
 /** The recipe a component is drawn with: the one its own context gives, else
-    the provider's under `key`, else Material's. */
-export function useRecipe<Recipe extends object>(
+    the provider's under `key`, else Material's. A component that must know
+    whether the project gave one passes `null` for Material's, and gets it back
+    where none is given. */
+export function useRecipe<Recipe extends object, Material extends Recipe | null = Recipe>(
   key: keyof Recipes,
   own: React.Context<Recipe | null>,
-  material: Recipe,
-): Recipe {
+  material: Material,
+): Recipe | Material {
   const mine = React.useContext(own);
   // The recipe is typed by the component's own, and `Recipes` holds the same
   // type under its key. Typed as `Recipes[Key]`, each call compares every

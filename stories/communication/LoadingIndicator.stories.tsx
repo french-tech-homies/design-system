@@ -2,11 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 
 import Button from "@french-tech-homies/design-system/components/Button";
-import { LoadingIndicator } from "@french-tech-homies/design-system/components/LoadingIndicator";
+import {
+  LoadingIndicator,
+  loadingIndicatorRecipe,
+} from "@french-tech-homies/design-system/components/LoadingIndicator";
 import {
   Body,
   Title,
 } from "@french-tech-homies/design-system/primitives/Typography";
+import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
 /**
  * Material 3 Expressive's loading indicator: a looping morph through seven
@@ -63,29 +67,25 @@ export const Sizes: Story = {
   ),
 };
 
-/** Inside a button that takes a few seconds to take effect: the indicator
-    stands where the icon would, in the button's own content colour. */
+// Once, outside every component: Material's seven shapes, in the buttons too.
+const recipes = { loadingIndicator: loadingIndicatorRecipe };
+
+/** In a button whose action runs: `isLoading`, never an indicator placed by
+    hand, so the button takes no second press and says that it is loading. The
+    shapes stand where the icon would, in the button's own content colour, once
+    the project gives its loading indicator to `RecipesProvider`. */
 export const InAButton: Story = {
   render: () => (
-    <div className="flex gap-4">
-      <Button variant="tonal">
-        <LoadingIndicator
-          size={24}
-          aria-label="Checking for updates"
-          classNames={{ activeIndicator: "fill-on-secondary-container" }}
-          className="mr-2"
-        />
-        Checking
-      </Button>
-      <Button variant="outlined">
-        <LoadingIndicator
-          size={24}
-          aria-label="Validating the form"
-          className="mr-2"
-        />
-        Validating
-      </Button>
-    </div>
+    <RecipesProvider recipes={recipes}>
+      <div className="flex gap-4">
+        <Button variant="tonal" isLoading>
+          Checking
+        </Button>
+        <Button variant="outlined" isLoading>
+          Validating
+        </Button>
+      </div>
+    </RecipesProvider>
   ),
 };
 
