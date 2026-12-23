@@ -1698,12 +1698,14 @@
       "name": "loading-indicator",
       "type": "registry:ui",
       "title": "Loading indicator",
-      "description": "Material 3 Expressive loading indicator on React Aria ProgressBar, always indeterminate: a looping morph through seven Material shapes, default or contained, 24–240dp. Carries its own keyframes; no animation library.",
+      "description": "Material 3 Expressive loading indicator on React Aria ProgressBar, always indeterminate: a looping morph through seven Material shapes, or through those a project chooses among them, default or contained, 24–240dp. Carries its own keyframes; no animation library.",
       "dependencies": [
         "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
