@@ -170,6 +170,12 @@ layout renders `<Identity>`.
   sets it by a rule of its own in `compoundVariants`, or is no longer a pill:
   `{ size: "small", class: "[--button-corner-full:3rem]" }`. The icon's size is not
   in the recipe.
+- **A full corner that changes under a press or a selection is written
+  `rounded-(--button-corner-full)`**, never `rounded-shape-full`, in a shape
+  of your own and in a `className` alike. The corners bounce: from 9999px to
+  a small corner the bounce passes far below 0, and the button flashes square.
+  An `IconButton` given `rounded-shape-full` by `className` is such a one,
+  since the kit's pressed corner stays; it needs no class to be round.
 - **A dip of your own writes its own press area.** The kit's `dip` grows the
   button's `::before` as the button shrinks, so a press at the edge is kept
   (`motion.ts`, `pressArea`); another depth needs another growth.

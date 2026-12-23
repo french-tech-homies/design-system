@@ -83,11 +83,12 @@ import {
 import { arrived, hold, motionMisses, token } from "./motion-reading";
 
 /**
- * How the kit's parts move (`motion.ts`, and `Tabs.tsx` for its own): a dialog and a modal side
+ * How the kit's parts move (`motion.ts`, and `Tabs.tsx` and `DatePicker.tsx` for their own): a dialog and a modal side
  * sheet grow out of the control that opened them and shrink back into it, a
  * pop-up unrolls from the edge that touches its trigger, and the others take
  * the time their classes name; one indicator glides to the selected tab, whose
- * content slides the way the person went; a compact control dips while it is
+ * content slides the way the person went; a calendar's months slide the same
+ * way, and its other views fade in; a compact control dips while it is
  * pressed, and the corners, widths and handle of a button and a switch pass
  * their end and come back; and a closed snackbar and a cleared badge leave
  * rather than vanish.
@@ -1081,7 +1082,7 @@ function tabsIn(root: HTMLElement, dir: Dir, variant: string) {
   };
 }
 
-/** The transition of one property of `el`, by its delay and its time. */
+/** The transition of one property of `el`, by its delay, its time and its curve. */
 async function timingOf(el: Element, property: string) {
   const running = () =>
     el
@@ -1091,8 +1092,8 @@ async function timingOf(el: Element, property: string) {
     if (!running())
       throw new Error(`${property} does not move: ${el.outerHTML.slice(0, 200)}`);
   });
-  const { delay, duration } = running()!.effect!.getComputedTiming();
-  return { delay, duration: Number(duration) };
+  const { delay, duration, easing } = running()!.effect!.getComputedTiming();
+  return { delay, duration: Number(duration), easing };
 }
 
 /** The indicator sets off from under the old tab and ends under the new one,
@@ -1364,6 +1365,400 @@ export const SlidingPanelsKeepTheirBox: Story = {
   },
 };
 
+/* ---- the calendar ------------------------------------------------------ */
+
+const DATE_BUTTONS = { next: "Next month", previous: "Previous month" } as const;
+
+/** One date picker a direction. A docked one is asked for right to left: its
+    popover takes `dir` from the locale, and a modal does not. */
+function PickersBothWays({ value }: { value: CalendarDate }) {
+  return (
+    <div className="flex flex-col items-start gap-6">
+      {DIRECTIONS.map(({ dir, locale }) => (
+        <I18nProvider key={dir} locale={locale}>
+          <div dir={dir} data-testid={dir}>
+            <DatePicker label="Date" className="w-80" defaultValue={value} />
+          </div>
+        </I18nProvider>
+      ))}
+    </div>
+  );
+}
+
+/** Opens the date picker in `root`, and gives its dialog at rest. */
+async function openPicker(root: HTMLElement) {
+  await userEvent.click(
+    within(root).getByRole("button", { name: /open calendar/i }),
+  );
+  return arrived(screen.findByRole("dialog"));
+}
+
+/** What is read of an open calendar. */
+function calendarIn(dialog: HTMLElement) {
+  const one = (selector: string) => dialog.querySelector<HTMLElement>(selector)!;
+  const DAYS = '[data-slot="date-picker-days"]';
+  const VIEW = '[data-slot="date-picker-stage"] > [data-slot="date-picker-view"]';
+  const LEAVING = '[data-slot="date-picker-leaving"]';
+  return {
+    button: (name: string | RegExp) => within(dialog).getByRole("button", { name }),
+    /** The one grid a screen reader meets: it is named by its month. */
+    grid: () => within(dialog).getByRole("grid"),
+    view: () => one(VIEW),
+    days: () => one(`${VIEW} ${DAYS}`),
+    weekdays: () => one(`${VIEW} thead`),
+    /** The box of what leaves, and the copies in it. */
+    leaving: () => one(LEAVING),
+    copies: () => [...one(LEAVING).children] as HTMLElement[],
+    leavingDays: () => one(`${LEAVING} ${DAYS}`),
+  };
+}
+
+/** A full date as a day's name holds it. */
+const dayName = (locale: string, date: CalendarDate) =>
+  new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date.toDate("UTC"));
+
+const focusIsOn = (locale: string, date: CalendarDate) =>
+  waitFor(() =>
+    expect(document.activeElement?.getAttribute("aria-label")).toContain(
+      dayName(locale, date),
+    ),
+  );
+
+/** The page with every transition stopped, as reduced motion draws it. */
+async function drawnAtOnce(run: () => Promise<void>) {
+  const still = document.createElement("style");
+  still.textContent = "*, *::before { transition: none !important }";
+  document.head.append(still);
+  try {
+    await run();
+  } finally {
+    still.remove();
+  }
+}
+
+/** The old days leave against the way the person went, and the new ones come
+    from that way once they have gone. What leaves is a picture: no reader and
+    no key finds it, and it goes. */
+export const MonthsSlideTheWayTheyWent: Story = {
+  render: () => <PickersBothWays value={new CalendarDate(2026, 6, 15)} />,
+  play: async ({ canvasElement, step }) => {
+    await document.fonts.ready;
+    for (const { dir, locale } of DIRECTIONS) {
+      const moved: string[] = [];
+      const note = ({ target, propertyName }: TransitionEvent) => {
+        const slot = (target as Element).getAttribute("data-slot");
+        if (slot === "date-picker-days" || slot === "date-picker-view")
+          moved.push(`${slot} ${propertyName}`);
+      };
+      document.addEventListener("transitionrun", note, true);
+      const dialog = await openPicker(within(canvasElement).getByTestId(dir));
+      document.removeEventListener("transitionrun", note, true);
+      const { button, grid, days, weekdays, leaving, copies, leavingDays } =
+        calendarIn(dialog);
+
+      await step(`${dir}: nothing plays as it opens`, () =>
+        expect(moved).toEqual([]),
+      );
+
+      for (const [way, month] of [
+        ["next", 7],
+        ["previous", 6],
+      ] as const)
+        await step(`${dir}: ${way}`, async () => {
+          const { x } = boxOf(days());
+          const row = boxOf(weekdays());
+          // Where the days of the months further on come from.
+          const ahead = (way === "next" ? 12 : -12) * (dir === "ltr" ? 1 : -1);
+          const held = hold();
+          try {
+            await userEvent.click(button(DATE_BUTTONS[way]));
+            await waitFor(() => expect(leavingDays()).not.toBeNull());
+            await expect(await timingOf(leavingDays(), "translate")).toEqual({
+              delay: 0,
+              duration: token("short-2"),
+            });
+            await expect(await timingOf(days(), "translate")).toEqual({
+              delay: token("short-2"),
+              duration: token("short-4"),
+            });
+            const read = () =>
+              [leavingDays(), days()].map((body) => ({
+                // Never a negative zero.
+                x: Math.round(boxOf(body).x - x) + 0,
+                opacity: Math.round(Number(getComputedStyle(body).opacity)),
+              }));
+            held.at(0);
+            await expect(read()).toEqual([
+              { x: 0, opacity: 1 },
+              { x: ahead, opacity: 0 },
+            ]);
+            // Its rows lie where they were, under the weekdays.
+            await expect(boxOf(leavingDays()).y).toBeCloseTo(boxOf(days()).y, 0);
+            await expectSameBox(boxOf(weekdays()), row);
+            held.at("end");
+            await expect(read()).toEqual([
+              { x: -ahead, opacity: 0 },
+              { x: 0, opacity: 1 },
+            ]);
+            await expectSameBox(boxOf(weekdays()), row);
+
+            // `getByRole` refuses a second grid.
+            await expect(grid()).toHaveAccessibleName(
+              new RegExp(
+                new Intl.DateTimeFormat(locale, { month: "long" }).format(
+                  new Date(Date.UTC(2026, month - 1, 15)),
+                ),
+              ),
+            );
+            await expect(leaving().inert).toBe(true);
+            await expect(leaving()).toHaveAttribute("aria-hidden", "true");
+            await expect(leaving().querySelector("[id], [tabindex]")).toBeNull();
+          } finally {
+            held.release();
+          }
+          await waitFor(() => expect(copies()).toEqual([]));
+        });
+
+      await step(`${dir}: drawn at once, a quick run leaves nothing`, () =>
+        drawnAtOnce(async () => {
+          for (const way of ["next", "next", "next", "previous", "previous", "previous"] as const) {
+            await userEvent.click(button(DATE_BUTTONS[way]));
+            await expect(copies()).toEqual([]);
+            await expect(getComputedStyle(days()).opacity).toBe("1");
+          }
+        }),
+      );
+
+      // The last one stays open: its picture holds the mirrored arrows.
+      if (dir === "ltr") {
+        await userEvent.keyboard("{Escape}");
+        await gone();
+      }
+    }
+  },
+};
+
+/** Another view of the calendar fades in once the old one has faded out, and
+    slides nowhere: the modal's year grid, and the docked menus. */
+export const YearGridSwapsIn: Story = {
+  render: () => (
+    <I18nProvider locale="en-US">
+      <div className="flex flex-col items-start gap-6">
+        {(["docked", "modal"] as const).map((layout) => (
+          <div key={layout} data-testid={layout}>
+            <DatePicker
+              label={`Date, ${layout}`}
+              layout={layout}
+              className="w-80"
+              defaultValue={new CalendarDate(2026, 6, 15)}
+            />
+          </div>
+        ))}
+      </div>
+    </I18nProvider>
+  ),
+  play: async ({ canvasElement, step }) => {
+    /** Goes to another view, and reads that both only fade. `during` reads
+        what leaves. */
+    const fades = async (
+      { view, copies }: ReturnType<typeof calendarIn>,
+      go: () => Promise<unknown>,
+      during: (copy: HTMLElement) => Promise<void> = async () => undefined,
+    ) => {
+      const held = hold();
+      try {
+        await go();
+        await waitFor(() => expect(copies()).toHaveLength(1));
+        const copy = copies()[0]!;
+        await expect(await timingOf(copy, "opacity")).toEqual({
+          delay: 0,
+          duration: token("short-2"),
+        });
+        await expect(await timingOf(view(), "opacity")).toEqual({
+          delay: token("short-2"),
+          duration: token("short-4"),
+        });
+        const read = () =>
+          [copy, view()].map((el) =>
+            Math.round(Number(getComputedStyle(el).opacity)),
+          );
+        held.at(0);
+        await expect(read()).toEqual([1, 0]);
+        held.at("end");
+        await expect(read()).toEqual([0, 1]);
+        // Neither the view nor the days in it slide.
+        for (const el of [copy, view()])
+          await expect(
+            el
+              .getAnimations({ subtree: true })
+              .map((a) => (a as CSSTransition).transitionProperty)
+              .filter((property) => property === "translate"),
+          ).toEqual([]);
+        await during(copy);
+      } finally {
+        held.release();
+      }
+      await waitFor(() => expect(copies()).toEqual([]));
+    };
+
+    for (const [menu, option] of [
+      [/^choose month/i, "September"],
+      [/^choose year/i, "2028"],
+    ] as const)
+      await step(`docked, ${option}`, async () => {
+        const dialog = await openPicker(within(canvasElement).getByTestId("docked"));
+        const calendar = calendarIn(dialog);
+        await fades(calendar, press(calendar.button(menu)));
+        await fades(calendar, () =>
+          userEvent.click(within(dialog).getByRole("option", { name: option })),
+        );
+        await expect(calendar.grid()).toHaveAccessibleName(new RegExp(option));
+        await userEvent.keyboard("{Escape}");
+        await gone();
+      });
+
+    await step("modal", async () => {
+      const dialog = await openPicker(within(canvasElement).getByTestId("modal"));
+      const calendar = calendarIn(dialog);
+      await fades(calendar, press(calendar.button(/^choose year/i)));
+      const year = (name: string) => within(dialog).getByRole("option", { name });
+      await waitFor(() => expect(year("2026")).toHaveFocus());
+
+      const list = within(dialog).getByRole("listbox");
+      year("2060").scrollIntoView({ block: "center" });
+      const { scrollTop } = list;
+      await expect(scrollTop).toBeGreaterThan(0);
+      await fades(calendar, press(year("2060")), async (copy) => {
+        await expect(copy.querySelector('[role="listbox"]')!.scrollTop).toBe(
+          scrollTop,
+        );
+      });
+      await focusIsOn("en-US", new CalendarDate(2060, 6, 15));
+      await expect(calendar.grid()).toHaveAccessibleName(/June 2060/);
+    });
+  },
+};
+
+/** A press that comes before the new month is seen copies nothing: the first
+    month goes on leaving, and the last one asked for comes. */
+export const QuickPressesEndOnTheRightMonth: Story = {
+  render: () => (
+    <I18nProvider locale="en-US">
+      <DatePicker
+        label="Date"
+        className="w-80"
+        defaultValue={new CalendarDate(2026, 6, 15)}
+      />
+    </I18nProvider>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const { button, grid, days, copies } = calendarIn(
+      await openPicker(canvasElement),
+    );
+    const go = (way: keyof typeof DATE_BUTTONS) =>
+      userEvent.click(button(DATE_BUTTONS[way]));
+    const leaves = async (month: string) => {
+      await expect(copies()).toHaveLength(1);
+      await expect(
+        copies()[0]!.querySelector(`[aria-label*="${month} 15, 2026"]`),
+      ).not.toBeNull();
+    };
+    const settled = async (month: RegExp) => {
+      await waitFor(() => expect(copies()).toEqual([]));
+      await waitFor(() => expect(getComputedStyle(days()).opacity).toBe("1"));
+      await expect(grid()).toHaveAccessibleName(month);
+    };
+    const { x } = boxOf(days());
+
+    await step("three presses, one month leaves", async () => {
+      const held = hold();
+      try {
+        await go("next");
+        await timingOf(days(), "translate");
+        const [first] = copies();
+        await go("next");
+        await go("next");
+        await leaves("June");
+        await expect(copies()[0]).toBe(first);
+        await expect(grid()).toHaveAccessibleName(/September 2026/);
+      } finally {
+        held.release();
+      }
+      await settled(/September 2026/);
+    });
+
+    await step("there and back, it comes from the other side", async () => {
+      const held = hold();
+      try {
+        await go("next");
+        await timingOf(days(), "translate");
+        held.at(0);
+        await expect(Math.round(boxOf(days()).x - x)).toBe(12);
+        await go("previous");
+        await timingOf(days(), "translate");
+        held.at(0);
+        await expect(Math.round(boxOf(days()).x - x)).toBe(-12);
+        await leaves("September");
+      } finally {
+        held.release();
+      }
+      await settled(/September 2026/);
+    });
+
+    await step("five in a row, nothing held", async () => {
+      for (let i = 0; i < 5; i++) await go("previous");
+      await settled(/April 2026/);
+    });
+  },
+};
+
+/** The arrow keys and Page Down take the focus into another month: it is on
+    that day while the days slide, and stays there. */
+export const FocusCrossesMonths: Story = {
+  render: () => <PickersBothWays value={new CalendarDate(2026, 6, 30)} />,
+  play: async ({ canvasElement, step }) => {
+    for (const { dir, locale } of DIRECTIONS)
+      await step(dir, async () => {
+        const dialog = await openPicker(within(canvasElement).getByTestId(dir));
+        const { grid, copies } = calendarIn(dialog);
+        const kept = grid();
+        const [onward, back] =
+          dir === "ltr"
+            ? ["{ArrowRight}", "{ArrowLeft}"]
+            : ["{ArrowLeft}", "{ArrowRight}"];
+        await focusIsOn(locale, new CalendarDate(2026, 6, 30));
+        for (const [key, day] of [
+          [onward, new CalendarDate(2026, 7, 1)],
+          [back, new CalendarDate(2026, 6, 30)],
+          ["{PageDown}", new CalendarDate(2026, 7, 30)],
+        ] as const) {
+          const held = hold();
+          try {
+            await userEvent.keyboard(key);
+            await waitFor(() => expect(copies()).toHaveLength(1));
+            await focusIsOn(locale, day);
+            // A new grid would drop the focus, then take it again.
+            await expect(grid()).toBe(kept);
+          } finally {
+            held.release();
+          }
+          await waitFor(() => expect(copies()).toEqual([]));
+          await focusIsOn(locale, day);
+        }
+        if (dir === "ltr") {
+          await userEvent.keyboard("{Escape}");
+          await gone();
+        }
+      });
+  },
+};
+
 /* ---- the press --------------------------------------------------------- */
 
 const fired = fn();
@@ -1555,7 +1950,9 @@ export const PressAddsNoScrollbar: Story = {
 /* ---- the bounce -------------------------------------------------------- */
 
 /** Material's corners, curve and time, whatever the preset: Editorial's
-    corners are nearly equal and its curve is flat, so nothing would show. */
+    corners are nearly equal and its curve is flat, so nothing would show.
+    The curve is a hair off Material's, so that a part which writes the curve
+    itself, and not the theme's token, is told apart. */
 const MATERIAL = {
   "--md-sys-shape-corner-extra-small": "4px",
   "--md-sys-shape-corner-small": "8px",
@@ -1565,7 +1962,7 @@ const MATERIAL = {
   "--md-sys-shape-corner-extra-large": "28px",
   "--md-sys-shape-corner-full": "9999px",
   "--md-sys-motion-easing-expressive-fast-spatial":
-    "cubic-bezier(0.42, 1.67, 0.21, 0.9)",
+    "cubic-bezier(0.42, 1.66, 0.21, 0.9)",
   "--md3-duration-medium-3": "350ms",
 } as React.CSSProperties;
 
@@ -1583,7 +1980,8 @@ const px = (el: Element, property: string) =>
 const still = (el: Element) =>
   waitFor(() => expect(el.getAnimations()).toHaveLength(0));
 
-/** `act` moves `property` of `el` to `to` in 350 ms, and past it on the way.
+/** `act` moves `property` of `el` to `to` in 350 ms, on the theme's bounce
+    curve, and past it on the way.
     `atPeak` looks at the page while it is past. */
 async function expectBounce(
   el: Element,
@@ -1597,8 +1995,13 @@ async function expectBounce(
   const held = hold();
   try {
     await act();
-    const { delay, duration } = await timingOf(el, property);
+    const { delay, duration, easing } = await timingOf(el, property);
     await expect(delay! + duration).toBe(350);
+    await expect(easing).toBe(
+      getComputedStyle(el)
+        .getPropertyValue("--md-sys-motion-easing-expressive-fast-spatial")
+        .trim(),
+    );
     held.at(0);
     await expect(px(el, property)).toBeCloseTo(from, 1);
     held.at(PEAK_MS);

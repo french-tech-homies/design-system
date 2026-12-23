@@ -60,6 +60,16 @@
   below would jump late. While a panel slides it is 12 px out of the tabs, so
   they clip sideways for that long, or a box that scrolls would show a
   scrollbar and jump; at rest they do not, and a ring or a shadow is whole.
+- **The month that leaves a calendar is a copy.** React Aria redraws one grid
+  with new dates, so no old month is left to slide out, and that grid holds
+  the focused day: keyed by month it would drop the focus. A second grid
+  would draw the old month disabled, and a copied calendar state loses what
+  React Aria keeps under the object itself. So `DatePicker` copies the drawn
+  view with `getSnapshotBeforeUpdate`, as `Tabs` reads its place, and puts it
+  in a box that is `inert` and `aria-hidden`, without an `id` or a
+  `tabindex`, until it has faded. A change that comes before the new month
+  was seen copies nothing: the first month goes on leaving, and the last one
+  asked for comes, so a key held down does not keep the calendar blank.
 - **Snackbars are a global queue, not a hook.** `snackbar(text, options)`
   works from any module (a mutation callback, a store); `<SnackbarRegion />`
   renders once per layout. One snackbar at a time, the newest replacing the

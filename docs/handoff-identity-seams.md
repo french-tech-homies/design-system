@@ -150,7 +150,7 @@ name `shape={defineButtonShape("…")}`.
 | Before | After |
 |---|---|
 | `const styles = tv(...)`, private | `export const buttonRecipe`, plus `ButtonRecipe`, `extendButtonRecipe`, `ButtonRecipeContext` |
-| Corners in `cornerStyles[shape][size]`, a table outside the recipe, joined by hand | A `shape` axis (`round`, `square`, `none`) whose values are whole; each size sets the two corner measures they read |
+| Corners in `cornerStyles[shape][size]`, a table outside the recipe, joined by hand | A `shape` axis (`round`, `square`, `none`) whose values are whole; each size sets the three corner measures they read |
 | The press dip appended after the recipe (`pressMotion.all`) | A `press` axis (`dip`, `none`); a standard group asks `none` |
 | `shape`, `variant` and `color` defaulted in destructurings | No default in code; the recipe's `defaultVariants` |
 | A wrong name drew a button with classes missing | `extendButtonRecipe` throws, and a button naming a value the recipe lacks says so in the console |
@@ -174,7 +174,7 @@ stories by `.storybook/focus.setup.ts`, as of every story.
 | Before | After |
 |---|---|
 | Colours in rules keyed by `variant` and `isContained`, `filled` and `tonal` made contained in code | Each variant's value is its plain look, whole; a `container` axis (`own`, `drawn`, `none`) for the prop `isContained`, and rules only for what a toggle or that prop changes |
-| `rounded-shape-full` on the root | A `shape` axis: `round`, and `none` for a connected group. Material's square shape and its morphs are still not built |
+| `rounded-shape-full` on the root | A `shape` axis: `round`, and `none` for a connected group. Its value holds Material's pressed and selected corners, from the size's measures, as `Button`'s does. Material's square shape is still not built |
 | The dip added in code | A `press` axis, as `Button`'s |
 | The state layer a `StateLayer` with a colour table in code | A slot, `stateLayer`, tinted by each value; `classNames.stateLayer` |
 | `variant` and `size` defaulted in code | The recipe's `defaultVariants` |
