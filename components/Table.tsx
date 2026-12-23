@@ -47,10 +47,7 @@ import { cn, focusRing, tv } from "../utils";
 
 const styles = tv({
   slots: {
-    table: [
-      "w-full border-collapse overflow-clip text-on-surface",
-      glideRows,
-    ],
+    table: ["w-full border-collapse overflow-clip text-on-surface", glideRows],
     header: "",
     column: [
       focusRing(),
@@ -91,10 +88,7 @@ const styles = tv({
       // classes win.
       "[:where([data-glides]_&:not(.border-b-0+*))]:bg-[linear-gradient(var(--color-outline-variant)_0_0)] [:where([data-glides]_&:not(.border-b-0+*))]:bg-size-[100%_1px] [:where([data-glides]_&:not(.border-b-0+*))]:bg-no-repeat",
     ],
-    cell: [
-      focusRing(),
-      "px-4 align-middle -outline-offset-2",
-    ],
+    cell: [focusRing(), "px-4 align-middle -outline-offset-2"],
     cellText: "block truncate",
     footer: "text-label-large font-label-large text-on-surface",
   },
@@ -520,7 +514,7 @@ export function Row<T extends object>({
 function RowElement(props: JSX.IntrinsicElements["tr"]) {
   const { isVirtualized } = useContext(CollectionRendererContext);
   return isVirtualized ? (
-    <div {...(props)} />
+    <div {...props} />
   ) : (
     <GlideRow {...props} tag="tr" />
   );
