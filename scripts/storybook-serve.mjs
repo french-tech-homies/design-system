@@ -164,7 +164,7 @@ const start = async (deadline) => {
   const log = openSync(LOG, "w");
   const child = spawn(
     STORYBOOK,
-    ["dev", "--port", String(port), "--exact-port", "--ci", "--no-open"],
+    ["dev", "--port", String(port), "--exact-port", "--ci"],
     // Nothing of the caller's is held: a harness waiting on its command's
     // output would otherwise wait on the server too.
     { cwd: root, detached: true, stdio: ["ignore", log, log] },

@@ -45,7 +45,7 @@ jobs:
     # (`npm run screenshots:update` makes them in this same image).
     # `npm run storybook:check` holds this tag to the pin.
     container:
-      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host --init
     # Inside a container a step's default shell is sh, not the runner's bash,
     # and the steps below are written for bash.

@@ -156,6 +156,12 @@ const find = async (selector: string) => {
 const sheetPanel = async () =>
   (await find('[data-slot="side-sheet"][role="dialog"]')).parentElement!;
 const dialogPanel = () => find(PANEL);
+/** The dialog has the focus, and so the next key: React Aria gives it at once
+    after a key or the pointer, and a frame later after a click that has
+    neither, which is what the browser makes of Space on a switch and of Enter
+    in a field. */
+const focusIsIn = (panel: HTMLElement) =>
+  waitFor(() => expect(panel).toContainElement(document.activeElement as HTMLElement));
 const gone = () =>
   waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
@@ -179,6 +185,7 @@ async function expectGrowsFrom(
     await expectSameBox(boxOf(panel), from);
     held.release();
     await waitFor(() => expect(boxOf(panel).height).toBe(panel.offsetHeight));
+    await focusIsIn(panel);
 
     held = hold();
     await userEvent.keyboard("{Escape}");
@@ -208,6 +215,7 @@ async function expectPlain(open: () => Promise<unknown>) {
   } finally {
     held.release();
   }
+  await focusIsIn(await dialogPanel());
   await userEvent.keyboard("{Escape}");
   await gone();
 }

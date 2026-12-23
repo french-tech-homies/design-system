@@ -9,7 +9,7 @@ alias of `components.json` (`src/components/ui/ds` in most projects).
 
 A project keeps one `DESIGN.md` at its root, in
 [Google Labs' format](https://github.com/google-labs-code/design.md)
-(`@google/design.md` 0.4.0, spec `alpha`): YAML front matter for the tokens,
+(`@google/design.md` 0.5.0, spec `alpha`): YAML front matter for the tokens,
 prose for the reasons. It is the only file anyone edits. The generator turns
 it into the theme: both colour schemes, the type scale and the corners from
 the front matter; elevation, motion, state layer opacities and how dark is
@@ -48,6 +48,10 @@ rounded:
   small: 8px
 ---
 ```
+
+The format also takes tokens from fenced `yaml` blocks in the body. The kit's
+generator does not: it reads tokens from the front matter only, so write them
+there.
 
 What the kit reads there, and nothing else:
 
