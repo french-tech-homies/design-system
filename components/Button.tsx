@@ -12,6 +12,8 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import { pressArea, pressMotion } from "../motion";
+import { configOf, extendRecipe, type RecipeExtension, sayOnce, sayUnknownNames } from "../recipe";
+import { useRecipe } from "../recipes-provider";
 import { announce, focusRing, tv } from "../utils";
 import { type IconComponent, SpinnerIcon } from "../icons";
 import {
@@ -25,8 +27,8 @@ import {
 /**
  * Material's button, as a recipe: its parts (`slots`), and on each axis
  * (`variant`, `size`, `shape`, `color`) the values Material names. It is the
- * one drawn where `ButtonRecipeContext` gives none; a project's own is
- * `extendButtonRecipe`.
+ * one drawn where neither `ButtonRecipeContext` nor `RecipesProvider` gives
+ * one; a project's own is `extendButtonRecipe`.
  */
 export const buttonRecipe = tv({
   slots: {
@@ -240,78 +242,41 @@ export const buttonRecipe = tv({
 /** The type of a button recipe: Material's, or a project's extension of it. */
 export type ButtonRecipe = typeof buttonRecipe;
 
-type Slot = "base" | "stateLayer" | "content" | "icon" | "label";
-/** A value's classes: for the root, or for the parts it names. */
-type SlotClasses = string | Partial<Record<Slot, string>>;
-type OneOrMore<T> = T | T[];
-
-/**
- * What a project adds to a recipe, or puts in place of a value of it.
- *
- * - `slots`: classes added to a part before its values, for what no value
- *   sets (`uppercase` on the label). A value that sets the same property
- *   wins: change the value instead.
- * - `variants`: values on an axis. A new name is added; **a name the recipe
- *   already has is replaced whole**, so a project's `round` has no corner of
- *   Material's left, nor its press.
- * - `compoundVariants`: rules for values together (`{ variant: "quiet",
- *   color: "error", class }`). They come after the recipe's own, and win
- *   where they set the same property.
- * - `defaultVariants`: which value a button takes where it names none.
- *
- * A name that is not the recipe's (a part, an axis, a value a rule or a
- * default names) is an error when the recipe is made.
- */
-export type ButtonRecipeExtension = {
-  slots?: Partial<Record<Slot, string>>;
-  variants?: {
-    variant?: Partial<Record<keyof ButtonVariants | "fab", SlotClasses>>;
-    shape?: Partial<Record<keyof ButtonShapes | "none", SlotClasses>>;
-    size?: Partial<Record<ButtonSize, SlotClasses>>;
-    color?: Partial<Record<ButtonColor, SlotClasses>>;
-    press?: Partial<Record<ButtonPress, SlotClasses>>;
-  };
-  compoundVariants?: Array<{
-    variant?: OneOrMore<keyof ButtonVariants | "fab">;
-    shape?: OneOrMore<keyof ButtonShapes | "none">;
-    size?: OneOrMore<ButtonSize>;
-    color?: OneOrMore<ButtonColor>;
-    press?: OneOrMore<ButtonPress>;
-    selection?: OneOrMore<"none" | "unselected" | "selected">;
+/** What a project adds to a button's recipe, or puts in place of a value of
+ *  it: `RecipeExtension` says what each part does. */
+export type ButtonRecipeExtension = RecipeExtension<
+  "base" | "stateLayer" | "content" | "icon" | "label",
+  {
+    variant: keyof ButtonVariants | "fab";
+    shape: keyof ButtonShapes | "none";
+    size: ButtonSize;
+    color: ButtonColor;
+    press: ButtonPress;
+  },
+  {
+    selection?: ButtonSelection | ButtonSelection[];
     isDisabled?: boolean;
-    class: SlotClasses;
-  }>;
-  defaultVariants?: {
-    variant?: keyof ButtonVariants;
-    shape?: keyof ButtonShapes;
-    size?: ButtonSize;
-    color?: ButtonColor;
-    press?: ButtonPress;
-  };
-};
+  },
+  {
+    variant: keyof ButtonVariants;
+    shape: keyof ButtonShapes;
+    size: ButtonSize;
+    color: ButtonColor;
+    press: ButtonPress;
+  }
+>;
 
-type RecipeConfig = {
-  slots: Record<string, unknown>;
-  variants: Record<string, Record<string, unknown>>;
-  compoundVariants: Array<Record<string, unknown>>;
-  defaultVariants: Record<string, unknown>;
-};
-
-const configOf = (recipe: ButtonRecipe) => recipe as unknown as RecipeConfig;
-
-/** Refuses a name the recipe does not have, saying which it has. */
-function known(what: string, name: string, names: string[]) {
-  if (!names.includes(name)) {
-    throw new Error(
-      `Button recipe: ${what} "${name}" is not one of ${names.map((n) => `"${n}"`).join(", ")}.`,
-    );
+declare module "../recipes-provider" {
+  interface Recipes {
+    button: ButtonRecipe;
   }
 }
 
 /**
  * A project's button: a recipe (Material's unless another is given) with the
  * project's values added, or put in place of those of the same name. Given to
- * `ButtonRecipeContext`, every button under it is drawn with it.
+ * `RecipesProvider` as `button`, with the project's other recipes, every
+ * button under it is drawn with it.
  *
  *   const recipe = extendButtonRecipe({
  *     variants: {
@@ -339,8 +304,11 @@ function known(what: string, name: string, names: string[]) {
  * `rounded-(--button-corner-pressed)`).
  *
  * A variant of the project's says what it is in `color="error"` with a rule
- * of its own, as above: a button that asks a colour its variant has no rule
- * for says so in the console, as a name the recipe does not have does.
+ * of its own, as above, and so does one of Material's the project replaced: a
+ * replaced `filled` keeps none of Material's rules, its error and its
+ * unselected toggle's colours included. A button that asks a colour its
+ * variant has no rule for says so in the console, as a name the recipe does
+ * not have does.
  *
  * A size of the project's own (`variants.size.small`) keeps the size's
  * corner measures and 48dp target, which are rules of the recipe.
@@ -349,60 +317,14 @@ export function extendButtonRecipe(
   extension: ButtonRecipeExtension,
   from: ButtonRecipe = buttonRecipe,
 ): ButtonRecipe {
-  const base = configOf(from);
-  const slots = Object.keys(base.slots);
-  const axes = Object.keys(base.variants);
-  const classes = (value: unknown, where: string) => {
-    if (value && typeof value === "object" && !Array.isArray(value)) {
-      for (const slot of Object.keys(value)) known(`the part of ${where}`, slot, slots);
-    }
-  };
-
-  for (const slot of Object.keys(extension.slots ?? {})) known("the part", slot, slots);
-  const variants: RecipeConfig["variants"] = { ...base.variants };
-  for (const [axis, values] of Object.entries(extension.variants ?? {})) {
-    known("the axis", axis, axes);
-    for (const [name, value] of Object.entries(values ?? {})) classes(value, `${axis} "${name}"`);
-    variants[axis] = { ...base.variants[axis], ...values };
-  }
-  const named = (axis: string, name: unknown, where: string) => {
-    known(`the axis of ${where}`, axis, axes);
-    for (const one of Array.isArray(name) ? name : [name]) {
-      known(`the ${axis} of ${where}`, String(one), Object.keys(variants[axis] ?? {}));
-    }
-  };
-  for (const rule of extension.compoundVariants ?? []) {
-    for (const [axis, name] of Object.entries(rule)) {
-      if (axis === "class" || axis === "className") classes(name, "a rule");
-      else named(axis, name, "a rule");
-    }
-  }
-  for (const [axis, name] of Object.entries(extension.defaultVariants ?? {})) {
-    if (name !== undefined) named(axis, name, "the defaults");
-  }
-
-  // Not `tv({ extend })`: that merges a value into the one of the same name,
-  // which leaves Material's pressed corners on a project's `round`.
-  return tv({
-    slots: Object.fromEntries(
-      slots.map((slot) => [
-        slot,
-        [base.slots[slot], extension.slots?.[slot as Slot]],
-      ]),
-    ),
-    variants,
-    compoundVariants: [...base.compoundVariants, ...(extension.compoundVariants ?? [])],
-    defaultVariants: { ...base.defaultVariants, ...extension.defaultVariants },
-  } as never) as unknown as ButtonRecipe;
+  return extendRecipe("Button", from, extension);
 }
 
-/** The recipe every button under it is drawn with: Material's by default. */
+/** A recipe for the buttons under it alone. It wins over `RecipesProvider`,
+    the usual way, wherever each one sits; empty where none is given. */
 export const ButtonRecipeContext = React.createContext<ButtonRecipe | null>(null);
 
-/** The recipe a button is drawn with: the one given above it, else Material's.
-    The context is empty where none is given, so that "none given here" can be
-    told apart from Material's own. */
-const useButtonRecipe = () => React.useContext(ButtonRecipeContext) ?? buttonRecipe;
+const useButtonRecipe = () => useRecipe("button", ButtonRecipeContext, buttonRecipe);
 
 /** What a recipe is called with, where a name may be a project's own. */
 type Look = Parameters<ButtonRecipe>[0];
@@ -412,40 +334,29 @@ type Named = { variant?: string; size?: string; shape?: string; color?: string }
 /** The recipe's default on each axis: what a button takes where it names none. */
 const defaultsOf = (recipe: ButtonRecipe) => configOf(recipe).defaultVariants as Required<Named>;
 
-const materialVariants = Object.keys(configOf(buttonRecipe).variants.variant ?? {});
 /** The colour Material draws with no rule of its own: `primary`. */
 const materialColor = defaultsOf(buttonRecipe).color;
-
-const said = new Set<string>();
 
 /**
  * Says, as an error in the console and once each, a name the recipe does not
  * have, and a variant of the project's asked a colour it has no rule for:
- * either draws a button with classes missing, in silence otherwise. It does
- * not throw: a page already live is not taken down by a name.
+ * either draws a button with classes missing, in silence otherwise.
  */
 function checkLook(recipe: ButtonRecipe, look: Named) {
-  const config = configOf(recipe);
-  const say = (message: string) => {
-    if (said.has(message)) return;
-    said.add(message);
-    console.error(message);
-  };
-  for (const axis of ["variant", "size", "shape", "color"] as const) {
-    const name = look[axis];
-    const names = Object.keys(config.variants[axis] ?? {});
-    if (name !== undefined && !names.includes(name)) {
-      say(`Button: ${axis} "${name}" is not in the recipe, which has ${names.map((n) => `"${n}"`).join(", ")}.`);
-    }
-  }
-  // Material's rules for a colour name Material's variants: a variant of the
-  // project's has its own, for every colour but the one Material draws plain.
+  sayUnknownNames("Button", recipe, look);
+  // Material's rules for a colour name Material's variants, and a variant of
+  // the project's, new or replaced, has its own, for every colour but the one
+  // Material draws plain. A colour the project replaced says what it is itself.
   const { variant, color } = look;
-  if (!variant || !color || color === materialColor || materialVariants.includes(variant)) return;
+  if (!variant || !color || color === materialColor) return;
+  const { variants, compoundVariants } = configOf(recipe);
+  const isMaterials = (axis: string, name: string) =>
+    variants[axis]?.[name] === configOf(buttonRecipe).variants[axis]?.[name];
+  if (isMaterials("variant", variant) || !isMaterials("color", color)) return;
   const names = (rule: Record<string, unknown>, axis: string, name: string) =>
     ([] as unknown[]).concat(rule[axis]).includes(name);
-  if (!config.compoundVariants.some((rule) => names(rule, "variant", variant) && names(rule, "color", color))) {
-    say(
+  if (!compoundVariants.some((rule) => names(rule, "variant", variant) && names(rule, "color", color))) {
+    sayOnce(
       `Button: the variant "${variant}" has no rule for color "${color}". Add { variant: "${variant}", color: "${color}", class } to the recipe's compoundVariants.`,
     );
   }
@@ -484,6 +395,8 @@ type ShapeName = keyof ButtonShapes;
 type ButtonColor = "primary" | "error";
 /** What a press does to the whole button (the recipe's `press` axis). */
 type ButtonPress = "dip" | "none";
+/** What a button is as a toggle: `none` where it is not one. */
+type ButtonSelection = "none" | "unselected" | "selected";
 
 /**
  * A shape a project draws for itself: the corner classes of the button at
@@ -626,7 +539,7 @@ type ButtonComponent = {
  * Those names and their defaults are Material's recipe (`buttonRecipe`); a
  * project adds its own shapes and variants, changes a default or a pressed
  * shape, and turns the dip off, with `extendButtonRecipe` and
- * `ButtonRecipeContext` (`docs/theming.md`, "A component's recipe").
+ * `RecipesProvider` (`docs/theming.md`, "A component's recipe").
  * `variant="fab"` is the FAB, and with children the extended FAB.
  * `color="error"` is the destructive button (see the styles).
  *
