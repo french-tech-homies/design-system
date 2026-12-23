@@ -159,6 +159,14 @@ in 200 ms (`short-4`, `emphasized-accelerate`); a new one is there at once, and
 so is a new width. Nothing glides on first render, nor when the page around the
 chips moves.
 
+Rows go to their new place too. When a list is put in another order or a table
+is sorted, its rows glide there in 300 ms (`medium-2`,
+`emphasized-decelerate`), and so do the rows below a level of a tree that opens
+or closes. They do not bounce. A closed level's rows fade out where they were in
+200 ms (`short-4`, `emphasized-accelerate`); an opened level's are there at once.
+Nothing else moves a row: one that is added or deleted changes the list at once.
+So does any change of more than 50 rows.
+
 A snackbar rises 8 px into place in 300 ms (`medium-2`,
 `emphasized-decelerate`), and drops 8 px as it fades out in 200 ms (`short-4`,
 `emphasized-accelerate`), whether it was closed, timed out or was replaced; the

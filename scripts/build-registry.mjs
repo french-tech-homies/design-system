@@ -341,7 +341,7 @@ const components = [
     type: "registry:lib",
     title: "Layout motion",
     description:
-      "How what makes room glides and what is removed leaves, with Motion: its light form, its features loaded on demand, timed by the theme, and still under reduced motion (client-only).",
+      "How chips make room, rows glide to their new place and what is removed leaves, with Motion: its light form, its features loaded on demand, timed by the theme, and still under reduced motion (client-only).",
     files: [
       file("glide.tsx", "registry:lib"),
       file("glide-features.ts", "registry:lib"),
@@ -455,7 +455,7 @@ const components = [
       "Data table on React Aria Table: sortable columns, optional row selection (checkbox column added), empty state, dense rows, cells cut to one line — M2 data-table measurements on M3 roles.",
     files: [file("components/Table.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props", "checkbox", "tooltip"],
+    deps: ["utils", "glide", "icons", "render-props", "checkbox", "tooltip"],
   }),
   item({
     name: "tag",
@@ -490,7 +490,7 @@ const components = [
       "A hierarchy opened level by level, on React Aria Tree: a list item's row at each level, 24dp of indent, selection by row or by checkbox, a dense variant.",
     files: [file("components/Tree.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props", "icons", "checkbox"],
+    deps: ["utils", "glide", "render-props", "icons", "checkbox"],
   }),
   item({
     name: "drop-zone",
@@ -550,7 +550,7 @@ const components = [
       "React Aria GridList collection with MD3 state layers on items.",
     files: [file("components/GridList.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props", "icons", "icon-button"],
+    deps: ["utils", "glide", "render-props", "icons", "icon-button"],
   }),
   item({
     name: "menu-item",

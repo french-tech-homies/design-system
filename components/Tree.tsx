@@ -140,7 +140,7 @@ export type TreeProps<T extends object> = Omit<AriaTreeProps<T>, "className"> & 
  * and a closed level's rows fade out: they stay on the page for 200 ms,
  * `inert`. Rows that are only given another order glide too, and any other
  * change is drawn at once. So is every change of a tree that shows more than
- * 100 rows, before or after it, of one in React Aria's `Virtualizer`, and of
+ * 50 rows, before or after it, of one in React Aria's `Virtualizer`, and of
  * one given a `render` of its own.
  *
  * Escape clears the selection, React Aria's default, and the key goes no

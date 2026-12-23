@@ -252,7 +252,7 @@ function Stock() {
       </TableHeader>
       <TableBody items={items}>
         {({ name, left }) => (
-          <Row>
+          <Row className={name === "Tea" ? "border-b-0" : undefined}>
             <Cell>{name}</Cell>
             <Cell>{left}</Cell>
             <Cell>
@@ -315,26 +315,20 @@ export const TableRowsGlide: Story = {
       "true",
     );
 
+    // At its top edge, a row carries the line that the table draws there.
     for (const row of rows()) {
-      const own = getComputedStyle(row);
-      const cell = row.firstElementChild!;
-      const line = getComputedStyle(cell, "::after");
-      await expect(own.borderBottomWidth).toBe("1px");
-      await expect(line.content).toBe('""');
-      await expect({
-        width: line.borderBottomWidth,
-        style: line.borderBottomStyle,
-        color: line.borderBottomColor,
-        top: line.top,
-        // Of the row, and not of the cell.
-        across: Math.round(parseFloat(line.width)),
-      }).toEqual({
-        width: own.borderBottomWidth,
-        style: own.borderBottomStyle,
-        color: own.borderBottomColor,
-        top: "0px",
-        across: row.offsetWidth,
-      });
+      const { borderBottomColor, ...own } = getComputedStyle(row);
+      // It has none of its own, and carries none.
+      if (row === named(canvasElement, "Tea")) {
+        await expect(own.backgroundImage).toBe("none");
+        continue;
+      }
+      await expect(own.backgroundImage).toBe(
+        `linear-gradient(${borderBottomColor} 0px, ${borderBottomColor} 0px)`,
+      );
+      await expect(own.backgroundSize).toBe(`100% ${own.borderBottomWidth}`);
+      await expect(own.backgroundPosition).toBe("0% 0%");
+      await expect(own.backgroundRepeat).toBe("no-repeat");
     }
   },
 };
@@ -554,22 +548,22 @@ export const OnlyAReorderMovesRows: Story = {
 const many = (count: number) =>
   Array.from({ length: count }, (_, i) => `Row${i}`);
 
-/** 100 rows glide, and 101 change at once. */
+/** 50 rows glide, and 51 change at once. */
 export const ALongListChangesAtOnce: Story = {
   render: () => (
     <div className="h-80 overflow-auto">
-      <Changing kind="list" first={many(101)} />
+      <Changing kind="list" first={many(51)} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const rows = rowsIn(canvasElement);
     const reverse = press(canvasElement, "Reverse");
-    await expect(rows()).toHaveLength(101);
+    await expect(rows()).toHaveLength(51);
     const long = await movesOf(rows, reverse);
-    await expect(orderIn(canvasElement)[0]).toBe("Row100");
+    await expect(orderIn(canvasElement)[0]).toBe("Row50");
     await expect(movesMisses(long)).toEqual(["nothing moved"]);
     await press(canvasElement, "Drop first")();
-    await expect(rows()).toHaveLength(100);
+    await expect(rows()).toHaveLength(50);
     await expectToGlide(await movesOf(rows, reverse));
   },
 };

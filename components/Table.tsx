@@ -82,18 +82,18 @@ const styles = tv({
       "data-[href]:cursor-pointer data-selected:bg-secondary-container data-selected:text-on-secondary-container",
       "data-[interactive]:hover:bg-on-surface/8 data-[interactive]:data-pressed:bg-on-surface/10 data-[interactive]:data-focus-visible:bg-on-surface/10",
       "data-disabled:text-on-surface/38",
+      // The browser draws a collapsed table's lines on the table, and they
+      // stay behind when a row glides. So in a table whose rows do, a row
+      // carries the line above it, as a background: a pseudo-element of a row
+      // counts as one more column, and one that inherits the row's border has
+      // every cell's style worked out again at each frame. A row with no line
+      // of its own (`border-b-0`) carries none, and `:where` lets a row's own
+      // classes win.
+      "[:where([data-glides]_&:not(.border-b-0))]:bg-[linear-gradient(var(--color-outline-variant)_0_0)] [:where([data-glides]_&:not(.border-b-0))]:bg-size-[100%_1px] [:where([data-glides]_&:not(.border-b-0))]:bg-no-repeat",
     ],
     cell: [
       focusRing(),
       "px-4 align-middle -outline-offset-2",
-      // The browser draws a collapsed table's lines on the table, and they
-      // stay behind when a row glides. So in a table whose rows do, a row
-      // carries the line above it, across it from its first cell: its own
-      // line's width and colour, where the table draws the row before's. Not
-      // from the row, where a pseudo-element counts as one more column. The
-      // cell hands the row's line on, under any border of a cell's own.
-      "[:where([data-glides]_&)]:[border-bottom:inherit]",
-      "in-data-glides:first:after:pointer-events-none in-data-glides:first:after:absolute in-data-glides:first:after:inset-x-0 in-data-glides:first:after:top-0 in-data-glides:first:after:content-[''] in-data-glides:first:after:[border-bottom:inherit]",
     ],
     cellText: "block truncate",
     footer: "text-label-large font-label-large text-on-surface",
@@ -198,7 +198,7 @@ export type TableProps = Omit<AriaTableProps, "className"> & {
  *
  * **Order.** The rows glide to their new place when the table is sorted: give
  * each a stable `id`. A row that comes or goes changes the table at once, and
- * so does a table of more than 100 rows, one in React Aria's `Virtualizer`,
+ * so does a table of more than 50 rows, one in React Aria's `Virtualizer`,
  * and one given a `render` of its own.
  *
  * **Cut cells.** `<Cell truncate>` cuts its text to one line. When the text is

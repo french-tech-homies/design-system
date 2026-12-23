@@ -113,7 +113,10 @@ Other scales, one utility family each:
 - What changes place in the layout, or leaves a list, is the one thing CSS
   cannot move: it takes `GlideSet`, `GlideChildren` and `useGliding` from
   `glide.tsx`, and its times as `motion-safe:` classes on the set's box, as
-  `glideBounce` does. Everything else is CSS. No other file imports `motion`
+  `glideBounce` does. The rows of a React Aria collection take `GlideRows` (with
+  the keys of the rows in order) and `GlideRow` as the elements of their
+  `render`, and `glideRows` as their times: only another order or an opened or
+  closed level moves them. Everything else is CSS. No other file imports `motion`
   (lint refuses it), and each such move has a test of its frames, since the
   check of every story cannot see it (`stories/interactions/motion-moves.ts`).
 - State: `state-opacity-{hover,focus,pressed,dragged}` (8/10/10/16 %, read from

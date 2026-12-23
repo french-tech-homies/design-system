@@ -389,7 +389,7 @@
       "name": "glide",
       "type": "registry:lib",
       "title": "Layout motion",
-      "description": "How what makes room glides and what is removed leaves, with Motion: its light form, its features loaded on demand, timed by the theme, and still under reduced motion (client-only).",
+      "description": "How chips make room, rows glide to their new place and what is removed leaves, with Motion: its light form, its features loaded on demand, timed by the theme, and still under reduced motion (client-only).",
       "dependencies": [
         "motion@^15.0.3"
       ],
@@ -732,6 +732,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/glide",
         "@ds/icons",
         "@ds/render-props",
         "@ds/checkbox",
@@ -835,6 +836,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/glide",
         "@ds/render-props",
         "@ds/icons",
         "@ds/checkbox",
@@ -1017,6 +1019,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/glide",
         "@ds/render-props",
         "@ds/icons",
         "@ds/icon-button",

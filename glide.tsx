@@ -79,7 +79,7 @@ export const glideRows = [
 
 /** Above this many rows, before or after, a change is drawn at once:
     measuring them all would hold the page up (docs/design-decisions.md). */
-const MOST_ROWS = 100;
+const MOST_ROWS = 50;
 
 const loadFeatures = () => import("./glide-features").then((f) => f.default);
 
@@ -95,38 +95,53 @@ function easeOf(curve: string) {
     : ([x1!, y1!, x2!, y2] as const);
 }
 
-/** Read from the set's box when Motion asks, which is as a move starts:
-    never while React renders, and always the theme drawn now. */
-function timing(box: () => Element | null, of: "glide" | "leave") {
-  const read = (name: string) => {
-    const el = box();
-    return el
-      ? getComputedStyle(el).getPropertyValue(`--${of}-${name}`).trim()
-      : "";
-  };
-  return {
-    get type() {
-      return read("time") ? "tween" : false;
-    },
-    get duration() {
-      return seconds(read("time"));
-    },
-    get ease() {
-      return easeOf(read("ease"));
-    },
-  } as Transition;
-}
+const VARIABLES = [
+  "--glide-time",
+  "--glide-ease",
+  "--leave-time",
+  "--leave-ease",
+] as const;
+type Variables = Record<(typeof VARIABLES)[number], string>;
 
 type Timing = { glide: Transition; leave: Transition };
 
-/** A set's timings, and the ref that gives them its box. */
+/**
+ * A set's timings, and the ref that gives them its box. They are read from it
+ * when Motion asks, which is as a move starts: never while React renders, and
+ * always the theme drawn now. Moves that start together share one reading:
+ * Motion writes each child's style as it starts it, so that a reading for each
+ * would have the browser work out every style again, a hundred times over.
+ */
 function newTiming() {
   let box: Element | null = null;
-  const boxOf = () => box;
+  let now: Variables | null = null;
+  const read = (name: keyof Variables) => {
+    if (!box) return "";
+    if (!now) {
+      const style = getComputedStyle(box);
+      now = Object.fromEntries(
+        VARIABLES.map((each) => [each, style.getPropertyValue(each).trim()]),
+      ) as Variables;
+      queueMicrotask(() => (now = null));
+    }
+    return now[name];
+  };
+  const timing = (of: "glide" | "leave") =>
+    ({
+      get type() {
+        return read(`--${of}-time`) ? "tween" : false;
+      },
+      get duration() {
+        return seconds(read(`--${of}-time`));
+      },
+      get ease() {
+        return easeOf(read(`--${of}-ease`));
+      },
+    }) as Transition;
   return {
     ref: (el: Element | null) => void (box = el),
-    glide: timing(boxOf, "glide"),
-    leave: timing(boxOf, "leave"),
+    glide: timing("glide"),
+    leave: timing("leave"),
   };
 }
 

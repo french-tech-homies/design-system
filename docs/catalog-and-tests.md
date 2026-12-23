@@ -165,7 +165,7 @@ stopped every transition would otherwise pass every story.
   on a clock the test holds and gives each part's path, peak, end and time, and
   `movesMisses` lists what breaks the rule, an act that moved nothing included.
   `MD3/Interactions/Chip motion` is the example, and proves that the reader
-  refuses.
+  refuses; `MD3/Interactions/Row motion` asks it of lists, tables and trees.
 - **What a swipe does** to a bottom sheet and a navigation drawer is asked by
   `MD3/Interactions/Swipe`. Its pointer events are synthetic and carry
   written times, so a speed is exact. They cannot show the browser giving up

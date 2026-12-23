@@ -231,6 +231,14 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     200 ms and is `inert` meanwhile: a test waits for it to go, and code that
     looks for the next chip to focus passes over it
     (`[data-slot=chip]:not([inert])`). Import nothing from `motion` for it.
+  - **Rows glide by themselves** when a `GridList` is put in another order, a
+    `Table` is sorted or a level of a `Tree` opens or closes: give each row a
+    stable `id`, never its index. A closed level's rows fade for 200 ms and are
+    `inert` meanwhile: a test waits for them to go before it counts rows. A row
+    that is added or deleted, a change of more than 50 rows, and a list given a
+    `render` of its own are drawn at once. In a sorted table each row carries
+    its line as a background: a `Row` that changes the colour of its line says
+    `bg-none` as well, and one with `border-b-0` need say nothing.
   - **A compact control dips to 97 % while it is pressed** (a button, an icon
     button, a FAB, a chip, a segment), and while the menu it opened is open. A
     row, a table row, a menu item and a tab do not, and a button in a standard

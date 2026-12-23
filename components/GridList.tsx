@@ -48,7 +48,7 @@ function rowsOf({ collection }: GridListRenderProps["state"]) {
  *
  * Its rows glide to their new place when their order changes, by a drop or
  * from the page: give each a stable `id`. A row that comes or goes changes the
- * list at once, and so does a list of more than 100 rows, one in React Aria's
+ * list at once, and so does a list of more than 50 rows, one in React Aria's
  * `Virtualizer`, and one given a `render` of its own.
  *
  * Escape clears the selection, React Aria's default, and the key goes no
