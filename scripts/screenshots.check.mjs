@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 import { compare, comparedStories } from "./check-screenshots.mjs";
 import { failures } from "./screenshots-report.mjs";
-import { imageFor } from "./screenshots.mjs";
+import { imageFor, userFor } from "./screenshots.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -40,6 +40,12 @@ test("a Playwright range has no image: it is refused", () => {
     imageFor({ devDependencies: { playwright: "1.60.0" } }),
     "mcr.microsoft.com/playwright:v1.60.0-noble",
   );
+});
+
+test("the container writes as the caller, except under rootless Docker, whose root is the caller", () => {
+  assert.deepEqual(userFor(["name=seccomp,profile=builtin"], 1000, 1000), ["--user", "1000:1000"]);
+  assert.deepEqual(userFor(["name=seccomp,profile=builtin", "name=rootless"], 1000, 1000), []);
+  assert.deepEqual(userFor(["name=seccomp,profile=builtin"], undefined, undefined), []);
 });
 
 test("every compared story has four pictures, and no picture outlives its story", () => {
