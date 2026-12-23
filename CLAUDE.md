@@ -71,7 +71,9 @@ are its own is listed once: `README.md`, "The kit's own".
 - `.mcp.json`: the browser a session works the catalog with: Playwright's
   MCP server, `playwright`, run from `node_modules` (`@playwright/mcp`,
   pinned), headless Chromium. Its `${TMPDIR:-/tmp}` is expanded by Claude
-  Code.
+  Code. At 0.0.74 it carries a Playwright of its own, and so uses a Chromium
+  of its own (revision 1223), apart from the one the story tests use: it is
+  installed once, by its own command (see "Commands").
 - `.claude/skills/`: the skills this repository's own agents load.
   `ds-spec` is a link to `skills/ds-spec`, never a copy. `react-aria` is
   Adobe's, with its record in `skills-lock.json`.
@@ -110,7 +112,8 @@ npm run storybook:check         # serve and stop keep to their worktree; the bro
 npm run docs:check              # every exported component carries its doc comment; the docs' ranges are the kit's; the CHANGELOG's commands do what they say (needs rg)
 npm run registry:publishes -- --event push --base <sha> --ref refs/heads/main  # would this push publish? Publishes nothing
 npm run build-storybook
-npx playwright install chromium # once
+npx playwright install chromium # once: the story tests' browser
+node node_modules/@playwright/mcp/node_modules/playwright-core/cli.js install chromium  # once: the browser server's own
 npm run test-storybook          # every story, rendered, played and axe-checked, under both presets
 npm run screenshots             # the same in the CI's Playwright image (Docker), each story's screenshots compared
 npm run screenshots:update -- <story file>   # re-baseline what changed on purpose, in that image
