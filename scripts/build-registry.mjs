@@ -533,7 +533,7 @@ const components = [
     description:
       "Round person picture with an initials fallback when the image is missing or fails, sized by `size`.",
     files: [file("components/Avatar.tsx")],
-    deps: ["utils", "icons"],
+    deps: ["utils", "recipe", "recipes-provider", "icons"],
   }),
   item({
     name: "list-item",
