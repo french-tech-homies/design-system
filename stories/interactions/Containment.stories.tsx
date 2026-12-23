@@ -1023,6 +1023,7 @@ export const TreeIsWalkedByTheKeyboard: Story = {
     await waitFor(() =>
       expect(row("Finance")).toHaveAttribute("aria-expanded", "false"),
     );
-    await expect(canvas.getAllByRole("row")).toHaveLength(2);
+    // The closed level's rows fade before they go.
+    await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(2));
   },
 };
