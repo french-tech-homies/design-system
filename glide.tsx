@@ -40,6 +40,7 @@
 import {
   AnimatePresence,
   LazyMotion,
+  MotionContext,
   type HTMLMotionProps,
   type Transition,
   useComposedRefs,
@@ -137,6 +138,11 @@ const SetTiming = createContext<Timing | null>(null);
     order alone changes. */
 const RowsTiming = createContext<(Timing & { change: number }) | null>(null);
 
+/** How often the rows around have changed, whether they glide or not. A chip
+    set in a row reads it to be measured again with them: React Aria may draw
+    the chips again and not their set, and they would glide after the row. */
+const RowsMoved = createContext(0);
+
 /** DOM events whose names Motion takes for its own: heard in the capture
     phase instead, they still reach whoever asked for them. */
 const TAKEN = ["onAnimationStart", "onDrag", "onDragStart", "onDragEnd"] as const;
@@ -177,6 +183,7 @@ function domProps<
  */
 export function GlideSet({ ref, ...props }: ComponentProps<"div">) {
   const [set] = useState(newTiming);
+  useContext(RowsMoved);
   const composed = useComposedRefs<HTMLDivElement>(set.ref, ref ?? null);
   return (
     <LazyMotion features={loadFeatures} strict>
@@ -267,18 +274,24 @@ function useChange(rows: readonly RowKey[], expanded: string) {
   const [last, setLast] = useState({
     rows,
     expanded,
+    moves: 0,
     change: 0,
     glides: false,
   });
   const opens = last.expanded !== expanded;
-  const moves = !sameOrder(last.rows, rows);
-  if (!opens && !moves) return last;
+  if (!opens && sameOrder(last.rows, rows)) return last;
   const before = new Set(last.rows);
   const reordered =
     rows.length === last.rows.length && rows.every((key) => before.has(key));
   const glides =
     (opens || reordered) && Math.max(rows.length, last.rows.length) <= MOST_ROWS;
-  const next = { rows, expanded, change: last.change + (glides ? 1 : 0), glides };
+  const next = {
+    rows,
+    expanded,
+    moves: last.moves + 1,
+    change: last.change + (glides ? 1 : 0),
+    glides,
+  };
   setLast(next);
   return next;
 }
@@ -302,7 +315,7 @@ export function GlideRows<Tag extends keyof typeof boxes>({
   expanded?: string;
 } & JSX.IntrinsicElements[Tag]) {
   const [timing] = useState(newTiming);
-  const { change, glides } = useChange(rows, expanded);
+  const { moves, change, glides } = useChange(rows, expanded);
   const set = useMemo(() => ({ ...timing, change }), [timing, change]);
   const composed = useComposedRefs<HTMLDivElement>(
     timing.ref,
@@ -311,22 +324,29 @@ export function GlideRows<Tag extends keyof typeof boxes>({
   const Box = boxes[tag] as typeof m.div;
   return (
     <LazyMotion features={loadFeatures} strict>
-      <RowsTiming.Provider value={set}>
-        <Box
-          {...domProps<"div">(props)}
-          ref={composed}
-          data-glides={glides ? "" : undefined}
-          layout="position"
-          layoutScroll
-          layoutDependency={change}
-          transition={{ type: false }}
-        />
-      </RowsTiming.Provider>
+      <RowsMoved.Provider value={moves}>
+        <RowsTiming.Provider value={set}>
+          <Box
+            {...domProps<"div">(props)}
+            ref={composed}
+            data-glides={glides ? "" : undefined}
+            layout="position"
+            layoutScroll
+            layoutDependency={change}
+            transition={{ type: false }}
+          />
+        </RowsTiming.Provider>
+      </RowsMoved.Provider>
     </LazyMotion>
   );
 }
 
 const rowParts = { div: m.div, tr: m.tr };
+
+/** What a row holds is told of no Motion element around it. A chip in a row
+    then goes where its row goes, as any content does: told of the row, Motion
+    would hold it still on the page while the row glides. */
+const NONE_AROUND = {};
 
 /** A row's element, which glides in the set of rows around it. */
 export function GlideRow<Tag extends keyof typeof rowParts>({
@@ -347,6 +367,10 @@ export function GlideRow<Tag extends keyof typeof rowParts>({
       layoutDependency={set.change}
       transition={{ layout: set.glide, default: set.leave }}
       exit={{ opacity: 0, transition: set.leave }}
-    />
+    >
+      <MotionContext.Provider value={NONE_AROUND}>
+        {dom.children}
+      </MotionContext.Provider>
+    </Part>
   );
 }
