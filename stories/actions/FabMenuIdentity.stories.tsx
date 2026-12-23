@@ -105,11 +105,13 @@ const fabOf = (canvasElement: HTMLElement, name: string) =>
 const opacityOf = (el: Element) => Number(style(el).opacity);
 const words = (classes: string) => classes.split(/\s+/).filter(Boolean);
 
-/** What Material's recipe gives `part` for its corners and its colour in
- *  `state`, read from the recipe: what differs when both are left out. */
+/** The classes Material's recipe gives `part` for its corners and its colour
+ *  in `state`, read from the recipe. The corner's measure
+ *  (`--fab-menu-corner`) is not among them: it is a size's rule, which a
+ *  project's shape keeps, and draws nothing where no class reads it. */
 function materialLook(part: "fab" | "item", state: "open" | "closed") {
   const all = words(fabMenuRecipe({ state })[part]());
-  return all.filter((name) => /^(rounded-(?!\[inherit\])|bg-|text-on-|\[--fab-menu-corner)/.test(name));
+  return all.filter((name) => /^(rounded-(?!\[inherit\])|bg-|text-on-)/.test(name));
 }
 
 /** The trigger's cut closes and its colour changes as the menu opens; each
@@ -129,10 +131,8 @@ export const OpensAsItsOwn: Story = {
     /** None of Material's corners or colours on `el`, in either state. */
     const expectNoneOfMaterials = async (el: HTMLElement, part: "fab" | "item") => {
       const look = new Set([...materialLook(part, "closed"), ...materialLook(part, "open")]);
-      // The corner's measure is a size's rule, and draws nothing unread.
-      const own = [...look].filter((name) => !name.startsWith("[--"));
-      await expect(own.length).toBeGreaterThanOrEqual(3);
-      for (const name of own) await expect(el).not.toHaveClass(name);
+      await expect(look.size).toBeGreaterThanOrEqual(3);
+      for (const name of look) await expect(el).not.toHaveClass(name);
     };
 
     await step("closed", async () => {

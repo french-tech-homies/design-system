@@ -498,10 +498,10 @@ const fabMenu = extendFabMenuRecipe({
   slots: {
     list: "pe-10", // room beside the items for the lines
     // From the middle of the item's edge, across and down to the FAB. It
-    // stays whole until its item has left: its wait is the item's own wait
-    // and fade.
+    // comes with its item, on the same wait, and stays whole until its item
+    // has left: it then waits for the item's own wait and fade.
     connector:
-      "absolute start-full top-1/2 w-3 h-[calc(1.75rem+var(--fab-menu-index)*3.75rem+0.5rem)] border-t border-e border-outline transition-opacity duration-short-3 ease-standard motion-reduce:transition-none motion-safe:data-exiting:opacity-0 motion-safe:data-exiting:duration-short-1 motion-safe:data-exiting:delay-[calc(var(--md3-duration-short-2)*var(--fab-menu-rank)+var(--md3-duration-short-3))]",
+      "absolute start-full top-1/2 w-3 h-[calc(1.75rem+var(--fab-menu-index)*3.75rem+0.5rem)] border-t border-e border-outline transition-opacity duration-short-3 ease-standard delay-[calc(var(--md3-duration-short-2)*var(--fab-menu-rank))] motion-reduce:transition-none motion-safe:data-exiting:opacity-0 motion-safe:data-exiting:duration-short-1 motion-safe:data-exiting:delay-[calc(var(--md3-duration-short-2)*var(--fab-menu-rank)+var(--md3-duration-short-3))]",
   },
   variants: {
     shape: {
@@ -546,7 +546,7 @@ const fabMenu = extendFabMenuRecipe({
   FAB is 56dp unless a `state: "open"` rule gives another width and height.
 - **An item's place**: `--fab-menu-index` counts the items between it and the
   FAB (0 for the nearest), for a length; `--fab-menu-rank` goes from 0 to 1,
-  for a delay. The first height in the example is half a 56dp item, then
+  for a delay. The connector's height in the example is half a 56dp item, then
   60dp an item (56 and the gap of 4), then the 8dp over the FAB: an item of
   another height or a label that wraps needs its own sum.
 - **Motion**: `defaultVariants: { motion: "none" }` opens and closes at once.
