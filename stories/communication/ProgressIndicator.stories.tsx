@@ -13,6 +13,9 @@ import { Body, Title } from "@french-tech-homies/design-system/primitives/Typogr
  * determinate linear bar only — a 4dp **stop indicator** at the trailing end.
  * Both defaults are the baseline tokens: 4dp thick, a 40dp circle.
  *
+ * `shape="wavy"` draws the active indicator as Material 3 Expressive's wave, on
+ * the line and on the circle; `flat` is the default.
+ *
  * The label is not decoration. A progress indicator is a purely visual cue, so
  * it needs a name that says *what* is loading ("Loading activity", not
  * "Loading"): pass `label` for a visible one, or `aria-label` when the copy
@@ -25,6 +28,7 @@ const meta = {
   tags: ["autodocs"],
   argTypes: {
     variant: { control: "inline-radio", options: ["linear", "circular"] },
+    shape: { control: "inline-radio", options: ["flat", "wavy"] },
     value: { control: { type: "range", min: 0, max: 100, step: 1 } },
     isIndeterminate: { control: "boolean" },
     showValue: { control: "boolean" },
@@ -96,7 +100,8 @@ export const Sizes: Story = {
   ),
 };
 
-/** Every combination at once — the four the kit ships. */
+/** The flat form, the default: the line and the circle, each with and without
+    a known value. */
 export const AllFour: Story = {
   render: () => (
     <div className="grid w-[36rem] grid-cols-2 items-center gap-8">
@@ -112,6 +117,99 @@ export const AllFour: Story = {
         label="Indeterminate circular"
         isIndeterminate
       />
+    </div>
+  ),
+};
+
+/** The expressive form with a known value: the wave is as wide as the value and
+    stands still. The line is taller by the wave's height. */
+export const WavyLinearDeterminate: Story = {
+  args: { shape: "wavy", showValue: true },
+  render: (args) => (
+    <div className="w-96">
+      <ProgressIndicator {...args} />
+    </div>
+  ),
+};
+
+/** Unknown progress: a shorter wave sweeps the track, which keeps its 4dp gap
+    on both sides of it. */
+export const WavyLinearIndeterminate: Story = {
+  args: { shape: "wavy", label: "Loading activity", isIndeterminate: true },
+  render: (args) => (
+    <div className="w-96">
+      <ProgressIndicator {...args} />
+    </div>
+  ),
+};
+
+/** The wavy ring is 48dp across unless a `size` says otherwise. */
+export const WavyCircularDeterminate: Story = {
+  args: { shape: "wavy", variant: "circular", label: "Saving", value: 40 },
+};
+
+export const WavyCircularIndeterminate: Story = {
+  args: {
+    shape: "wavy",
+    variant: "circular",
+    label: "Loading orders",
+    isIndeterminate: true,
+    value: undefined,
+  },
+};
+
+/** The ends of the range, where a low value is a dot and a full one leaves no
+    track; the thick line; and the ring, whose waves scale with its size. */
+export const WavySizes: Story = {
+  render: () => (
+    <div className="flex w-96 flex-col gap-6">
+      {[0, 1, 50, 97, 100].map((value) => (
+        <ProgressIndicator
+          key={value}
+          shape="wavy"
+          value={value}
+          aria-label={`Uploading photo ${value}`}
+        />
+      ))}
+      <ProgressIndicator
+        shape="wavy"
+        thickness={8}
+        value={62}
+        aria-label="Uploading the thick way"
+      />
+      <div className="flex items-end gap-8">
+        {(
+          [
+            { size: 24, thickness: 2 },
+            { size: 48, thickness: 4 },
+            { size: 96, thickness: 8 },
+          ] as const
+        ).map(({ size, thickness }) => (
+          <ProgressIndicator
+            key={size}
+            shape="wavy"
+            variant="circular"
+            size={size}
+            thickness={thickness}
+            value={70}
+            aria-label={`Rendering codes at ${size} density`}
+          />
+        ))}
+      </div>
+    </div>
+  ),
+};
+
+/** Right to left, the line fills from the right, in both forms. */
+export const WavyRightToLeft: Story = {
+  render: () => (
+    <div dir="rtl" className="flex w-96 flex-col gap-6">
+      <ProgressIndicator
+        shape="wavy"
+        value={62}
+        aria-label="Uploading menu, wavy"
+      />
+      <ProgressIndicator value={62} aria-label="Uploading menu, flat" />
     </div>
   ),
 };
