@@ -25,7 +25,8 @@ import {
 /**
  * Material's button, as a recipe: its parts (`slots`), and on each axis
  * (`variant`, `size`, `shape`, `color`) the values Material names. It is the
- * default of `ButtonRecipeContext`; a project's own is `extendButtonRecipe`.
+ * one drawn where `ButtonRecipeContext` gives none; a project's own is
+ * `extendButtonRecipe`.
  */
 export const buttonRecipe = tv({
   slots: {
@@ -396,7 +397,12 @@ export function extendButtonRecipe(
 }
 
 /** The recipe every button under it is drawn with: Material's by default. */
-export const ButtonRecipeContext = React.createContext<ButtonRecipe>(buttonRecipe);
+export const ButtonRecipeContext = React.createContext<ButtonRecipe | null>(null);
+
+/** The recipe a button is drawn with: the one given above it, else Material's.
+    The context is empty where none is given, so that "none given here" can be
+    told apart from Material's own. */
+const useButtonRecipe = () => React.useContext(ButtonRecipeContext) ?? buttonRecipe;
 
 /** What a recipe is called with, where a name may be a project's own. */
 type Look = Parameters<ButtonRecipe>[0];
@@ -742,7 +748,7 @@ function ButtonContent({
   children,
   classNames,
 }: ContentProps) {
-  const recipe = React.useContext(ButtonRecipeContext);
+  const recipe = useButtonRecipe();
   const { stateLayer, content, icon, label } = recipe(styleProps);
   const iconSize = isFab ? 24 : iconSizes[size];
   const hasLabel = isExtendedFab || (!isFab && children !== undefined);
@@ -840,7 +846,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
       wasLoading.current = !!isLoading;
     }, [isLoading, loadingLabel]);
 
-    const recipe = React.useContext(ButtonRecipeContext);
+    const recipe = useButtonRecipe();
     // No axis is defaulted here: what a button leaves out is the recipe's.
     const variant = variantProp ?? defaultsOf(recipe).variant;
     const color = colorProp ?? defaultsOf(recipe).color;
@@ -975,7 +981,7 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
       ...toggleProps
     } = props;
     const shape = shapeProp;
-    const recipe = React.useContext(ButtonRecipeContext);
+    const recipe = useButtonRecipe();
     const variant = variantProp ?? defaultsOf(recipe).variant;
     const { size, layout, recipeShape, press } = useButtonLayout(recipe, variant, sizeProp, shape);
     checkLook(recipe, { variant, size, shape: recipeShape });

@@ -1589,7 +1589,7 @@
       "name": "progress-indicator",
       "type": "registry:ui",
       "title": "Progress indicator",
-      "description": "Linear and circular progress indicators, each determinate or indeterminate, on React Aria ProgressBar — primary active indicator, secondary-container track, a 4dp gap, and a stop indicator on the determinate linear bar. Carries its own keyframe; no animation library.",
+      "description": "Linear and circular progress indicators, each flat or wavy, determinate or indeterminate, on React Aria ProgressBar — primary active indicator, secondary-container track, a 4dp gap, and a stop indicator on the determinate linear bar. Carries its own keyframe; no animation library.",
       "dependencies": [
         "react-aria-components@^1.20.0"
       ],

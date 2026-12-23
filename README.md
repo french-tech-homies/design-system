@@ -27,17 +27,18 @@ your tree, not a package. Your look lives in your own `DESIGN.md`, which no
 update ever writes over.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="screenshots/material/md3-overview--everything.dark.png">
-    <img src="screenshots/material/md3-overview--everything.light.png" width="49%" alt="The catalog's overview: the type scale, the buttons, floating action buttons, icon buttons, chips and the three kinds of card, in the kit's default theme.">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="screenshots/material/md3-composed-page--waiting.dark.png">
-    <img src="screenshots/material/md3-composed-page--waiting.light.png" width="49%" alt="A page composed of the kit's components: a card with a tag, a headline and an action button, over a table of orders.">
-  </picture>
+  <img src="docs/identity-default.png" width="49%" alt="A page built with the kit as installed, in dark: a rounded card with a grey tag, a headline and a rounded blue-grey button, over a table of orders.">
+  <img src="docs/identity-yours.png" width="49%" alt="The same page with a project's identity: yellow and violet on a warm dark ground, and two cut corners on the cards, the tag and the button.">
 </p>
 
-<p align="center"><sub>Two of the catalog's own screenshots, light or dark as your browser is.</sub></p>
+<p align="center"><sub>The same page, the same components. Left: the kit as installed. Right: a project's own identity.</sub></p>
+
+**To get the one on the right, ask your coding agent and say what identity
+you want**: "yellow and violet on a warm dark ground, with cut corners". The
+skills the install brings teach it the kit, so it can fill in the identity
+for you: the colours and type go into your `DESIGN.md`, and the theme is
+generated from it. (Here the cut corners are a class on each part; shape is
+getting its own place in the identity.)
 
 ## Quick start
 

@@ -6,8 +6,8 @@ that opens a component, how `Button` was done as the worked example, and how
 to do the next component. Read `components/Button.tsx` and
 `stories/actions/ButtonShape.stories.tsx` beside it.
 
-Status: a proof of concept on the branch `poc/button-shape` (pull request
-112). `Button` only. Nothing here is released.
+Status: `Button` is done (pull request 112) and is the pattern. Every other
+component is still to do, in the order section 4 gives.
 
 ## 1. What the kit is for
 
@@ -146,7 +146,8 @@ and staying at 12 px for `still`. Each point above has a story with its test
 in `stories/actions/ButtonShape.stories.tsx`, under both presets, and
 Material's own Button pictures are unchanged.
 
-Not done on the branch: screenshot baselines, play tests, the docs, and every
+The keyboard's ring on a project's shape is asked of every tab stop of those
+stories by `.storybook/focus.setup.ts`, as of every story. Not done: every
 other component.
 
 ## 4. Doing the next component
