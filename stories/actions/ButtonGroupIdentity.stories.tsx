@@ -146,6 +146,7 @@ export const NoWidening: Story = {
       });
       await expect(style(still).height).toBe("40px");
     }
+    named(canvasElement, "Still star").blur();
     const gap = (label: string) =>
       style(within(canvasElement).getByRole("toolbar", { name: label })).columnGap;
     await expect(gap("Material")).toBe("12px");

@@ -37,7 +37,12 @@ const recipes = {
 export const SquareAndStill: Story = {
   render: () => (
     <RecipesProvider recipes={recipes}>
-      <SegmentedButton aria-label="Sort by" defaultSelectedKeys={["day"]} className="w-80">
+      <SegmentedButton
+        aria-label="Sort by"
+        defaultSelectedKeys={["day"]}
+        disallowEmptySelection
+        className="w-80"
+      >
         <Segment id="day">Day</Segment>
         <Segment id="week">Week</Segment>
         <Segment id="month">Month</Segment>
