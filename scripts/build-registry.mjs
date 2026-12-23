@@ -455,7 +455,7 @@ const components = [
       "Data table on React Aria Table: sortable columns, optional row selection (checkbox column added), empty state, dense rows, cells cut to one line — M2 data-table measurements on M3 roles.",
     files: [file("components/Table.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "glide", "icons", "render-props", "checkbox", "tooltip"],
+    deps: ["utils", "recipe", "recipes-provider", "glide", "icons", "render-props", "checkbox", "tooltip"],
   }),
   item({
     name: "tag",
