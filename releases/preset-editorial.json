@@ -3,8 +3,8 @@
   "version": "0.14.0",
   "kit": {
     "tokens/preset-editorial.css": {
-      "exact": "499f2ad4eda0bcff4c49cfb4056b0d0deb9a8a9305904281a13f2b62e4a19f52",
-      "loose": "f6a901847392b445c53f4df9a1898d61216a9fd9dc9659b627d2fd1cc4d9f68d"
+      "exact": "a396bb059180c7bf45010ba72aded4f4d1cbc332ae346266ea2a882cf42ed524",
+      "loose": "ed7f5063cffc2613b2ea24803c7238cdc29940cd2e1845e1fc3e3bd8cb62fcb9"
     }
   }
 }

@@ -122,7 +122,8 @@ export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
   `rounded-shape-large-increased` (20px).
 - **Elevation** — `shadow-elevation-1` … `shadow-elevation-5`.
 - **Motion** — `duration-short-1` … `duration-long-4`, `ease-standard*`,
-  `ease-emphasized*`.
+  `ease-emphasized*`, `ease-expressive-fast-spatial` (the bounce of a few small
+  parts).
 - **State** — `state-opacity-{hover,focus,pressed,dragged}` (8 / 10 / 10 / 16 %,
   from `--md-sys-state-*`), plus `opacity-38` and `/12` for disabled content
   and containers.

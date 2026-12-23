@@ -268,13 +268,24 @@ regenerate after a kit update.
 
 **The contract is `skills/ds-identity/design-md.md`**: what the kit reads in the
 front matter (`scheme`, `seed`, the six `*-key` colours, the 49 role names,
-the 15 type roles, the 6 corners) and in the reference block (27 variables and
+the 15 type roles, the 6 corners) and in the reference block (28 variables and
 `--md3-dark-mode`), how colour names that are not the kit's are mapped by an
 agent, what is ignored and listed as a warning, what is refused, the font
 hook, the limits, and what `DESIGN.resolved.md` holds. It lives with the skill
 and not here because it travels: it is the file an agent reads in a project
 that installed the kit, where these pages are not. `skills/ds-identity/SKILL.md`
 is the path through it, step by step.
+
+**To turn the bounce off**, write a flat curve for its one easing in the
+reference block, and edit no component:
+
+```css
+:root {
+  --md-sys-motion-easing-expressive-fast-spatial: cubic-bezier(0.4, 0, 0.2, 1);
+}
+```
+
+The Editorial preset does so. Which parts may bounce is `DESIGN.md`, "Motion".
 
 **The default the kit ships** comes from the kit's own `DESIGN.md`, at the
 repository's root: a neutral slate — a quiet blue-grey primary, a grey secondary and

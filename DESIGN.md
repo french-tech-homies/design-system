@@ -84,7 +84,16 @@ writes no type at all gets Roboto from the generator.
 Every change a person causes moves once, from its cause. Nothing moves by
 itself.
 
-- **Short.** Nothing lasts past 350 ms with its delay, loops or overshoots.
+- **Short.** Nothing lasts past 350 ms with its delay, or loops. Nothing
+  overshoots but the small parts below.
+- **Small parts may bounce.** Buttons and the switch, the FAB menu, the bottom
+  navigation indicator, and chips making room may pass their end by about 9 %
+  and come back, on `expressive-fast-spatial` over 350 ms (`medium-3`). Only
+  corners, widths and positions bounce. Colour and opacity never do, nor does
+  the press dip, nor do dialogs, sheets, pop-ups, tabs, rail items, rows,
+  calendar months or a sheet let go after a swipe. A look that wants no bounce
+  writes a flat curve for `--md-sys-motion-easing-expressive-fast-spatial` in
+  its reference block, and edits no component: the Editorial preset does.
 - **Still when asked.** Under `prefers-reduced-motion: reduce` everything is
   drawn at once, fades included.
 - **Four exceptions, by name.** LoadingIndicator, the indeterminate
@@ -138,4 +147,6 @@ Where this departs from Material:
   slides them without a fade.
 - **A pressed control dips.** Material changes its state layer, its corners and
   a standard group's widths, and scales nothing.
+- **Only small parts bounce.** Material's expressive scheme springs larger
+  parts too.
 - **Reduced motion drops the fades too.** Material keeps subtle ones.
