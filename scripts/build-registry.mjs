@@ -657,7 +657,7 @@ const components = [
       "One-at-a-time bottom snackbar on React Aria Toast: a global queue and snackbar(text, { action, close, timeout }) helper, auto-dismiss paused on hover / focus, persistent when actionable.",
     files: [file("components/Snackbar.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props"],
   }),
   item({
     name: "bottom-navigation",
