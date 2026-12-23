@@ -58,7 +58,7 @@ wins over `colorRole` — which is named that way, and not `color`, because
 `color` is a real (deprecated) HTML attribute and these primitives are
 prop-forwarding targets. `stories/foundations/Typography.stories.tsx`'s
 `OnColoredContainers` renders every role on every colored container so axe
-keeps this honest under both presets.
+keeps this honest.
 
 Other scales, one utility family each:
 
@@ -330,7 +330,7 @@ MD3 dictate anatomy, tokens and behaviour on top.
     npm run build-storybook    # what CI runs
     npm run theme:resolve      # refresh tokens/resolved.json
     npm run test-storybook   # every story, rendered + axe
-    npm run screenshots      # the same, with each story's screenshots compared (Docker)
+    npm run screenshots      # the same, with each pictured story's screenshot compared (Docker)
 
 Stories live in `stories/`, grouped by Material's taxonomy —
 Foundations, Actions, Communication, Containment, Navigation, Selection. Each
@@ -366,8 +366,9 @@ of them:
    control that only works with a mouse is broken. Portalled surfaces
    (popovers, menus, modals) are not inside `canvasElement` — reach them with
    `screen`, not `within(canvasElement)`.
-3. **axe clean.** Every story is checked, under both presets. A violation
-   fails the build.
+3. **axe clean.** Every story is checked, under Material, the kit's own
+   default. A violation fails the build. A project answers for the contrast
+   of its own colours, with the generator's warning.
 4. **Any exception written down where it is made.** An accepted violation is a
    per-story `parameters.a11y.config.rules` entry with a comment saying why —
    either that the rule is wrong here (MD3's disabled content is
@@ -380,23 +381,23 @@ of them:
    list) needs a test in `stories/interactions/Focus.stories.tsx` that opens
    it by the keyboard and calls `expectVisibleFocus` on it. See
    `docs/catalog-and-tests.md`, "Focus".
-6. **Its screenshots.** Every story is compared to its committed pictures,
-   light and dark under both presets (`screenshots/`). A new story, or one
-   changed on purpose, is baselined with
-   `npm run screenshots:update -- <story file>`, and the pictures are
+6. **Its screenshots.** Every catalog and identity story is compared to its
+   one committed picture, in dark (`screenshots/`); a behaviour test has none.
+   A new story, or one changed on purpose, is baselined with
+   `npm run screenshots:update -- <story file>`, and the picture is
    committed with it. See `docs/catalog-and-tests.md`, "Screenshots".
 
-Both projects run from one Vitest config (`vitest.config.ts`): `material` uses
-the shipped tokens, `editorial` injects `__MD3_PRESET__` so the whole catalog
-renders under `tokens/preset-editorial.css`. Run one with
-`npm run test-storybook -- --project=editorial`.
+The kit is tested once, under Material, on what it adds itself: Material's
+defaults on React Aria's states, and a project's look over those defaults (the
+`Project identity` stories). `tokens/preset-editorial.css` is an example of
+another identity, in the catalog's toolbar, and is not tested.
 
 ## Not in the kit (yet)
 
 Nothing: every component Material 3 describes is in the kit.
 When adding one: follow the anatomy above, name variants after Material, cite
 its page in the doc comment, clear the
-quality bar (story, interaction test, axe under both presets), and keep
+quality bar (story, interaction test, axe), and keep
 `README.md`'s component table, "Components", current. A component Material 3
 does not describe is not on this list: it joins the kit only through the
 group in `README.md`, "The kit's own".

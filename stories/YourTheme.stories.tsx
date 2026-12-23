@@ -12,7 +12,7 @@ import { YourThemePanel } from "@french-tech-homies/design-system/.storybook/han
  *
  * `Page` is the page. The others are its tests, kept out of the sidebar: each
  * has a `play` function from `.storybook/handed-theme/plays.ts`, and
- * `npm run test-storybook` runs them under both identities.
+ * `npm run test-storybook` runs them.
  */
 const meta = {
   title: "MD3/Your theme",

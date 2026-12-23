@@ -77,17 +77,24 @@ is `.storybook/handed-theme/`; its tests are the hidden stories of
 ## Tests — every story is one
 
 ```bash
-npm run test-storybook                        # both presets
-npm run test-storybook -- --project=editorial # just the preset
+npm run test-storybook                        # the whole catalog, once
 npm run test-storybook:watch                  # while working
 ```
 
 Vitest renders every story in a real Chromium (Playwright), runs its `play`
-function where it has one, and runs **axe** over the result. It does this
-twice — once under the shipped Material tokens and once under
-`tokens/preset-editorial.css` — because a component that is only accessible
-under one palette is not accessible. CI runs the same command; a regression
+function where it has one, and runs **axe** over the result, once, under the
+shipped Material tokens. What is tested is what the kit adds itself:
+Material's defaults on React Aria's states, and a project's look over those
+defaults (the `Project identity` stories). CI runs the same command; a regression
 fails the build.
+
+Two things are not tested:
+
+- **The Editorial preset** (`tokens/preset-editorial.css`). It is an example of
+  another identity, to look at from the toolbar's **Preset**.
+- **A project's own colours.** The kit proves that its own default is
+  accessible. A project answers for the contrast of the colours it writes, and
+  the generator warns it of each pair under 4.5:1.
 
 Behaviour tests live in `stories/interactions/` (`MD3/Interactions/*`),
 apart from the visual catalog, and assert the **keyboard** path: Space
@@ -121,16 +128,13 @@ arrow keys passed both.
   cursor.
 - **A story whose controls are not to be walked** carries the tag
   `no-focus-check` and its reason in `parameters.focus.reason`.
-- It runs under the `material` project only: where an indicator is drawn is
-  a component's structure, the same under every preset.
 
 The walk is `.storybook/focus.setup.ts`. It adds about two thirds to the
 suite's time.
 
 ### Motion — nothing outlasts the rule
 
-What each story would animate is read once it has played, under both presets
-and twice: as it is, and under `prefers-reduced-motion: reduce`. Read are the
+What each story would animate is read once it has played, twice: as it is, and under `prefers-reduced-motion: reduce`. Read are the
 computed transition and animation of every element, of its `::before` and
 `::after`, and of what an overlay does as it leaves. A story fails, naming the
 element, on a change that lasts past 350 ms with its delay, that repeats or
@@ -175,16 +179,18 @@ stopped every transition would otherwise pass every story.
 The check is `.storybook/motion.setup.ts`, and its reader
 `stories/interactions/motion-reading.ts`.
 
-### Screenshots — every story has a baseline
+### Screenshots — every catalog story has a baseline
 
 ```bash
 npm run screenshots                                          # compare, as CI does (Docker)
 npm run screenshots:update -- stories/actions/Button.stories.tsx  # re-baseline what changed on purpose
 ```
 
-After a story has played and passed axe, its page is compared to
-`screenshots/<preset>/<story-id>.<theme>.png`, in light and in dark, under
-both presets: four committed pictures a story. A baseline cannot tell right
+After a catalog or identity story has played and passed axe, its page is
+compared to `screenshots/material/<story-id>.dark.png`: one committed picture
+a story, in dark. A repaint that shows only in light is not seen by it. The
+behaviour tests (`MD3/Interactions/*`) and `MD3/Your theme` have no picture,
+and `scripts/pictured.mjs` is where that is said. A baseline cannot tell right
 from wrong, only changed from unchanged: a part repainted by accident fails
 its pull request with that story's diff, and whether a change is right stays
 a person's look in the catalog.
@@ -205,6 +211,6 @@ When a comparison fails, CI keeps the expected, actual and diff images in the
 run's `screenshots` artifact and lists the stories in its summary. Without
 Docker, a picture there that was changed on purpose becomes the baseline as it
 is: `<name>-actual.png` (or `-reference.png`, for a new story) renamed to
-`screenshots/<preset>/<name>.png`. CI also fails on a picture whose story is
-gone (`scripts/check-screenshots.mjs`).
+`screenshots/material/<name>.png`. CI also fails on a picture no
+story keeps (`scripts/check-screenshots.mjs`).
 
