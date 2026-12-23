@@ -71,9 +71,9 @@ spec gives `primary`) until its own fix card.
 ### A component's recipe: shapes, variants and defaults of your own
 
 A token changes a value. A **recipe** changes what a name means: it is the
-table of classes a component is drawn from, by part and by prop. `Button` and
-`IconButton` each export their own (`buttonRecipe`, `iconButtonRecipe`,
-Material's) and are drawn with the project's where `RecipesProvider` gives
+table of classes a component is drawn from, by part and by prop. A component
+that has one exports it (`buttonRecipe`, Material's; the table below lists
+them) and is drawn with the project's where `RecipesProvider` gives
 one, so a project changes the look without copying a component or editing a
 kit file:
 
@@ -183,11 +183,68 @@ layout renders `<Identity>`.
   and the state layer follow a shape made of `border-radius` and
   `corner-shape` (Chromium, and listed for Safari 27.3; elsewhere a bevel is
   drawn rounded). A shape that needs `clip-path` is not this seam's.
-- **A button in a connected or split group keeps the group's corners**, and
-  one in a standard group widens under a press instead of dipping.
+- **A connected group and a split button draw their own recipe's corners**,
+  whatever `Button`'s and `IconButton`'s say: Material's depend on the place in
+  the row. A project that wants its shape there gives it to each:
 
-What an update promises: a recipe's part names (`base`, `stateLayer`, `icon`,
-and `Button`'s `content` and `label`), its axes, Material's value names,
+  ```tsx
+  const buttonGroup = extendButtonGroupRecipe({
+    variants: { shape: { cut: { item: cut } } },
+    defaultVariants: { shape: "cut" },
+  });
+  const splitButton = extendSplitButtonRecipe({
+    variants: { shape: { cut: { leading: cut, trailing: cut } } },
+    defaultVariants: { shape: "cut" },
+  });
+  ```
+
+  A button in a standard group widens under a press instead of dipping: the
+  group's `press`, `widen` or `none`, and with `none` the button's own dip is
+  back. A default `size` of the group's sets its space alone; one given as a
+  prop reaches its buttons.
+- **A FAB's corners are `Button`'s shape `fab`**, which a default shape does
+  not change: `variants: { shape: { fab: cut } }` gives it to the FAB and the
+  extended FAB.
+- **A component with no axis is changed through its parts**, by `slots`. A
+  class added to a part wins over the kit's of the same property and state, so
+  a state's effect is left out by the class that undoes it
+  (`stateLayer: "group-hover/pressable:opacity-0"`). A class a value sets wins
+  over a slot's: change the value.
+- **`Checkbox`, `Radio` and `Switch` show the keyboard's focus as their state
+  layer**, not as a ring. The layer takes the shape of the part `target`:
+  shape that one.
+
+#### The components that have a recipe
+
+Each is given to `RecipesProvider` by its key, and extended with
+`extend<Name>Recipe`, from the component's file (`ChipGroup`'s from
+`Chip.tsx`, the groups of `Checkbox` and `Radio` from theirs). `base` is the
+root. What only a rule may name (`isDisabled`, …) is in the comment on each
+`extend<Name>Recipe`'s type.
+
+| Key | Parts beside `base` | Axes (**default**) |
+| --- | --- | --- |
+| `button` | `stateLayer`, `content`, `icon`, `label` | `variant` (**filled**), `size` (**small**), `shape` (**round**, `square`; `fab` for a FAB), `color` (**primary**), `press` (**dip**) |
+| `iconButton` | `stateLayer`, `icon` | `variant` (**filled**), `size` (**small**), `shape` (**round**), `press` (**dip**), `container` |
+| `buttonGroup` | `item`, `button`, `iconButton` | `size` (**small**), `shape` (**round**), `press` (**widen**) |
+| `splitButton` | `leading`, `trailing`, `chevron` | `variant` (**filled**), `size` (**small**), `shape` (**round**) |
+| `segmentedButton` | `segment`, `stateLayer`, `content`, `icon`, `label` | `selection`, `press` (**dip**) |
+| `pressable` | `stateLayer` | none |
+| `chip` | `row`, `stateLayer`, `label`, `icon`, `checkIcon`, `trailingIcon`, `action`, `remove`, `partLayer` | `variant` (its three names alone), `press` (**dip**) |
+| `chipGroup` (a `ChipSet` takes its `row`) | `label`, `row`, `strip`, `message` | none |
+| `link` | none | `color` (**primary**), `underline` (**always**) |
+| `breadcrumbs` | `item`, `link`, `separator` | none |
+| `checkbox` | `target`, `stateLayer`, `box`, `icon`, `field`, `error` | `selection` |
+| `checkboxGroup` | `label`, `supportingText`, `error` | none |
+| `radio` | `target`, `stateLayer`, `ring`, `dot` | `selection` |
+| `radioGroup` | `label`, `supportingText`, `error` | `orientation` (**vertical**) |
+| `switch` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` (**end**) |
+| `slider` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` (`active`, `inactive`) |
+
+`selection` is `unselected` or `selected`, each a whole look: in `checkbox`,
+`radio` and `switch` its disabled and invalid colours are part of the value.
+
+What an update promises: a recipe's part names, its axes, Material's value names,
 `RecipesProvider` and its keys are kept, and a release that renames one lists
 it as a break. What a value contains
 may change. The project's recipe, its names and its provider are its own
@@ -195,8 +252,8 @@ files: no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
-"What tokens cannot say"). `Button` and `IconButton` have a recipe;
-`docs/handoff-identity-seams.md` is how the others get theirs.
+"What tokens cannot say"). `docs/handoff-identity-seams.md` is how the
+components with no recipe yet get theirs.
 
 ### Every scale is a variable
 
