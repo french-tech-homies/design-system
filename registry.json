@@ -1007,6 +1007,8 @@
       "description": "Material list row with leading/trailing elements (use inside GridList).",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],

@@ -541,7 +541,7 @@ const components = [
     description:
       "Material list row with leading/trailing elements (use inside GridList).",
     files: [file("components/ListItem.tsx")],
-    deps: ["utils", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "grid-list",
