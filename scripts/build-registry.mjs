@@ -412,7 +412,7 @@ const components = [
     description: "A FAB that opens two to six related actions.",
     files: [file("components/FabMenu.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons"],
   }),
   item({
     name: "icon-button",

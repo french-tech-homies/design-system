@@ -3,8 +3,8 @@
 import * as React from "react";
 
 /**
- * The recipes a project may give, by component: `button`, `iconButton`. Empty
- * here, since this file imports no component: each component's own file adds
+ * The recipes a project may give, by component: `button`, `iconButton`,
+ * `fabMenu`. Empty here, since this file imports no component: each component's own file adds
  * its key, as a type alone (`declare module "../recipes-provider"`), so that
  * providing one recipe brings no other component into a bundle.
  */
