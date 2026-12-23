@@ -71,9 +71,11 @@ const styles = tv({
       "relative flex min-w-0 max-w-full transition-[inset-inline-start,translate]",
       glide,
     ],
-    // Its text is laid out at its size in every frame, never scaled.
+    // Its text is laid out at its size in every frame, never scaled. Its box is
+    // as wide as the text: a pixel a side keeps what cuts a long label from
+    // shaving the edge of a letter.
     label: [
-      "truncate",
+      "-mx-px truncate px-px",
       "transition-[color,font-size,line-height,letter-spacing] motion-reduce:transition-none",
       "duration-[var(--md3-duration-short-4),var(--md3-duration-medium-2),var(--md3-duration-medium-2),var(--md3-duration-medium-2)]",
       "ease-[var(--default-transition-timing-function),var(--md-sys-motion-easing-emphasized),var(--md-sys-motion-easing-emphasized),var(--md-sys-motion-easing-emphasized)]",
@@ -81,7 +83,7 @@ const styles = tv({
     // Where a large badge is: on the icon, then at the pill's trailing edge.
     // Around the `Badge` and not on it: its exit has a transition of its own.
     badgePlace: [
-      "flex shrink-0 transition-[inset-inline-end,translate,margin-inline-start]",
+      "flex shrink-0 transition-[inset-inline-end,translate,margin]",
       glide,
     ],
   },
@@ -101,11 +103,14 @@ const styles = tv({
         labelPlace: "start-10 -translate-x-1/2 rtl:translate-x-1/2",
         // Starts at the icon's middle, 2dp above its box, as an anchored
         // `Badge` does. Up from the middle of the label's line: half the line,
-        // the 32dp to the icon's top, those 2dp, less half the badge's 16dp.
-        // Its margin is out of use here, and is where the one it has in the
-        // line starts from: no room taken from the label at first.
+        // the 32dp to the icon's top, those 2dp, less half the badge's 16dp;
+        // twice that as a margin, half of which goes under what is centred. A
+        // `translate` would leave it between two pixels where a theme's line
+        // is an odd height. The margin at its start is out of use here, and is
+        // where the one it has in the line starts from: no room taken from
+        // the label at first.
         badgePlace:
-          "absolute end-10 -ms-10.5 translate-x-full rtl:-translate-x-full translate-y-[calc(-1.625rem-var(--text-label-medium--line-height)/2)]",
+          "absolute end-10 -ms-10.5 translate-x-full rtl:-translate-x-full -mt-[calc(3.25rem+var(--text-label-medium--line-height))]",
       },
       // `…expanded.container.width.minimum`; cap with `maxWidth`.
       true: {
@@ -117,7 +122,7 @@ const styles = tv({
         // From 8dp after the icon to the pill's 16dp of trailing space.
         text: "top-0 h-14 start-12 end-4",
         labelPlace: "start-0 translate-x-0",
-        badgePlace: "relative end-0 ms-2 translate-x-0 translate-y-0",
+        badgePlace: "relative end-0 ms-2 translate-x-0 mt-0",
       },
     },
     isNarrow: { true: {}, false: {} },
