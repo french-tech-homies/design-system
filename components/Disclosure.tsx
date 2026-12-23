@@ -162,13 +162,16 @@ export const DisclosureRecipeContext = createContext<DisclosureRecipe | null>(nu
 const VariantContext = createContext<DisclosureVariant | undefined>(undefined);
 
 /** The recipe drawn here, asked with `own`, else with the variant around it,
-    else with its default. */
-function useDisclosure(own?: DisclosureVariant) {
+    else with its default. A group (`isRoot`) does not read what is around it:
+    one inside another takes the default. */
+function useDisclosure(own?: DisclosureVariant, isRoot = false) {
   const recipe = useRecipe("disclosure", DisclosureRecipeContext, disclosureRecipe);
   const around = useContext(VariantContext);
   sayUnknownNames("Disclosure", recipe, { variant: own });
   const variant =
-    own ?? around ?? (configOf(recipe).defaultVariants.variant as DisclosureVariant);
+    own ??
+    (isRoot ? undefined : around) ??
+    (configOf(recipe).defaultVariants.variant as DisclosureVariant);
   return { variant, s: recipe({ variant } as Look) };
 }
 
@@ -202,7 +205,7 @@ export function DisclosureGroup({
   children,
   ...props
 }: DisclosureGroupProps) {
-  const { variant, s } = useDisclosure(variantProp);
+  const { variant, s } = useDisclosure(variantProp, true);
 
   return (
     <VariantContext.Provider value={variant}>

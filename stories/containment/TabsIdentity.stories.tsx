@@ -70,10 +70,11 @@ export const OwnVariantByDefault: Story = {
     const label = (name: string) => style(partOf(tab(name), "tab-label")).color;
     await expect(partOf(canvasElement, "tabs")).toHaveAttribute("data-variant", "boxed");
     await expectCut(tab("Today"));
+    await expectCut(partOf(tab("Today"), "tab-indicator"));
     await expectCut(partOf(tab("This week"), "state-layer"));
     await expect(label("Today")).toBe(colorOf(tab("Today"), "on-tertiary-container"));
     await expect(label("This week")).toBe(colorOf(tab("This week"), "on-surface-variant"));
-    // The kit's 38 % of a disabled tab holds over the project's colours.
+    // The kit's 38 % of a disabled tab holds over the project's value.
     await expect(label("This year")).toMatch(/\/ 0\.38\)|, 0\.38\)/);
     await expect(style(within(canvasElement).getByRole("tabpanel")).paddingInlineStart).toBe("16px");
     await expectNoHover(tab("This week"), partOf(tab("This week"), "state-layer"));

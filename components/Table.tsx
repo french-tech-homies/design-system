@@ -223,13 +223,17 @@ export const TableRecipeContext = createContext<TableRecipe | null>(null);
 const TableDensityContext = createContext<TableDensity | undefined>(undefined);
 
 /** The recipe drawn here, and what every part is asked with: `own`, else the
-    density of the table around, else the recipe's default. */
-function useTable(own?: TableDensity) {
+    density of the table around, else the recipe's default. The table itself
+    (`isRoot`) does not read what is around it: one inside another takes the
+    default. */
+function useTable(own?: TableDensity, isRoot = false) {
   const recipe = useRecipe("table", TableRecipeContext, tableRecipe);
   const around = useContext(TableDensityContext);
   sayUnknownNames("Table", recipe, { density: own });
   const density =
-    own ?? around ?? (configOf(recipe).defaultVariants.density as TableDensity);
+    own ??
+    (isRoot ? undefined : around) ??
+    (configOf(recipe).defaultVariants.density as TableDensity);
   return {
     density,
     partsFor: (state: Omit<NonNullable<Parameters<TableRecipe>[0]>, "density"> = {}) =>
@@ -349,7 +353,7 @@ export function Table({
   showLastRowDivider = true,
   ...props
 }: TableProps) {
-  const { density, partsFor } = useTable(densityProp);
+  const { density, partsFor } = useTable(densityProp, true);
   const { isVirtualized } = useContext(CollectionRendererContext);
   return (
     <TableDensityContext.Provider value={density}>

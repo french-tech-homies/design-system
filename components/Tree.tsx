@@ -193,12 +193,16 @@ const treeRenderer = { ...DefaultCollectionRenderer, CollectionRoot: TreeRows };
 const TreeDensityContext = createContext<TreeDensity | undefined>(undefined);
 
 /** The recipe drawn here, asked with `own`, else with the density of the tree
-    around, else with its default. */
-function useTree(own?: TreeDensity) {
+    around, else with its default. The tree itself (`isRoot`) does not read what
+    is around it: one inside another takes the default. */
+function useTree(own?: TreeDensity, isRoot = false) {
   const recipe = useRecipe("tree", TreeRecipeContext, treeRecipe);
   const around = useContext(TreeDensityContext);
   sayUnknownNames("Tree", recipe, { density: own });
-  const density = own ?? around ?? (configOf(recipe).defaultVariants.density as TreeDensity);
+  const density =
+    own ??
+    (isRoot ? undefined : around) ??
+    (configOf(recipe).defaultVariants.density as TreeDensity);
   return { density, s: recipe({ density } as Parameters<TreeRecipe>[0]) };
 }
 
@@ -269,7 +273,7 @@ export function Tree<T extends object>({
   className,
   ...props
 }: TreeProps<T>) {
-  const { density, s } = useTree(densityProp);
+  const { density, s } = useTree(densityProp, true);
   const renderer = useContext(CollectionRendererContext);
   const { isVirtualized } = renderer;
   return (

@@ -71,8 +71,8 @@ export const tabsRecipe = tv({
     stateLayer:
       "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] [corner-shape:inherit] opacity-0 transition-opacity motion-reduce:transition-none duration-short-4 group-hover/tab:state-opacity-hover group-data-focus-visible/tab:state-opacity-focus group-data-pressed/tab:state-opacity-pressed group-disabled/tab:opacity-0",
     // Label and indicator share a grid so the primary indicator can be exactly
-    // as wide as the content above it.
-    content: "grid justify-items-center",
+    // as wide as the content above it. It hands the tab's shape on to an indicator that fills the tab.
+    content: "grid justify-items-center rounded-[inherit] [corner-shape:inherit]",
     labelRow: "row-start-1 flex items-center gap-2 self-center py-2",
     // The icon's box, which a badge on a stacked icon is anchored on.
     iconBox: "relative flex shrink-0",
@@ -166,7 +166,8 @@ export const tabsRecipe = tv({
         icon: "text-on-surface",
       },
     },
-    // Last, over every variant's colours, a project's own included.
+    // Last, over Material's rules and over what any variant's value says. A
+    // project's rules come after it, and owe their own disabled colour.
     {
       isDisabled: true,
       class: { label: "text-on-surface/38", icon: "text-on-surface/38" },
@@ -239,12 +240,13 @@ declare module "../recipes-provider" {
  *           label: "text-on-surface-variant",
  *           icon: "text-on-surface-variant",
  *           stateLayer: "bg-on-surface",
- *           indicator: "absolute inset-0 -z-20 rounded-[inherit] bg-secondary-container",
+ *           indicator: "absolute inset-0 -z-20 rounded-[inherit] [corner-shape:inherit] bg-secondary-container",
  *         },
  *       },
  *     },
  *     compoundVariants: [
  *       { variant: "boxed", selection: "selected", class: { label: "text-on-secondary-container" } },
+ *       { variant: "boxed", isDisabled: true, class: { label: "text-on-surface/38" } },
  *     ],
  *     defaultVariants: { variant: "boxed" },
  *   });
@@ -259,7 +261,10 @@ declare module "../recipes-provider" {
  * says where the indicator stands: only the selected tab holds one. What a
  * selected tab changes is a rule of `selection: "selected"`; a `selected` given
  * in `variants` is one for every variant, and takes Material's rules for it
- * away. A state's effect is left out by the class that undoes it on the part
+ * away. A project's rules come after the kit's, the 38 % of a disabled tab
+ * included: one that colours a selected tab is followed by one of
+ * `isDisabled: true`, as above, or a tab both selected and disabled is not
+ * dimmed. A state's effect is left out by the class that undoes it on the part
  * `stateLayer`: `group-hover/tab:`, `group-data-focus-visible/tab:` and
  * `group-data-pressed/tab:`.
  *
@@ -286,12 +291,16 @@ const VariantContext = createContext<TabsVariant | undefined>(undefined);
 type TabsState = Omit<NonNullable<Parameters<TabsRecipe>[0]>, "variant">;
 
 /** The recipe drawn here, asked with `own`, else with the variant around it,
-    else with its default. */
-function useTabs(own?: TabsVariant) {
+    else with its default. A root (`isRoot`) does not read what is around it:
+    one inside another takes the default. */
+function useTabs(own?: TabsVariant, isRoot = false) {
   const recipe = useRecipe("tabs", TabsRecipeContext, tabsRecipe);
   const around = useContext(VariantContext);
   sayUnknownNames("Tabs", recipe, { variant: own });
-  const variant = own ?? around ?? (configOf(recipe).defaultVariants.variant as TabsVariant);
+  const variant =
+    own ??
+    (isRoot ? undefined : around) ??
+    (configOf(recipe).defaultVariants.variant as TabsVariant);
   return {
     variant,
     partsFor: (state: TabsState = {}) =>
@@ -482,7 +491,7 @@ export function Tabs({
   children,
   ...props
 }: TabsProps) {
-  const { variant, partsFor } = useTabs(variantProp);
+  const { variant, partsFor } = useTabs(variantProp, true);
 
   return (
     <VariantContext.Provider value={variant}>
