@@ -150,8 +150,7 @@ The quick start above is the recommended route. What a project needs:
 
 [Installing](docs/installing.md) has the rest: the Vite setup, what the one
 install brings, seven things an install asks of a project (a monorepo, your
-Tailwind scan, your linter), coming from `@md3`, and installing by copying
-the folder instead.
+Tailwind scan, your linter), and installing by copying the folder instead.
 
 ## Update
 
@@ -367,7 +366,7 @@ on, and an update of the kit never replaces it. What a block is:
   kit.
 - [Installing](docs/installing.md): the registry and its namespace, the Vite
   setup, what the one install brings, what an install and an update ask of
-  your project, coming from `@md3`, and copying the folder instead.
+  your project, and copying the folder instead.
 - [Using the kit](docs/using.md): importing components, your own `cn()`, what
   is in the folder, and the token scales (colour, type, shape, elevation,
   motion, state).
