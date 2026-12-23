@@ -169,8 +169,8 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
   `ease-emphasized-decelerate`, exit with `ease-emphasized-accelerate`.
   - **The rule**: every change a person causes moves once, from its cause.
     Nothing lasts past 350 ms with its delay, or loops, and nothing
-    overshoots but the parts named next. Under reduced motion everything is drawn at once, fades included: write
-    `motion-reduce:transition-none` beside each `transition-*` class.
+    overshoots but the parts named next. Under reduced motion everything is
+    drawn at once, fades included: write `motion-reduce:transition-none` beside each `transition-*` class.
   - **A few small parts of the kit may bounce**, over `duration-medium-3`:
     buttons and the switch, the FAB menu, the bottom navigation indicator, and
     chips making room. Only their corners, widths and positions do, each named

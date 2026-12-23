@@ -134,8 +134,8 @@ and twice: as it is, and under `prefers-reduced-motion: reduce`. Read are the
 computed transition and animation of every element, of its `::before` and
 `::after`, and of what an overlay does as it leaves. A story fails, naming the
 element, on a change that lasts past 350 ms with its delay, that repeats or
-that overshoots outside the parts below, and on anything that would still move under reduced motion.
-The rule is `DESIGN.md`, "Motion". Each read first proves that it can see, on
+that overshoots outside the parts below, and on anything that would still move
+under reduced motion. The rule is `DESIGN.md`, "Motion". Each read first proves that it can see, on
 a 400 ms transition of its own: a style sheet that stopped every transition
 would otherwise pass every story.
 
