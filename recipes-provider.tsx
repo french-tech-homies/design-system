@@ -52,11 +52,13 @@ export function RecipesProvider({
 }
 
 /** The recipe a component is drawn with: the one its own context gives, else
-    the provider's under `key`, else Material's. */
+    the provider's under `key`, else Material's. The key alone says which
+    recipe (`NoInfer`): read back from the other two arguments, TypeScript
+    makes one union of every recipe there is, and gives up past some twenty. */
 export function useRecipe<Key extends keyof Recipes>(
   key: Key,
-  own: React.Context<Recipes[Key] | null>,
-  material: Recipes[Key],
+  own: React.Context<NoInfer<Recipes[Key]> | null>,
+  material: NoInfer<Recipes[Key]>,
 ): Recipes[Key] {
   const mine = React.useContext(own);
   const shared = React.useContext(RecipesContext)[key];

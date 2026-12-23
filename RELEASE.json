@@ -366,8 +366,8 @@
       "loose": "231861443f7faa99dc1e38854a5707ed1f9221126c7bb2a7efd3ace3fbd20a76"
     },
     "recipes-provider.tsx": {
-      "exact": "02571793b5eab5fa2136b866f32012fbbaf203faed1257b5f01bacbef7b17109",
-      "loose": "bf7d2866580cb7b060ea7e60c9a2a8d30268df101ec8562d7e43a6f7d07473e3"
+      "exact": "0a969dace652ab7f6eb3db082d7eaf1c7528d0d386dba430f74748f50c3451b5",
+      "loose": "b267afd6ffdf5da4239befe3acd7d6e8ef0cbd131622a1212679a124870ba20a"
     },
     "render-props.ts": {
       "exact": "a64ddd270d873e4da591b0b1b471e8681589a5dc5ef0a3795cd5339662265ff0",
