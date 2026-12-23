@@ -194,8 +194,8 @@
       "loose": "99ecc60ff98cdf3091ad7f888444ab0b070dbf4be2bcc50ed9c6f431af2752fa"
     },
     "components/Search.tsx": {
-      "exact": "23fa087df64a60b77135f1bef3365073e33c7fef7713614c5220a649736d29b8",
-      "loose": "844c084753fe4abadc5a3f11d24f19713f21376d3af2c000e74a69fc6e2125fb"
+      "exact": "f511c759733373047d889fe0fed12170bdf50935fd32d9d11d44f1a090d4e046",
+      "loose": "c293b692665a9237c8df85ea7ac80ccc9c824447280b96748bff459cfa356be0"
     },
     "components/SegmentedButton.tsx": {
       "exact": "621d62ba09b9a8b457cba7517847fddb13c1260278dc64a9d1ed9edaf66c1f1e",

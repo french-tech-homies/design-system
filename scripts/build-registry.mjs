@@ -692,7 +692,7 @@ const components = [
       "Material search: SearchBar on React Aria SearchField (56dp pill, Escape and a clear button empty it), and SearchView, the bar that opens a filtered list of suggestions on Autocomplete and ListBox, docked or full screen, divided or contained.",
     files: [file("components/Search.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props"],
   }),
   item({
     name: "navigation-rail",
