@@ -9,6 +9,7 @@ import {
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 import { colorOf, partOf, style } from "../identity";
 import { realPointer } from "../interactions/real-pointer";
+import { settled } from "../settled";
 
 /**
  * A project's identity on the kit's menu item, read on the rows a `Menu`
@@ -65,6 +66,8 @@ export const InAMenu: Story = {
     await waitFor(() => expect(other.matches(":hover")).toBe(true));
     // React Aria moves the focus to the row under the pointer: that layer, for
     // the keyboard alone, stays away too.
-    await waitFor(() => expect(style(partOf(other, "state-layer")).opacity).toBe("0"));
+    await waitFor(() => expect(other.closest('[role="menuitemradio"]')).toHaveFocus());
+    await settled();
+    await expect(style(partOf(other, "state-layer")).opacity).toBe("0");
   },
 };

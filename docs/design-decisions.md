@@ -117,8 +117,8 @@
   its ids and roles, under the next snackbar. The queue's `wrapUpdate` was not
   taken: it is fixed when a queue is built, so it would miss a project's own,
   and the view transitions it is meant for need global CSS.
-- **A badge's exit is its host's.** `Badge` renders on the server and holds no
-  state, and a cleared one is no longer asked for: only the host knows the
+- **A badge's exit is its host's.** `Badge` holds no state,
+  and a cleared one is no longer asked for: only the host knows the
   value it had. `useLeaving` (`motion.ts`) keeps that value until the
   transition has played; `Badge` has the classes, inert until it is marked
   `data-exiting`. The host's name follows the current value at once.

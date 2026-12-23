@@ -7,6 +7,7 @@ import ListItem, {
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 import { colorOf, partOf, style } from "../identity";
 import { realPointer } from "../interactions/real-pointer";
+import { settled } from "../settled";
 
 /**
  * A project's identity on the kit's list item: a `selected` of its own, a
@@ -65,6 +66,7 @@ export const OwnSelectedNoHover: Story = {
     await waitFor(() => expect(Number(style(layer("Material's")).opacity)).toBeGreaterThan(0));
     await pointer.hover(own);
     await waitFor(() => expect(own.matches(":hover")).toBe(true));
+    await settled();
     await expect(style(layer("Own")).opacity).toBe("0");
     await pointer.unhover(own);
   },
