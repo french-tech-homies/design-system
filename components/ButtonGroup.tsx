@@ -16,38 +16,16 @@ import { tv } from "../utils";
 export type ButtonSize = "xsmall" | "small" | "medium" | "large" | "xlarge";
 
 export type ButtonGroupContextValue = {
-  /** `split` is the `SplitButton`'s two halves. */
-  variant: "standard" | "connected" | "split";
+  variant: "standard" | "connected";
   size?: ButtonSize;
   /** A connected group's corners, where it names them. */
   shape?: ButtonGroupShape;
 };
 
-/** What a `ButtonGroup` (and a `SplitButton`) hands its buttons: the group's
- *  variant, and its size where it sets one. `null` outside a group. */
+/** What a `ButtonGroup` hands its buttons: its variant, and its size and its
+ *  shape where it sets them. `null` outside a group. */
 export const ButtonGroupContext =
   React.createContext<ButtonGroupContextValue | null>(null);
-
-/**
- * A split button's halves, by size (`md.comp.split-button.<size>.*`): outer
- * corners full, inner ones 4/4/4/8/12dp, and 8/12/12/20/20dp hovered,
- * focused and pressed. The trailing half's inner corner turns full while
- * its menu is open (`aria-expanded`). Leading and trailing are read from
- * `:first-child` and `:last-child`. Full is half the height, as in a
- * connected group.
- */
-export const splitItemStyles: Record<ButtonSize, string> = {
-  xsmall:
-    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(4))] rounded-(--button-corner-full) not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-small not-last:data-focus-visible:rounded-e-shape-small not-last:data-pressed:rounded-e-shape-small not-first:not-aria-expanded:hover:rounded-s-shape-small not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-small not-first:not-aria-expanded:data-pressed:rounded-s-shape-small not-first:aria-expanded:rounded-s-(--button-corner-full)",
-  small:
-    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(5))] rounded-(--button-corner-full) not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-medium not-last:data-focus-visible:rounded-e-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:not-aria-expanded:hover:rounded-s-shape-medium not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-medium not-first:not-aria-expanded:data-pressed:rounded-s-shape-medium not-first:aria-expanded:rounded-s-(--button-corner-full)",
-  medium:
-    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(7))] rounded-(--button-corner-full) not-last:rounded-e-shape-extra-small not-first:rounded-s-shape-extra-small not-last:hover:rounded-e-shape-medium not-last:data-focus-visible:rounded-e-shape-medium not-last:data-pressed:rounded-e-shape-medium not-first:not-aria-expanded:hover:rounded-s-shape-medium not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-medium not-first:not-aria-expanded:data-pressed:rounded-s-shape-medium not-first:aria-expanded:rounded-s-(--button-corner-full)",
-  large:
-    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(12))] rounded-(--button-corner-full) not-last:rounded-e-shape-small not-first:rounded-s-shape-small not-last:hover:rounded-e-shape-large-increased not-last:data-focus-visible:rounded-e-shape-large-increased not-last:data-pressed:rounded-e-shape-large-increased not-first:not-aria-expanded:hover:rounded-s-shape-large-increased not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-large-increased not-first:not-aria-expanded:data-pressed:rounded-s-shape-large-increased not-first:aria-expanded:rounded-s-(--button-corner-full)",
-  xlarge:
-    "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(17))] rounded-(--button-corner-full) not-last:rounded-e-shape-medium not-first:rounded-s-shape-medium not-last:hover:rounded-e-shape-large-increased not-last:data-focus-visible:rounded-e-shape-large-increased not-last:data-pressed:rounded-e-shape-large-increased not-first:not-aria-expanded:hover:rounded-s-shape-large-increased not-first:not-aria-expanded:data-focus-visible:rounded-s-shape-large-increased not-first:not-aria-expanded:data-pressed:rounded-s-shape-large-increased not-first:aria-expanded:rounded-s-(--button-corner-full)",
-};
 
 /**
  * Material's button group, as a recipe: the group (`base`) and what it gives
@@ -224,7 +202,7 @@ type Look = Parameters<ButtonGroupRecipe>[0];
 export function useButtonGroup() {
   const recipe = useButtonGroupRecipe();
   const group = React.useContext(ButtonGroupContext);
-  if (!group || group.variant === "split") return null;
+  if (!group) return null;
   const { variant } = group;
   const isConnected = variant === "connected";
   const defaults = defaultsOf(recipe);
