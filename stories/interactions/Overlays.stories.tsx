@@ -436,7 +436,7 @@ export const ModalSideSheetFitsAPhone: Story = {
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     } finally {
-      await page.viewport(960, 720);
+      await page.viewport(1200, 900);
     }
   },
 };
