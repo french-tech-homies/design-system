@@ -52,10 +52,13 @@ const recipes = {
 export const OwnVariantByDefault: Story = {
   render: () => (
     <RecipesProvider recipes={recipes}>
-      <Tabs className="w-80">
+      <Tabs className="w-96">
         <TabList aria-label="Time range">
           <Tab id="day">Today</Tab>
           <Tab id="week">This week</Tab>
+          <Tab id="year" isDisabled>
+            This year
+          </Tab>
         </TabList>
         <TabPanel id="day">Three boards moved.</TabPanel>
         <TabPanel id="week">Nine boards moved.</TabPanel>
@@ -70,6 +73,8 @@ export const OwnVariantByDefault: Story = {
     await expectCut(partOf(tab("This week"), "state-layer"));
     await expect(label("Today")).toBe(colorOf(tab("Today"), "on-tertiary-container"));
     await expect(label("This week")).toBe(colorOf(tab("This week"), "on-surface-variant"));
+    // The kit's 38 % of a disabled tab holds over the project's colours.
+    await expect(label("This year")).toMatch(/\/ 0\.38\)|, 0\.38\)/);
     await expect(style(within(canvasElement).getByRole("tabpanel")).paddingInlineStart).toBe("16px");
     await expectNoHover(tab("This week"), partOf(tab("This week"), "state-layer"));
     await expectRing(tab("Today"), { inside: true });

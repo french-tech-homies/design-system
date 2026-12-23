@@ -97,14 +97,7 @@ export const tabsRecipe = tv({
     ],
   },
   variants: {
-    // Before `variant`, whose colours win over it.
-    isDisabled: {
-      true: {
-        label: "text-on-surface/38",
-        icon: "text-on-surface/38",
-      },
-      false: {},
-    },
+    isDisabled: { true: {}, false: {} },
     variant: {
       primary: {
         label: "text-on-surface-variant",
@@ -172,6 +165,11 @@ export const tabsRecipe = tv({
         label: "text-on-surface",
         icon: "text-on-surface",
       },
+    },
+    // Last, over every variant's colours, a project's own included.
+    {
+      isDisabled: true,
+      class: { label: "text-on-surface/38", icon: "text-on-surface/38" },
     },
   ],
   defaultVariants: {
