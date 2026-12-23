@@ -701,7 +701,7 @@ const components = [
       "The vertical destination list of a medium or expanded window, in both spec states: collapsed at 96dp with vertical items and a 56x32 pill indicator, expanded at 220dp with horizontal items in a full-width pill. A <nav> of links or buttons, not a tab set.",
     files: [file("components/NavigationRail.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "state-layer", "typography", "bottom-navigation"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "state-layer", "typography", "bottom-navigation"],
   }),
   item({
     name: "navigation-drawer",
