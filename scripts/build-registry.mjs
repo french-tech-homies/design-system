@@ -630,7 +630,7 @@ const components = [
     description: "Plain and rich tooltips.",
     files: [file("components/Tooltip.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "typography"],
   }),
   item({
     name: "preview-trigger",
