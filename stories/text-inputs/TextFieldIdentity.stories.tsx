@@ -86,6 +86,9 @@ const labelAt = ({ label, container }: ReturnType<typeof fieldOf>) => {
   const box = label.getBoundingClientRect();
   return box.top + box.height / 2 - container.getBoundingClientRect().top;
 };
+/** The Editorial preset stacks the label above the box, in CSS of its own: it
+ *  neither floats nor cuts a notch there, and only that is left unread. */
+const labelFloats = (canvasElement: HTMLElement) => !canvasElement.closest(".preset-editorial");
 const corners = (el: Element) => {
   const s = style(el);
   return [
@@ -124,14 +127,17 @@ export const NamedInTheRecipe: Story = {
     await expect(quiet.container.getBoundingClientRect().height).toBeGreaterThan(50);
 
     const typed = fieldOf(canvasElement, /^Quiet typed/);
-    const middle = typed.container.getBoundingClientRect().height / 2;
-    await expect(Math.abs(labelAt(typed) - middle)).toBeLessThan(1);
+    if (labelFloats(canvasElement)) {
+      const middle = typed.container.getBoundingClientRect().height / 2;
+      await expect(Math.abs(labelAt(typed) - middle)).toBeLessThan(1);
+    }
     await userEvent.type(typed.input, "12");
     // The focus is the variant's own to show, and it does.
     await waitFor(() =>
       expect(style(typed.container).outlineColor).not.toBe(style(quiet.container).outlineColor),
     );
     typed.input.blur();
+    if (!labelFloats(canvasElement)) return;
     await waitFor(() => expect(Math.abs(labelAt(typed))).toBeLessThan(1));
   },
 };
@@ -171,6 +177,7 @@ export const AMaterialNameRedefined: Story = {
     await waitFor(() => expect(style(own.container).borderTopColor).not.toBe(rest));
     await expect(style(own.container).outlineStyle).toBe("none");
     await expect(style(own.container).borderTopWidth).toBe("2px");
+    if (!labelFloats(canvasElement)) return;
     await waitFor(() => expect(Math.abs(labelAt(own))).toBeLessThan(3));
   },
 };
@@ -288,6 +295,7 @@ export const TheNotch: Story = {
     </RecipesProvider>
   ),
   play: async ({ canvasElement }) => {
+    if (!labelFloats(canvasElement)) return;
     for (const name of ["Name", "Email"]) {
       const { label, input, container } = fieldOf(canvasElement, name);
       const left = label.getBoundingClientRect().left;
