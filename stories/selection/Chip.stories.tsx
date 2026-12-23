@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import React from "react";
 import { Calendar, Filter, Image } from "lucide-react";
+import Button from "@french-tech-homies/design-system/components/Button";
 import Chip, {
   ChipGroup,
+  ChipSet,
 } from "@french-tech-homies/design-system/components/Chip";
 
 const meta = {
@@ -237,4 +240,87 @@ export const FilterChipGroupDisabled: Story = {
       ))}
     </ChipGroup>
   ),
+};
+
+const toppings = ["Basil", "Capers", "Mushrooms", "Olives", "Peppers"];
+
+function ChangingFilters() {
+  const [shown, setShown] = React.useState(toppings);
+  const [selected, setSelected] = React.useState(new Set<string | number>());
+  return (
+    <div className="flex w-80 flex-col items-start gap-4">
+      <ChipGroup
+        label="Toppings"
+        selectionMode="multiple"
+        selectedKeys={selected}
+        onSelectionChange={setSelected}
+      >
+        {shown.map((name) => (
+          <Chip key={name} id={name} variant="filter">
+            {name}
+          </Chip>
+        ))}
+      </ChipGroup>
+      <div className="flex gap-2">
+        <Button
+          variant="outlined"
+          isDisabled={!selected.size}
+          onPress={() => {
+            setShown(shown.filter((name) => !selected.has(name)));
+            setSelected(new Set());
+          }}
+        >
+          Remove selected
+        </Button>
+        <Button
+          variant="text"
+          onPress={() => setShown(toppings)}
+        >
+          Show all
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Select a chip, remove it, bring it back: the others glide to make room,
+ *  across rows too, and a removed one fades out. */
+export const FilterChipGroupChanging: Story = {
+  render: () => <ChangingFilters />,
+};
+
+function Guests() {
+  const [guests, setGuests] = React.useState([
+    "Ada Martin",
+    "Grace Petit",
+    "Linus Moreau",
+    "Margaret Roux",
+  ]);
+  const list = React.useRef<HTMLDivElement>(null);
+  const remove = (guest: string) => {
+    const at = guests.indexOf(guest);
+    setGuests(guests.filter((name) => name !== guest));
+    // The focus goes to the chip that takes the removed one's place.
+    requestAnimationFrame(() => {
+      const chips = list.current?.querySelectorAll<HTMLElement>(
+        "[data-slot=chip]:not([inert])",
+      );
+      chips?.[Math.min(at, chips.length - 1)]?.focus();
+    });
+  };
+  return (
+    <ChipSet ref={list} role="group" aria-label="Guests" className="w-80">
+      {guests.map((guest) => (
+        <Chip key={guest} variant="input" onRemove={() => remove(guest)}>
+          {guest}
+        </Chip>
+      ))}
+    </ChipSet>
+  );
+}
+
+/** Input chips sit in a `ChipSet`: remove one, and the others glide into its
+ *  place. */
+export const InputChipSet: Story = {
+  render: () => <Guests />,
 };

@@ -386,6 +386,35 @@
       }
     },
     {
+      "name": "glide",
+      "type": "registry:lib",
+      "title": "Layout motion",
+      "description": "How what makes room glides and what is removed leaves, with Motion: its light form, its features loaded on demand, timed by the theme, and still under reduced motion (client-only).",
+      "dependencies": [
+        "motion@^15.0.3"
+      ],
+      "registryDependencies": [
+        "@ds/license"
+      ],
+      "files": [
+        {
+          "path": "glide.tsx",
+          "type": "registry:lib",
+          "target": "@ui/ds/glide.tsx"
+        },
+        {
+          "path": "glide-features.ts",
+          "type": "registry:lib",
+          "target": "@ui/ds/glide-features.ts"
+        }
+      ],
+      "meta": {
+        "kit": "french-tech-homies/design-system",
+        "version": "0.14.0",
+        "license": "MIT"
+      }
+    },
+    {
       "name": "icons",
       "type": "registry:lib",
       "title": "Icon contract",
@@ -620,13 +649,14 @@
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
-      "description": "Assist, filter and input chips.",
+      "description": "Assist, filter and input chips, and their sets, whose chips glide to make room for each other.",
       "dependencies": [
         "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
         "@ds/utils",
         "@ds/motion",
+        "@ds/glide",
         "@ds/icons",
         "@ds/typography",
         "@ds/license"
@@ -2339,6 +2369,7 @@
         "@ds/recipe",
         "@ds/recipes-provider",
         "@ds/motion",
+        "@ds/glide",
         "@ds/icons",
         "@ds/typography",
         "@ds/state-layer",

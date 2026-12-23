@@ -18,6 +18,7 @@
 @source "../adapters";
 @source "../icons.tsx";
 @source "../motion.ts";
+@source "../glide.tsx";
 @source "../blocks";
 @source "../stories";
 

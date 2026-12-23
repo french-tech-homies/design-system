@@ -11,7 +11,9 @@
  * like one that is played. Each element and its `::before` and `::after` are
  * read as they rest, and again with React Aria's `data-exiting` set, for the
  * length of the read, on whatever is drawn differently as it leaves. What
- * exists only under a hover, or in a part no story shows, is not read.
+ * exists only under a hover, or in a part no story shows, is not read. Nor is
+ * a move made by Motion (`glide.tsx`), which writes one style after another
+ * and leaves nothing computed to judge: `motion-moves.ts` reads those.
  *
  * Used two ways: `.storybook/motion.setup.ts` asks it of every story, and a
  * `play` function asks it of what it opened (`motionMisses`). A `play` that
@@ -50,6 +52,10 @@ const MAY_BOUNCE: Record<string, readonly string[]> = {
   "bottom-navigation-indicator": ["width", "scale"],
   chip: ["translate"],
 };
+
+/** What `el` itself may bounce: neither its children nor its pseudo-elements. */
+export const mayBounceOf = (el: Element) =>
+  MAY_BOUNCE[el.getAttribute("data-slot") ?? ""] ?? [];
 
 /** Storybook's own screens (its loader, its error page), hidden in the page. */
 const STORYBOOKS_OWN = 'body > [class^="sb-"]';
@@ -169,8 +175,7 @@ export function motionMisses(
   const misses = new Set<string>();
   const read = (el: Element, state = "") => {
     const mayLoop = el.closest(MAY_LOOP) !== null;
-    // The part's own, and neither its children's nor its pseudo-elements'.
-    const mayBounce = MAY_BOUNCE[el.getAttribute("data-slot") ?? ""] ?? [];
+    const mayBounce = mayBounceOf(el);
     for (const pseudo of [undefined, "::before", "::after"]) {
       const style = getComputedStyle(el, pseudo);
       if (pseudo && style.content === "none") continue;
