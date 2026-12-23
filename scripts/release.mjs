@@ -86,7 +86,7 @@ const KIT = [
   /^adapters\//,
   /^tokens\//,
   /^skills\//,
-  /^(icons\.tsx|utils\.ts|render-props\.ts|motion\.ts|index\.ts|changed\.mjs|DESIGN\.md)$/,
+  /^(icons\.tsx|utils\.ts|render-props\.ts|motion\.ts|recipe\.ts|recipes-provider\.tsx|index\.ts|changed\.mjs|DESIGN\.md)$/,
 ];
 
 const within = (patterns) => (file) => patterns.some((p) => p.test(file));

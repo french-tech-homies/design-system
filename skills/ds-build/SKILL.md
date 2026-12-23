@@ -341,16 +341,17 @@ departure that `## Where we differ from Material` does not name.
 
 **A component with a recipe is restyled through it.** A component that
 exports `extend<Name>Recipe` has one: look for it in the component's file,
-never in a list, since each release opens more. Today `Button` exports
-`buttonRecipe`, `extendButtonRecipe` and `ButtonRecipeContext`: a shape or a
-variant of the project's, another default, a pressed shape or none, and the
-dip under a press are values the project adds to the recipe in a file of its
-own, given once at the root. Never copy the component for its look, and never
+never in a list, since each release opens more. Today `Button` and
+`IconButton` have one: a shape or a variant of the project's, another default,
+a pressed shape or none, and the dip under a press are values the project adds
+with `extendButtonRecipe` and `extendIconButtonRecipe` in a file of its own,
+all given once at the root by `RecipesProvider`
+(`<kit>/recipes-provider.tsx`). Never copy the component for its look, and never
 write the same classes on every instance. Use the names the project's recipe
 has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
 it lacks is an error in the console. How a recipe is written: the `ds-identity`
-skill, "What tokens cannot say", and the comment on `extendButtonRecipe` in
-`<kit>/components/Button.tsx`.
+skill, "What tokens cannot say", and the comment on each component's
+`extend<Name>Recipe`.
 
 One rule: **an edit of a kit file is allowed, priced and rarely needed.**
 
@@ -381,7 +382,7 @@ and the project's identity lives in the first two.
 | :---------------- | :-------------------------------------------------------------------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------------ |
 | **Tokens**        | the project's `DESIGN.md` and its generated `theme/`                                          | change anything, through `DESIGN.md` (the `ds-identity` skill) | never touches them                                            |
 | **Style modules** | `<kit>/components/field-styles.ts`, the field container behind every text-like field          | edit the file                                                | replaces it, keeping slot and variant names; the edit is put back by hand |
-| **Behaviour**     | every other kit file: the components, `<kit>/utils.ts`, `<kit>/render-props.ts`, `<kit>/motion.ts`, `<kit>/icons.tsx` | edit a file, at the price above                              | replaces them, with Material's and accessibility's fixes, keeping no name; the edit is put back by hand |
+| **Behaviour**     | every other kit file: the components, `<kit>/utils.ts`, `<kit>/render-props.ts`, `<kit>/motion.ts`, `<kit>/recipe.ts`, `<kit>/recipes-provider.tsx`, `<kit>/icons.tsx` | edit a file, at the price above                              | replaces them, with Material's and accessibility's fixes, keeping no name; the edit is put back by hand |
 
 - **A token change is free.** Colours, type, corners, elevation, motion,
   state opacities, dark mode and the component tokens all come from

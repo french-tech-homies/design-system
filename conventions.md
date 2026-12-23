@@ -175,17 +175,24 @@ is invited to touch only the first two:
   variant names are API**: renaming or
   removing one is a breaking change, changing what a slot contains is not.
 - **recipes** — a component whose look a project changes exports its `tv` as
-  `<name>Recipe` from its own file, with `extend<Name>Recipe` and a context
-  that provides it (`components/Button.tsx` is the precedent;
+  `<name>Recipe` from its own file, with `extend<Name>Recipe` (over
+  `extendRecipe`, `recipe.ts`), a `<Name>RecipeContext`, and its key added to
+  `Recipes` as a type, so that `RecipesProvider` (`recipes-provider.tsx`), the
+  usual way, gives it. The provider imports no component
+  (`components/Button.tsx` and `components/IconButton.tsx` are the precedents;
   `docs/handoff-identity-seams.md` says how the next one is done). A recipe's
   **axis, value and slot names are API**, as a style module's are: a project
   names them in its own recipe, so renaming or removing one is a breaking
   change. Every axis has its default in the recipe's `defaultVariants`, never
   in the component's code, and a value holds everything that belongs to it (a
   shape's corners at rest, pressed and selected), so a project's value of the
-  same name replaces Material's whole.
+  same name replaces Material's whole. A replaced value takes the recipe's
+  `compoundVariants` for that name with it, except a size's, which hold what
+  must outlive it (the 48dp target).
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
-  `motion.ts`, `icons.tsx`. An update replaces them and promises no name in them. An app's
+  `motion.ts`, `recipe.ts`, `recipes-provider.tsx`, `icons.tsx`. An update
+  replaces them and promises no name in them, save `RecipesProvider` and the
+  keys it takes, which a project writes. An app's
   edit of one is allowed, priced and rarely needed; an app that needs
   different behaviour is better served by its own component on React Aria
   beside the kit.

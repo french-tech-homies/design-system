@@ -13,7 +13,7 @@ first two:
 | --- | --- | --- | --- |
 | **tokens** | your `DESIGN.md` and the theme generated from it (`theme/theme.css`, `theme/theme.v4.css`), plus per-component escape-hatch variables (`--md3-field-notch`) and Material's component tokens (`--md-comp-switch-selected-track-color`), which point one part at another role | change anything, through `DESIGN.md` | never touches them. Components name roles and scales, never values, and no registry item writes a palette value or targets your theme folder. The kit's own `tokens/*` files are its default and are replaced by an update — import yours instead of editing them |
 | **style modules** | `components/<x>-styles.ts` exporting `<x>Styles`. Today three: `components/field-styles.ts` → `fieldStyles`, the field container behind `TextField`, `NumberField`, `PhoneField`, `Select`, `ComboBox` and the pickers; `components/date-picker-styles.ts` → `datePickerStyles`, the calendar behind `DatePicker` and `DateRangePicker`; `components/picker-dialog-styles.ts` → `pickerDialogStyles`, the dialog behind the date and time pickers | edit the file | replaces it, keeping the **slot and variant names**; what a slot contains may change, and your edit is put back by hand |
-| **behaviour** | the React Aria wiring, `utils.ts`, `render-props.ts`, `motion.ts`, `icons.tsx` | edit a file: allowed, priced, rarely needed | replaces every file that differs and promises no name in it; keeps following the four m3.material.io pages for behaviour and accessibility, even where your look departs from them |
+| **behaviour** | the React Aria wiring, `utils.ts`, `render-props.ts`, `motion.ts`, `recipe.ts`, `recipes-provider.tsx`, `icons.tsx` | edit a file: allowed, priced, rarely needed | replaces every file that differs and promises no name in it; keeps following the four m3.material.io pages for behaviour and accessibility, even where your look departs from them |
 
 A `tv` becomes a style module only when more than one component renders from
 it, or when its anatomy _is_ the product's identity. Everything else stays a
@@ -71,10 +71,11 @@ spec gives `primary`) until its own fix card.
 ### A component's recipe: shapes, variants and defaults of your own
 
 A token changes a value. A **recipe** changes what a name means: it is the
-table of classes a component is drawn from, by part and by prop. `Button`
-exports its own (`buttonRecipe`, Material's) and reads the one to use from
-`ButtonRecipeContext`, so a project gives its own without copying the
-component or editing a kit file:
+table of classes a component is drawn from, by part and by prop. `Button` and
+`IconButton` each export their own (`buttonRecipe`, `iconButtonRecipe`,
+Material's) and are drawn with the project's where `RecipesProvider` gives
+one, so a project changes the look without copying a component or editing a
+kit file:
 
 ```tsx
 // kit.d.ts: the project's names, said to TypeScript once
@@ -82,13 +83,19 @@ declare module "@/components/ui/ds/components/Button" {
   interface ButtonShapes { cut: true }
   interface ButtonVariants { quiet: true }
 }
+declare module "@/components/ui/ds/components/IconButton" {
+  interface IconButtonShapes { cut: true }
+}
 
 // identity.tsx: the project's own file, outside the kit's folder
-export const button = extendButtonRecipe({
+"use client";
+
+const cut =
+  "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]";
+
+const button = extendButtonRecipe({
   variants: {
-    shape: {
-      cut: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]",
-    },
+    shape: { cut },
     variant: {
       quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" },
     },
@@ -99,13 +106,38 @@ export const button = extendButtonRecipe({
   defaultVariants: { shape: "cut" },
 });
 
+const iconButton = extendIconButtonRecipe({
+  variants: { shape: { cut } },
+  defaultVariants: { shape: "cut" },
+});
+
+// Once, outside the component: an object made at each render draws every
+// button again.
+const recipes = { button, iconButton };
+
+export const Identity = ({ children }: { children: React.ReactNode }) => (
+  <RecipesProvider recipes={recipes}>{children}</RecipesProvider>
+);
+
 // the root, beside React Aria's providers
-<ButtonRecipeContext.Provider value={button}>{children}</ButtonRecipeContext.Provider>
+<Identity>{children}</Identity>
 ```
 
+`RecipesProvider` is in `<ui>/ds/recipes-provider.tsx`. The file is a client
+file, as a recipe is a function, which a server layout cannot hand over; the
+layout renders `<Identity>`.
+
+- **Which recipe draws a component**: the one its own context gives
+  (`ButtonRecipeContext`, `IconButtonRecipeContext`, for one part of a page),
+  else the provider's, else Material's. The own context wins wherever each one
+  sits. A provider inside another replaces the recipes it names and keeps the
+  others.
 - **A new name is added; a name the recipe has is replaced whole.** A
   project's `round` keeps none of Material's corners, at any size or under a
-  press.
+  press. A project's `filled` keeps none of Material's colours either: the
+  recipe's rules that name `filled` (a toggle's colours, `color="error"`,
+  `isContained={false}`) go with it, and the project writes those it wants as
+  `compoundVariants`. Only a size keeps its rules (below).
 - **A state's effect is part of the value.** Material's `round` squares a
   little under a press because its value says so (`data-pressed:…`). A shape
   with no pressed corners keeps still. A value tells a press from a menu left
@@ -113,11 +145,19 @@ export const button = extendButtonRecipe({
 - **The dip under a press is a value too**, on the `press` axis:
   `defaultVariants: { press: "none" }` turns it off, and a `dip` of the
   project's takes the kit's place.
-- **Every default is the recipe's**: `variant`, `size`, `shape`, `color` and
-  `press`.
+- **Every default is the recipe's**: `variant`, `size`, `shape`, `press` and,
+  for `Button`, `color`. It also reaches the buttons the kit draws inside its
+  own parts (a picker's, a sheet's): a larger default size may not fit there.
 - **A variant of the project's says what it is in `color="error"`**, with a
-  rule of its own as above. Asked a colour it has no rule for, the button
-  says so as an error in the console.
+  rule of its own as above, and so does one of Material's the project
+  replaced. Asked a colour it has no rule for, the button says so as an error
+  in the console.
+- **An icon button's variant says what it is in each state**, with a rule
+  each, and nothing warns of one left out. `selection: "selected"`: without
+  it a toggle looks the same on and off. `container: "none"` and `"drawn"`,
+  what `isContained` asks: without them the prop changes nothing.
+  `isDisabled: true`: without it a disabled button has Material's grey
+  container, a transparent variant included.
 - **A wrong name throws** where the recipe is made, naming the ones there
   are. A button given a name its recipe lacks says so as an error in the
   console, and does not take the page down.
@@ -128,7 +168,8 @@ export const button = extendButtonRecipe({
   for the size, or the theme's `full` where that is smaller, so that the
   corners are seen to bounce. A size more than 1.5 times Material's height
   sets it by a rule of its own in `compoundVariants`, or is no longer a pill:
-  `{ size: "small", class: "[--button-corner-full:3rem]" }`.
+  `{ size: "small", class: "[--button-corner-full:3rem]" }`. The icon's size is not
+  in the recipe.
 - **A dip of your own writes its own press area.** The kit's `dip` grows the
   button's `::before` as the button shrinks, so a press at the edge is kept
   (`motion.ts`, `pressArea`); another depth needs another growth.
@@ -139,15 +180,16 @@ export const button = extendButtonRecipe({
 - **A button in a connected or split group keeps the group's corners**, and
   one in a standard group widens under a press instead of dipping.
 
-What an update promises: the recipe's part names (`base`, `stateLayer`,
-`content`, `icon`, `label`), its axes and Material's value names are kept,
-and a release that renames one lists it as a break. What a value contains
+What an update promises: a recipe's part names (`base`, `stateLayer`, `icon`,
+and `Button`'s `content` and `label`), its axes, Material's value names,
+`RecipesProvider` and its keys are kept, and a release that renames one lists
+it as a break. What a value contains
 may change. The project's recipe, its names and its provider are its own
 files: no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
-"What tokens cannot say"). `Button` is the first component with a recipe;
+"What tokens cannot say"). `Button` and `IconButton` have a recipe;
 `docs/handoff-identity-seams.md` is how the others get theirs.
 
 ### Every scale is a variable
