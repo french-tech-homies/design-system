@@ -185,8 +185,8 @@ curl -s https://french-tech-homies.github.io/design-system/r/ds.json | jq -r .me
 installs dependencies with your package manager, which can rewrite a range
 you already had (seen: `tsx` from `^4.19.1` to `^4.23.15`), and writes the
 kit's two exact pins with a caret. Put your ranges back, write
-`@google/design.md` and `@material/material-color-utilities` as `0.4.0`, and
-install again from your lockfile.
+`@google/design.md` as `0.5.0` and `@material/material-color-utilities` as
+`0.4.0`, and install again from your lockfile.
 
 **7. The install runs your project's install scripts.** A `postinstall` or
 `prepare` that needs an environment variable or a database fails the step
