@@ -22,7 +22,12 @@ import {
   standardPressedButtonStyles,
 } from "./ButtonGroup";
 
-const styles = tv({
+/**
+ * Material's button, as a recipe: its parts (`slots`), and on each axis
+ * (`variant`, `size`, `shape`, `color`) the values Material names. It is the
+ * default of `ButtonRecipeContext`; a project's own is `extendButtonRecipe`.
+ */
+export const buttonRecipe = tv({
   slots: {
     base: [
       focusRing(),
@@ -115,8 +120,30 @@ const styles = tv({
       primary: {},
       error: {},
     },
+    // The corners, by name. Material's two depend on the size (compounds
+    // below); `none` is a button whose corners are its group's or a FAB's.
+    shape: {
+      round: {},
+      square: {},
+      none: {},
+    },
   },
   compoundVariants: [
+    // Corners by shape and size (`md.comp.button.<size>.container.shape.*`,
+    // `.pressed.container.shape`, `.selected.container.shape.*`): a pressed
+    // button squares a little, a selected round one turns square and a
+    // selected square one turns round. The morph is part of the shape: a
+    // shape that names no pressed corners does not move.
+    { shape: "round", size: "xsmall", class: { base: "rounded-shape-full data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-medium" } },
+    { shape: "round", size: "small", class: { base: "rounded-shape-full data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-medium" } },
+    { shape: "round", size: "medium", class: { base: "rounded-shape-full data-pressed:rounded-shape-medium data-selected:not-data-pressed:rounded-shape-large" } },
+    { shape: "round", size: "large", class: { base: "rounded-shape-full data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-extra-large" } },
+    { shape: "round", size: "xlarge", class: { base: "rounded-shape-full data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-extra-large" } },
+    { shape: "square", size: "xsmall", class: { base: "rounded-shape-medium data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-full" } },
+    { shape: "square", size: "small", class: { base: "rounded-shape-medium data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-full" } },
+    { shape: "square", size: "medium", class: { base: "rounded-shape-large data-pressed:rounded-shape-medium data-selected:not-data-pressed:rounded-shape-full" } },
+    { shape: "square", size: "large", class: { base: "rounded-shape-extra-large data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-full" } },
+    { shape: "square", size: "xlarge", class: { base: "rounded-shape-extra-large data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-full" } },
     {
       color: "error",
       variant: "filled",
@@ -192,41 +219,54 @@ const styles = tv({
     selection: "none",
     isDisabled: false,
     color: "primary",
+    shape: "round",
   },
 });
 
-/**
- * Corners by shape and size (`md.comp.button.<size>.container.shape.*`,
- * `.pressed.container.shape`, `.selected.container.shape.*`): a pressed
- * button squares a little, a selected round one turns square and a selected
- * square one turns round. Written out: Tailwind sees only whole class names.
- */
-const cornerStyles: Record<MaterialShape, Record<ButtonSize, string>> = {
-  round: {
-    xsmall:
-      "rounded-shape-full data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-medium",
-    small:
-      "rounded-shape-full data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-medium",
-    medium:
-      "rounded-shape-full data-pressed:rounded-shape-medium data-selected:not-data-pressed:rounded-shape-large",
-    large:
-      "rounded-shape-full data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-extra-large",
-    xlarge:
-      "rounded-shape-full data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-extra-large",
-  },
-  square: {
-    xsmall:
-      "rounded-shape-medium data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-full",
-    small:
-      "rounded-shape-medium data-pressed:rounded-shape-small data-selected:not-data-pressed:rounded-shape-full",
-    medium:
-      "rounded-shape-large data-pressed:rounded-shape-medium data-selected:not-data-pressed:rounded-shape-full",
-    large:
-      "rounded-shape-extra-large data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-full",
-    xlarge:
-      "rounded-shape-extra-large data-pressed:rounded-shape-large data-selected:not-data-pressed:rounded-shape-full",
-  },
+/** The type of a button recipe: Material's, or a project's extension of it. */
+export type ButtonRecipe = typeof buttonRecipe;
+
+type SlotClasses = Partial<Record<"base" | "stateLayer" | "content" | "icon" | "label", string>>;
+type Axis = "variant" | "size" | "shape" | "color";
+
+/** What a project adds to Material's recipe, or puts in place of a value of
+ *  it: classes for a part, values on an axis, and which value is the default. */
+export type ButtonRecipeExtension = {
+  slots?: SlotClasses;
+  variants?: Partial<Record<Axis, Record<string, string | SlotClasses>>>;
+  compoundVariants?: Array<Record<string, unknown> & { class: string | SlotClasses }>;
+  defaultVariants?: Partial<Record<Axis, string>>;
 };
+
+/**
+ * A project's button: Material's recipe with the project's values added, or
+ * written over Material's of the same name. Given to `ButtonRecipeContext`,
+ * every button under it is drawn with it.
+ *
+ *   const recipe = extendButtonRecipe({
+ *     variants: {
+ *       shape: { cut: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]" },
+ *       variant: { quiet: { base: "bg-surface-container text-on-surface", stateLayer: "bg-on-surface" } },
+ *     },
+ *     defaultVariants: { shape: "cut" },
+ *   });
+ *
+ * A new name is said to TypeScript once, where the project keeps its types:
+ *
+ *   declare module "@/components/ui/ds/components/Button" {
+ *     interface ButtonShapes { cut: true }
+ *     interface ButtonVariants { quiet: true }
+ *   }
+ */
+export const extendButtonRecipe = (extension: ButtonRecipeExtension) =>
+  tv({ extend: buttonRecipe, ...extension } as never) as unknown as ButtonRecipe;
+
+/** The recipe every button under it is drawn with: Material's by default. */
+export const ButtonRecipeContext = React.createContext<ButtonRecipe>(buttonRecipe);
+
+/** What a recipe is called with, where a name may be a project's own. */
+type Look = Parameters<ButtonRecipe>[0];
+
 
 /** `md.comp.button.<size>.icon.size`. */
 const iconSizes: Record<ButtonSize, number> = {
@@ -237,7 +277,25 @@ const iconSizes: Record<ButtonSize, number> = {
   xlarge: 40,
 };
 
-type MaterialShape = "round" | "square";
+/**
+ * The names `shape` takes: Material's two. A project that adds a shape to its
+ * recipe adds its name here (`extendButtonRecipe` shows how).
+ */
+export interface ButtonShapes {
+  round: true;
+  square: true;
+}
+
+/** The names `variant` takes, the FAB aside: Material's five, open as `ButtonShapes` is. */
+export interface ButtonVariants {
+  filled: true;
+  outlined: true;
+  text: true;
+  elevated: true;
+  tonal: true;
+}
+
+type ShapeName = keyof ButtonShapes;
 
 /**
  * A shape a project draws for itself: the corner classes of the button at
@@ -260,26 +318,12 @@ export type CustomButtonShape = { corners: string };
 /** Names a project's shape: see `CustomButtonShape`. */
 export const defineButtonShape = (corners: string): CustomButtonShape => ({ corners });
 
-type ButtonShape = MaterialShape | CustomButtonShape;
-
-/**
- * The shape of every button under it that names none: a project sets its own
- * once, at its root, as it sets React Aria's router.
- *
- *   <ButtonShapeContext.Provider value={cut}>…</ButtonShapeContext.Provider>
- */
-export const ButtonShapeContext = React.createContext<ButtonShape | undefined>(undefined);
-
-/** The shape a button draws with: its own, else the one given above it,
- *  else Material's `round`. */
-function useShape(shape: ButtonShape | undefined) {
-  const given = React.useContext(ButtonShapeContext);
-  return shape ?? given ?? "round";
-}
+type ButtonShape = ShapeName | CustomButtonShape;
 
 /** The shape as `data-shape` says it. */
-const shapeName = (shape: ButtonShape) => (typeof shape === "string" ? shape : "custom");
-type CommonVariant = "filled" | "outlined" | "text" | "elevated" | "tonal";
+const shapeName = (shape: ButtonShape | undefined, recipe: ButtonRecipe) =>
+  typeof shape === "object" ? "custom" : (shape ?? recipe.defaultVariants?.shape);
+type CommonVariant = keyof ButtonVariants;
 type FabSize = "small" | "medium" | "large";
 
 /** The interaction states the button styles read — common to React Aria's
@@ -308,9 +352,10 @@ type BaseButtonProps = {
   loadingLabel?: string;
   /**
    * `round` (default) or `square`, Material's two shapes, or one the project
-   * drew (`defineButtonShape`). Left out, it is the shape given above it
-   * (`ButtonShapeContext`), else `round`. A FAB keeps its own corners, and a
-   * button of a connected or split group its group's.
+   * named in its recipe (`extendButtonRecipe`), or one drawn for this button
+   * alone (`defineButtonShape`). Left out, it is the recipe's default:
+   * `round` in Material's. A FAB keeps its own corners, and a button of a
+   * connected or split group its group's.
    */
   shape?: ButtonShape;
   color?: "primary" | "error";
@@ -427,7 +472,7 @@ Button.displayName = "Button";
 function useButtonLayout(
   variant: CommonVariant | "fab",
   sizeProp: ButtonSize | undefined,
-  shape: ButtonShape,
+  shape: ButtonShape | undefined,
 ) {
   const group = React.useContext(ButtonGroupContext);
   const isFab = variant === "fab";
@@ -438,7 +483,7 @@ function useButtonLayout(
       ? connectedItemStyles[size]
       : group?.variant === "split"
         ? splitItemStyles[size]
-        : `${typeof shape === "string" ? cornerStyles[shape][size] : shape.corners} ${
+        : `${typeof shape === "object" ? shape.corners : ""} ${
           group?.variant === "standard" ? standardPressedButtonStyles[size] : ""
         }`;
   const press =
@@ -447,11 +492,16 @@ function useButtonLayout(
       : `${pressMotion.all} ${
           size === "xsmall" || size === "small" ? pressArea.target : pressArea.own
         }`;
-  return { size, layout: `${corners} ${press}` };
+  // The shape the recipe draws: none where the corners are a FAB's, a
+  // group's or drawn for this button alone, else the name (the recipe's
+  // default where none is given).
+  const own = isFab || group?.variant === "connected" || group?.variant === "split";
+  const recipeShape = own || typeof shape === "object" ? "none" : shape;
+  return { size, layout: `${corners} ${press}`, recipeShape };
 }
 
 type ContentProps = {
-  styleProps: Parameters<typeof styles>[0];
+  styleProps: Look;
   size: ButtonSize;
   icon?: IconComponent;
   isLoading?: boolean;
@@ -471,7 +521,8 @@ function ButtonContent({
   children,
   classNames,
 }: ContentProps) {
-  const { stateLayer, content, icon, label } = styles(styleProps);
+  const recipe = React.useContext(ButtonRecipeContext);
+  const { stateLayer, content, icon, label } = recipe(styleProps);
   const iconSize = isFab ? 24 : iconSizes[size];
   const hasLabel = isExtendedFab || (!isFab && children !== undefined);
   return (
@@ -571,18 +622,20 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
 
     const isFab = variant === "fab";
     const isExtendedFab = isFab && children !== undefined;
-    const shape = useShape(shapeProp);
-    const { size, layout } = useButtonLayout(variant, sizeProp, shape);
+    const shape = shapeProp;
+    const recipe = React.useContext(ButtonRecipeContext);
+    const { size, layout, recipeShape } = useButtonLayout(variant, sizeProp, shape);
 
     const baseStyles = composeRenderProps(
       className,
       (className, renderProps: ButtonRenderProps) =>
-        styles({
+        recipe({
           variant,
           size,
           color,
+          shape: recipeShape,
           isDisabled: renderProps.isDisabled,
-        }).base({
+        } as Look).base({
           className: [
             layout,
             isExtendedFab
@@ -595,7 +648,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
 
     const content = (renderProps: ButtonRenderProps) => (
       <ButtonContent
-        styleProps={{ variant, size, color, isDisabled: renderProps.isDisabled }}
+        styleProps={{ variant, size, color, isDisabled: renderProps.isDisabled } as Look}
         size={size}
         icon={icon}
         isLoading={isLoading}
@@ -611,7 +664,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
       "data-slot": "button",
       "data-variant": variant,
       "data-size": size,
-      "data-shape": isFab ? undefined : shapeName(shape),
+      "data-shape": isFab ? undefined : shapeName(shape, recipe),
       "data-color": color,
     };
 
@@ -689,18 +742,20 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
       isSelected,
       ...toggleProps
     } = props;
-    const shape = useShape(shapeProp);
-    const { size, layout } = useButtonLayout(variant, sizeProp, shape);
+    const shape = shapeProp;
+    const recipe = React.useContext(ButtonRecipeContext);
+    const { size, layout, recipeShape } = useButtonLayout(variant, sizeProp, shape);
 
     const baseStyles = composeRenderProps(
       className,
       (className, renderProps) =>
-        styles({
+        recipe({
           variant,
           size,
+          shape: recipeShape,
           isDisabled: renderProps.isDisabled,
           selection: renderProps.isSelected ? "selected" : "unselected",
-        }).base({ className: [layout, className] }),
+        } as Look).base({ className: [layout, className] }),
     );
 
     return (
@@ -708,7 +763,7 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
         data-slot="button"
         data-variant={variant}
         data-size={size}
-        data-shape={shapeName(shape)}
+        data-shape={shapeName(shape, recipe)}
         {...toggleProps}
         // Only a controlled toggle hands `isSelected` on: `undefined` would
         // be read as uncontrolled anyway, and `false` must not be invented.
@@ -723,7 +778,7 @@ const ToggleCommonButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps
               size,
               isDisabled: renderProps.isDisabled,
               selection: renderProps.isSelected ? "selected" : "unselected",
-            }}
+            } as Look}
             size={size}
             icon={icon}
             isLoading={isLoading}
