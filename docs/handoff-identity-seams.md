@@ -191,6 +191,15 @@ every combination of props and compare the sets of classes. For `IconButton`,
 what is drawn (the group's name, `shadow-none` on a disabled button, the
 invisible `::before` of a larger button in a standard group).
 
+### And to `LoadingIndicator`
+
+Its recipe is data, `{ shapes }`, and not a `tv`: what a project changes is
+which outlines are drawn, and that is not a class. So `extendRecipe` does not
+serve it, and `extendLoadingIndicatorRecipe` checks the names itself; the
+context, the key and `useRecipe` are as for the others. The names are a closed
+type, since a new name would have no outline to draw. Its `tv` stays private:
+no project has asked to restyle it.
+
 ### And to the fields
 
 `TextField`, `NumberField`, `PhoneField`, `Select`, `ComboBox`, `DatePicker`,

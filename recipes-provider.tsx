@@ -3,7 +3,7 @@
 import * as React from "react";
 
 /**
- * The recipes a project may give, by component: `button`, `iconButton`. Empty
+ * The recipes a project may give, by component (`button`, for example). Empty
  * here, since this file imports no component: each component's own file adds
  * its key, as a type alone (`declare module "../recipes-provider"`), so that
  * providing one recipe brings no other component into a bundle.

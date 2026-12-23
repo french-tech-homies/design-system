@@ -192,7 +192,8 @@ Each is given to `RecipesProvider` by its key, and extended with
 `extend<Name>Recipe`, from the component's file. `base` is the root. What only
 a rule may name (`isDisabled`, …) is in the comment on each
 `extend<Name>Recipe`. The fields share one, `field`, and have more beside it: "The
-fields", below.
+fields", below. `loadingIndicator` has shapes in place of parts and axes: after
+the table.
 
 | Key | Parts beside `base` | Axes (**default**) |
 | --- | --- | --- |
@@ -242,11 +243,27 @@ provider reaches them: 29.0 KB more script, gzipped, on a page with nothing
 else that runs there, and 2.6 KB beside a kit `Button`. A server page draws
 them as before (`docs/design-decisions.md`, "Server components").
 
-What an update promises: a recipe's part names, its axes, Material's value names,
-`RecipesProvider` and its keys are kept, and a release that renames one lists
-it as a break. What a value contains
-may change. The project's recipe, its names and its provider are its own
-files: no update writes them.
+**The loading indicator's recipe is data**, not classes: which of Material's
+seven shapes it draws, and in which order.
+
+```tsx
+const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["pill", "oval"] });
+const recipes = { button, iconButton, loadingIndicator };
+```
+
+The names are `soft-burst`, `9-sided-cookie`, `pentagon`, `pill`, `sunny`,
+`4-sided-cookie` and `oval`, Material's order and the default. One shape alone
+turns without morphing. The first of a list is what reduced motion rests on,
+and what a browser that cannot morph (Safari) turns. One indicator chooses for
+itself with its `shapes` prop, which wins over any recipe;
+`LoadingIndicatorRecipeContext` serves one part of a page. `Button`'s
+`isLoading` draws its own round spinner, which this does not change.
+
+What an update promises: a recipe's part names, its axes, Material's value
+names, the loading indicator's shape names, `RecipesProvider` and its keys are
+kept, and a release that renames one lists it as a break. What a value contains
+may change. The project's recipe, its names and its provider are its own files:
+no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,

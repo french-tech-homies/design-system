@@ -480,7 +480,7 @@ twice, in this order:
      an error in the console. Read the console after writing a recipe.
 
 The components that have a recipe, by the key `RecipesProvider` takes, beside
-`field` and the others of the fields (above). Each is
+`field` and the others of the fields (above), and `loadingIndicator` (below). Each is
 extended with `extend<Name>Recipe`, whose comment, in the component's file or
 in the `<Name>View.tsx` beside it, has an example and what its values may read;
 `base` is the root. Import it, and declare its names, from the component's own
@@ -500,6 +500,27 @@ file.
 | `menuItem` | `MenuItem.tsx` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
 | `dialogContent` | `DialogContent.tsx` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
 | `topAppBar` | `TopAppBar.tsx` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (no new name) |
+
+**The loading indicator's shapes** are chosen the same way. Material's
+indicator morphs through seven shapes; a project may keep one, or a few in its
+own order. Ask which, write it in words under `## Shapes and variants`
+("Loading: the sunny shape alone, turning."), then add it to the recipe file:
+
+```tsx
+const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["sunny"] });
+const recipes = { button, iconButton, loadingIndicator };
+```
+
+- The seven names, in Material's order: `soft-burst`, `9-sided-cookie`,
+  `pentagon`, `pill`, `sunny`, `4-sided-cookie`, `oval`. There is no eighth: a
+  shape of the project's own is asked of the kit.
+- One shape turns without morphing. A shape with many equal sides (`sunny`,
+  the cookies) hardly seems to turn at 24 px: look at it at the size used.
+- Put first the shape that could stand alone: it is what reduced motion
+  shows, still, and what Safari turns without morphing.
+- One indicator chooses for itself with `shapes={["pill", "oval"]}`.
+- `Button`'s `isLoading` draws a round spinner of its own, which this choice
+  does not reach.
 
 Then look at it: the component's stories under the project's theme, a press
 and the keyboard ring included, in both schemes. A shape made of

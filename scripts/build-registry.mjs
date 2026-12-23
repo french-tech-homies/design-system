@@ -772,10 +772,10 @@ const components = [
     name: "loading-indicator",
     title: "Loading indicator",
     description:
-      "Material 3 Expressive loading indicator on React Aria ProgressBar, always indeterminate: a looping morph through seven Material shapes, default or contained, 24–240dp. Carries its own keyframes; no animation library.",
+      "Material 3 Expressive loading indicator on React Aria ProgressBar, always indeterminate: a looping morph through seven Material shapes, or through those a project chooses among them, default or contained, 24–240dp. Carries its own keyframes; no animation library.",
     files: [file("components/LoadingIndicator.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "meter",

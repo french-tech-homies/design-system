@@ -264,6 +264,7 @@ export {
 export {
   LoadingIndicator,
   type LoadingIndicatorProps,
+  type LoadingIndicatorShape,
 } from "./components/LoadingIndicator";
 export { Meter, type MeterProps } from "./components/Meter";
 
