@@ -66,7 +66,7 @@ import { transitionsEnd } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { Button } from "./Button";
 import { datePickerStyles } from "./date-picker-styles";
-import { fieldStyles, type FieldVariantProps } from "./field-styles";
+import { fieldRecipe, type FieldVariantProps } from "./field-styles";
 import IconButton from "./IconButton";
 import Modal from "./Modal";
 import { pickerDialogStyles } from "./picker-dialog-styles";
@@ -255,7 +255,7 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
     ...pickerProps
   } = props;
   const labels = { ...defaultLabels, ...labelsProp };
-  const s = fieldStyles({ variant, kind: "segmented" });
+  const s = fieldRecipe({ variant, kind: "segmented" });
   const constraints: Constraints = {
     minValue: pickerProps.minValue,
     maxValue: pickerProps.maxValue,
@@ -340,7 +340,7 @@ export function DateRangePicker<T extends DateValue>(
     ...pickerProps
   } = props;
   const labels = { ...defaultLabels, ...labelsProp };
-  const s = fieldStyles({ variant, kind: "segmented" });
+  const s = fieldRecipe({ variant, kind: "segmented" });
   const constraints: Constraints = {
     minValue: pickerProps.minValue,
     maxValue: pickerProps.maxValue,
@@ -380,7 +380,7 @@ export function DateRangePicker<T extends DateValue>(
 
 /* ---- the field ---------------------------------------------------------- */
 
-type FieldStyles = ReturnType<typeof fieldStyles>;
+type FieldStyles = ReturnType<typeof fieldRecipe>;
 
 function SegmentedField({
   styles: s,
@@ -1644,7 +1644,7 @@ function InputField({
   error?: string;
   autoFocus?: boolean;
 }) {
-  const s = fieldStyles({ variant: "outlined", kind: "segmented" });
+  const s = fieldRecipe({ variant: "outlined", kind: "segmented" });
   const { locale } = useLocale();
   return (
     <DateField

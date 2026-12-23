@@ -37,11 +37,11 @@ import {
 } from "../icons";
 import { popUpMotion } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
-import { fieldStyles, type FieldVariantProps } from "./field-styles";
+import { fieldRecipe, type FieldVariantProps } from "./field-styles";
 import { SelectItem } from "./Select";
 import { focusRing, tv } from "../utils";
 
-const styles = fieldStyles;
+const styles = fieldRecipe;
 
 /**
  * The pieces that are *not* the field container: the input chips (a chip is

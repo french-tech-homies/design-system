@@ -1,0 +1,70 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
+import { expect } from "storybook/test";
+import { extendFieldRecipe } from "@french-tech-homies/design-system/components/field-recipe";
+import { TextField } from "@french-tech-homies/design-system/components/TextField";
+import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
+
+/**
+ * One recipe restyles every field: a project gives its shape once, under the
+ * key `field` of `RecipesProvider`, and the box of every field of the kit is
+ * drawn with it. What a value may hold is the text field's page, "Project
+ * identity".
+ */
+const meta = {
+  title: "MD3/Text inputs/One recipe for every field",
+  parameters: { layout: "centered" },
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+declare module "@french-tech-homies/design-system/components/field-recipe" {
+  interface FieldShapes {
+    cut: true;
+  }
+}
+
+const cut = extendFieldRecipe({
+  variants: {
+    shape: {
+      cut: { container: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]" },
+    },
+  },
+  defaultVariants: { shape: "cut" },
+});
+
+const everyField = { field: cut };
+
+/** Every field of the kit, by the `data-slot` of its box. */
+const fields: Record<string, React.ReactNode> = {
+  "text-field-container": <TextField label="Name" defaultValue="Ada" />,
+};
+
+const Grid = ({ children }: { children: React.ReactNode }) => (
+  <div className="grid w-160 grid-cols-2 items-start gap-6">{children}</div>
+);
+
+const box = (canvasElement: HTMLElement, slot: string) =>
+  canvasElement.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
+
+/** The project's shape, given once, on every field. */
+export const EveryField: Story = {
+  render: () => (
+    <RecipesProvider recipes={everyField}>
+      <Grid>
+        {Object.entries(fields).map(([slot, field]) => (
+          <React.Fragment key={slot}>{field}</React.Fragment>
+        ))}
+      </Grid>
+    </RecipesProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const slot of Object.keys(fields)) {
+      const { borderTopRightRadius, borderTopLeftRadius } = getComputedStyle(
+        box(canvasElement, slot),
+      );
+      await expect([slot, borderTopLeftRadius, borderTopRightRadius]).toEqual([slot, "0px", "12px"]);
+    }
+  },
+};

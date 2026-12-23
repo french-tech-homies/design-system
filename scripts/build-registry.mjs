@@ -827,9 +827,12 @@ const components = [
     type: "registry:lib",
     title: "Field styles",
     description:
-      "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers.",
-    files: [file("components/field-styles.ts", "registry:lib")],
-    deps: ["utils"],
+      "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers — and the client half that makes it a recipe a project extends for every field at once (extendFieldRecipe, the provider's key `field`).",
+    files: [
+      file("components/field-styles.ts", "registry:lib"),
+      file("components/field-recipe.ts", "registry:lib"),
+    ],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "text-field",

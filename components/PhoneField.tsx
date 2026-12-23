@@ -28,7 +28,7 @@ import { CheckIcon, ChevronDownIcon, ErrorIcon, GlobeIcon } from "../icons";
 import { popUpMotion } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { focusRing, tv } from "../utils";
-import { fieldStyles, type FieldVariantProps } from "./field-styles";
+import { fieldRecipe, type FieldVariantProps } from "./field-styles";
 import { MenuItem } from "./MenuItem";
 
 const styles = tv({
@@ -151,7 +151,7 @@ export function PhoneField(props: PhoneFieldProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? "");
   const value = controlledValue !== undefined ? controlledValue : uncontrolled;
 
-  const s = fieldStyles({ variant });
+  const s = fieldRecipe({ variant });
   const ps = styles();
   const showErrorIcon = !!props.isInvalid;
 

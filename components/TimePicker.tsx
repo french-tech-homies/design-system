@@ -26,7 +26,7 @@ import {
 import { KeyboardIcon, ScheduleIcon } from "../icons";
 import { cn, focusRing, tv } from "../utils";
 import { Button } from "./Button";
-import { fieldStyles, type FieldVariantProps } from "./field-styles";
+import { fieldRecipe, type FieldVariantProps } from "./field-styles";
 import IconButton from "./IconButton";
 import Modal from "./Modal";
 import { pickerDialogStyles } from "./picker-dialog-styles";
@@ -241,7 +241,7 @@ export function TimePicker(props: TimePickerProps) {
     setOpen(false);
   };
 
-  const s = fieldStyles({ variant, kind: "trigger" });
+  const s = fieldRecipe({ variant, kind: "trigger" });
   const labelId = useId();
   const valueId = useId();
   const shown = current ? formatTime(locale, current, hourCycle) : "";

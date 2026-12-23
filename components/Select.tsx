@@ -25,11 +25,11 @@ import {
 } from "../icons";
 import { popUpMotion } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
-import { fieldStyles, type FieldVariantProps } from "./field-styles";
+import { fieldRecipe, type FieldVariantProps } from "./field-styles";
 import { MenuItem } from "./MenuItem";
 import { tv } from "../utils";
 
-const styles = fieldStyles;
+const styles = fieldRecipe;
 
 /**
  * The menu the trigger opens — *not* the field container, so it stays here

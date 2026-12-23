@@ -1871,9 +1871,11 @@
       "name": "field-styles",
       "type": "registry:lib",
       "title": "Field styles",
-      "description": "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers.",
+      "description": "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers — and the client half that makes it a recipe a project extends for every field at once (extendFieldRecipe, the provider's key `field`).",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -1881,6 +1883,11 @@
           "path": "components/field-styles.ts",
           "type": "registry:lib",
           "target": "@ui/ds/components/field-styles.ts"
+        },
+        {
+          "path": "components/field-recipe.ts",
+          "type": "registry:lib",
+          "target": "@ui/ds/components/field-recipe.ts"
         }
       ],
       "meta": {

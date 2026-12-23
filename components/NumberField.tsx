@@ -22,7 +22,7 @@ import {
 } from "../icons";
 import { composeTailwindRenderProps } from "../render-props";
 import { focusRing, tv } from "../utils";
-import { fieldStyles, type FieldVariantProps } from "./field-styles";
+import { fieldRecipe, type FieldVariantProps } from "./field-styles";
 
 const stepperStyles = tv({
   slots: {
@@ -108,7 +108,7 @@ export function NumberField(props: NumberFieldProps) {
     ...fieldProps
   } = props;
 
-  const s = fieldStyles({
+  const s = fieldRecipe({
     variant,
     hasLeadingIcon: !!leadingIcon,
     hasTrailingIcon: !!trailingIcon || steppers,
