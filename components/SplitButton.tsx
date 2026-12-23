@@ -94,8 +94,6 @@ export type SplitButtonProps = {
  * `classNames.menu`.
  *
  * Deviations, by name:
- * - **Shape motion** eases with `ease-standard` over `duration-short-4`, not
- *   Material's spring.
  * - **Selected icon.** Material centres the trailing icon while the menu is
  *   open; here it stays centred throughout, its padding being even.
  *

@@ -48,14 +48,14 @@ gives the values, and a project extends the recipe.
    spread over `compoundVariants`, or a project that redefines the name gets
    Material's rules back on top of its own. Where a value depends on another
    axis, that axis sets a measure as a CSS variable and the value reads it:
-   a rule keyed by the size sets `--button-corner-square` and
-   `--button-corner-pressed`, and
-   `round` is `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`.
+   a rule keyed by the size sets `--button-corner-full`,
+   `--button-corner-square` and `--button-corner-pressed`, and
+   `round` is `rounded-(--button-corner-full) data-pressed:rounded-(--button-corner-pressed) …`.
    Where a rule must name two values (`filled` as an unselected toggle),
    `extendRecipe` drops it when the project replaces the value it names. So
    the value itself holds the plain look, and each rule only what differs.
 2. **A state's effect is part of the value.** Material's `round` is
-   `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`. A
+   `rounded-(--button-corner-full) data-pressed:rounded-(--button-corner-pressed) …`. A
    value that names no `data-pressed:` class does not move. There is no
    separate switch for "morph off". A value tells a press from a menu left
    open by `aria-expanded:`, which React Aria sets beside `data-pressed`.
@@ -150,7 +150,7 @@ name `shape={defineButtonShape("…")}`.
 | Before | After |
 |---|---|
 | `const styles = tv(...)`, private | `export const buttonRecipe`, plus `ButtonRecipe`, `extendButtonRecipe`, `ButtonRecipeContext` |
-| Corners in `cornerStyles[shape][size]`, a table outside the recipe, joined by hand | A `shape` axis (`round`, `square`, `none`) whose values are whole; each size sets the two corner measures they read |
+| Corners in `cornerStyles[shape][size]`, a table outside the recipe, joined by hand | A `shape` axis (`round`, `square`, `none`) whose values are whole; each size sets the three corner measures they read |
 | The press dip appended after the recipe (`pressMotion.all`) | A `press` axis (`dip`, `none`); a standard group asks `none` |
 | `shape`, `variant` and `color` defaulted in destructurings | No default in code; the recipe's `defaultVariants` |
 | A wrong name drew a button with classes missing | `extendButtonRecipe` throws, and a button naming a value the recipe lacks says so in the console |
@@ -174,7 +174,7 @@ stories by `.storybook/focus.setup.ts`, as of every story.
 | Before | After |
 |---|---|
 | Colours in rules keyed by `variant` and `isContained`, `filled` and `tonal` made contained in code | Each variant's value is its plain look, whole; a `container` axis (`own`, `drawn`, `none`) for the prop `isContained`, and rules only for what a toggle or that prop changes |
-| `rounded-shape-full` on the root | A `shape` axis: `round`, and `none` for a connected group. Material's square shape and its morphs are still not built |
+| `rounded-shape-full` on the root | A `shape` axis: `round`, and `none` for a connected group. Its value holds Material's pressed and selected corners, from the size's measures, as `Button`'s does. Material's square shape is still not built |
 | The dip added in code | A `press` axis, as `Button`'s |
 | The state layer a `StateLayer` with a colour table in code | A slot, `stateLayer`, tinted by each value; `classNames.stateLayer` |
 | `variant` and `size` defaulted in code | The recipe's `defaultVariants` |
