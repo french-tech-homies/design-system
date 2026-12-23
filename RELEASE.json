@@ -392,12 +392,12 @@
   },
   "project": {
     ".claude/skills/ds-build/SKILL.md": {
-      "exact": "f9c56a6e3552ec8e2b8e9e677d7f650a17d8bb41c98ee88b4043777cc311a73d",
-      "loose": "b3901a2ab3d98e922ccf7299cd989ebbdfb6879e6bbfa5ff907fe3bf58d1ddcd"
+      "exact": "7ef56aa3a64eec123c40b79410076923e33121f520421d0568d3796fa3db6532",
+      "loose": "b4bf76acdcfcff5c58c063d2d9a69267769e334332a32f6e05d5bd53b94caa34"
     },
     ".claude/skills/ds-identity/SKILL.md": {
-      "exact": "d86071588bc37bcb3f2e059e528dcaf489dfc53ed9e8f10f81902bf2247203aa",
-      "loose": "cbcc635ac1b5da53bb25b2673bf215ff3ce6150cdebab8067c5b5506f28f50ae"
+      "exact": "67524275306e6d5b687d4e2d82ade722f20b0b4da7d91aa5bcfa813f5f47e676",
+      "loose": "9efe8aed3779f3f2e09c1b81cc41b999bda1cbc4644fb01ec4ea252ed8517280"
     },
     ".claude/skills/ds-identity/design-md.md": {
       "exact": "4ec748d118b2ec420b9980888599552ea2b7b1bd0df6f3f74c44e169a7cdd51c",
