@@ -2324,7 +2324,7 @@ export const FabMenuGrowsAndBounces: Story = {
         const step = token("short-2") / (FAB_ITEMS.length - 1);
         await expect(times).toEqual(
           FAB_ITEMS.map((_, i) => ({
-            delay: expect.closeTo(step * i, 1),
+            delay: expect.closeTo(step * i, 1) as number,
             duration: token("medium-1"),
           })),
         );

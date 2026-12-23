@@ -207,7 +207,8 @@ itself.
   overshoots but the small parts below.
 - **Small parts may bounce.** Buttons and the switch, the FAB menu, the bottom
   navigation indicator, and chips making room may pass their end by about 9 %
-  and come back, on `expressive-fast-spatial` over 350 ms (`medium-3`). Only
+  and come back, on `expressive-fast-spatial` over 350 ms (`medium-3`); a FAB
+  menu's items take 250 ms (`medium-1`) each, since they wait their turn. Only
   corners, widths and positions bounce. Colour and opacity never do, nor does
   the press dip, nor do dialogs, sheets, pop-ups, tabs, rail items, rows,
   calendar months or a sheet let go after a swipe. A look that wants no bounce
@@ -253,6 +254,15 @@ a split button's half, a segment) dips to 97 % while it is pressed, in 100 ms
 a menu or a popover it opened is open. A press at its very edge is kept. A
 button in a standard group widens instead. A row, a menu item, a tab and a
 table row keep their state layer alone.
+
+A FAB menu's items come out from behind the FAB one after another, the nearest
+first: each slides up by its own height and fades in, and the furthest sets off
+100 ms (`short-2`) after the nearest, so all have ended at 350 ms. They leave
+the same way. Meanwhile the FAB turns into the round close button in size and
+corners, bouncing, and its icon cross-fades in 200 ms (`short-4`, `standard`).
+In a navigation bar, the active indicator grows from behind the icon in width
+alone, bouncing, and the one it leaves fades in 200 ms. Neither plays when it
+first appears.
 
 A snackbar rises 8 px into place in 300 ms (`medium-2`,
 `emphasized-decelerate`), and drops 8 px as it fades out in 200 ms (`short-4`,

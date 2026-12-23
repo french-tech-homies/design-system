@@ -152,10 +152,10 @@ stopped every transition would otherwise pass every story.
   duration tokens.
 - **What is not read**: a part no story leaves on the page, and a transition
   written under a hover alone.
-- **What a dialog's, a pop-up's, the tabs', a press's, a leaving snackbar's and
-  a leaving badge's frames are** is asked
-  by the tests of `MD3/Interactions/Motion`, which hold the first and the
-  last. A press at the edge of each kind of control is read there half-way
+- **What a dialog's, a pop-up's, the tabs', a press's, a leaving snackbar's, a
+  leaving badge's, a FAB menu's and the navigation indicator's frames are** is
+  asked by the tests of `MD3/Interactions/Motion`, which hold the first and the
+  last, and the furthest of what bounces. A press at the edge of each kind of control is read there half-way
   too.
 - **What a swipe does** to a bottom sheet and a navigation drawer is asked by
   `MD3/Interactions/Swipe`. Its pointer events are synthetic and carry

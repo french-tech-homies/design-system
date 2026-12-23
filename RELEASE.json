@@ -2,8 +2,8 @@
   "version": "0.14.0",
   "kit": {
     "DESIGN.md": {
-      "exact": "682d6bc860c28b19c3d26017e6d5c001fbd486577398efc2da01e111f3bf2e9b",
-      "loose": "1984b3b055e2bc5e0255ee76f20f97c0395d30f332dc31a2ff28e79b73a25d40"
+      "exact": "27eacff55c081d61258a9bedfbf319e88253c03a1791e7623489ac25ae08f057",
+      "loose": "65b6419fd81f49daeb50c41747eb2cb6bebecdbdfbd217dddda78ec30369d68a"
     },
     "LICENSE": {
       "exact": "75d160f849d0b6ca72938738a9a801b63c40bf3eb448e698e81abea7322916d2",
@@ -34,8 +34,8 @@
       "loose": "6987b6b7fb3901b32eeca28d8321252abb835028f76bc19bfb92c10d740f6fe9"
     },
     "components/BottomNavigation.tsx": {
-      "exact": "36a930e68d80de40fce1f8aaca6e76814ee586a911ee5f93dcc1dc51080e9ad5",
-      "loose": "61c786f42a9dc00c085c27e4822378ffafc10ae8d2e84a7aff4f935468c1ce24"
+      "exact": "6d8f91c31dffcb52fdc7d69a6d5aa8d1dd9da448598fc658cfb7f4f10151a9f2",
+      "loose": "cd31a260bbff77e50abf31e6e51f148dcb226bb9dbfa91ded5f438754a44888e"
     },
     "components/BottomSheet.tsx": {
       "exact": "0c3914dfcf7d01fc7b6050cc74e3f030cad18586bd244c9862cf82b5a67d3e46",
@@ -106,8 +106,8 @@
       "loose": "9d7b2eff74f2cc3508aabaf843ac68f487ee903f230b2ed5aedeb962bc62da1a"
     },
     "components/FabMenu.tsx": {
-      "exact": "f47329a9fa8fc761f15e9989616acd4522d3c0ac53da348dedfae9f493f87a70",
-      "loose": "21e0caf7c90d9d365cc81c4e5eef1be26af75c1ceb9d97146443dfdc1e330a87"
+      "exact": "20b7c152e534cfed04ad0c0a868465233fb7f759adf2f47882a0bf0951add3bd",
+      "loose": "8325c83d48242a2261024d130f8389ca40df4595183165e799ebb11228b65fdf"
     },
     "components/FileTrigger.tsx": {
       "exact": "75072992417cfd6e49a25e5f5b7d3fd397fa8f1f21454f92df98425d4643d442",
@@ -310,8 +310,8 @@
       }
     },
     "motion.ts": {
-      "exact": "e5b9e2ff3aaa89b484b5afd20f2bba1eb71497029b0fe91b274c75bf7b23a12f",
-      "loose": "bed176f3a49137ff1b68ce4d65788221e84ed076a6684fe0b12301e8401b010e"
+      "exact": "08d047e48116b53ba268fcac1d553df017207e0c618a7adc7531b4273d870806",
+      "loose": "859711d300eb83dbf737e4f5658bcd0d4b5c0cf926cda9e765a686766f170a25"
     },
     "primitives/StateLayer.tsx": {
       "exact": "47d5624007a83025a01e1f47f429879ae0b9356b225420a06794e59e5a0ef8ac",
@@ -330,8 +330,8 @@
       "loose": "99442b1130ee59169ad43b2fd7d7572fa99e09dd503d6f0b352640261edcb7c2"
     },
     "tokens/DESIGN.resolved.md": {
-      "exact": "efc7f7f08801ef50a6408a711c4e5a69068c9ff001c608caf7bab2cc58681913",
-      "loose": "2a1be8428e049e7e77351e00c687b30df7821f2083759d6e89b975ace3541433"
+      "exact": "a3643be79a47884dbcf6855d388f05c90b249f2e266052c82420085bb3538e6c",
+      "loose": "4a21e82b20e741822ddb20e807ccd3ded7d8547415747193a635220b6948179c"
     },
     "tokens/bridge-shadcn.css": {
       "exact": "24c32c157cbddbd244ddf60801faa5bacab08b6d1c1076e9a1f2c96d598256f7",
@@ -364,12 +364,12 @@
   },
   "project": {
     ".claude/skills/ds-build/SKILL.md": {
-      "exact": "0804a7ffcb3f8c74fd9ae20e1552862234cf77e681b78b0c1ca989311a27bf00",
-      "loose": "37e33f1533adb5038a5b50ecf712a482a14e82a8199eed38ca7af08c88d20ef0"
+      "exact": "e8645fb095824db9ee5736a635f9d753926880d712f412e2de7b336f225f40d4",
+      "loose": "eb4f8640189ff3d63f60aa666cbe83ea36ec7fbcd562a64c59c900f09e6bd74e"
     },
     ".claude/skills/ds-identity/SKILL.md": {
-      "exact": "aea3eedc239e29e87f5e90686e13fd95aa22b6d72d88561f8879d6d4cb15fa46",
-      "loose": "82f5cb857c1667457bae51617ed431abea6c85e315bb2d30bed02b22df59084a"
+      "exact": "ec97747af1727a26e3f5497fafd77dd838ef22e12cc1944af5183e42724ddde1",
+      "loose": "5edc67aefd71bd572df56da6d31ca9ee474af92505237b52b06a35094397b8f9"
     },
     ".claude/skills/ds-identity/design-md.md": {
       "exact": "4ec748d118b2ec420b9980888599552ea2b7b1bd0df6f3f74c44e169a7cdd51c",

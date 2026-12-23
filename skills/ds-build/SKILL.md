@@ -181,7 +181,8 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     Nothing lasts past 350 ms with its delay, or loops, and nothing
     overshoots but the parts named next. Under reduced motion everything is
     drawn at once, fades included: write `motion-reduce:transition-none` beside each `transition-*` class.
-  - **A few small parts of the kit may bounce**, over `duration-medium-3`:
+  - **A few small parts of the kit may bounce**, over `duration-medium-3`
+    (`duration-medium-1` for a FAB menu's items, which wait their turn):
     buttons and the switch, the FAB menu, the bottom navigation indicator, and
     chips making room. Only their corners, widths and positions do, each named
     in the transition, never `transition-all`. Colour, opacity and the press
@@ -210,6 +211,9 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     the content slides the way the person went. The old panel stays on the
     page, inert, for 100 ms: a test that reads a panel by its text waits for
     the old one to go.
+  - **A closed FAB menu's items leave one after another**, and stay on the
+    page for up to 350 ms, inert: a test that closes the menu waits for them
+    to go.
   - **A closed snackbar and a cleared badge animate out**, and stay on the page
     for 200 ms: the snackbar as an inert copy with no role
     (`data-slot="snackbar-leaving"`), the badge hidden, as it always is, its
