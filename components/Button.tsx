@@ -19,9 +19,8 @@ import { type IconComponent, SpinnerIcon } from "../icons";
 import {
   ButtonGroupContext,
   type ButtonSize,
-  connectedItemStyles,
   splitItemStyles,
-  standardPressedButtonStyles,
+  useButtonGroup,
 } from "./ButtonGroup";
 
 /**
@@ -621,29 +620,28 @@ function useButtonLayout(
   sizeProp: ButtonSize | undefined,
   shape: ButtonShape | undefined,
 ) {
-  const group = React.useContext(ButtonGroupContext);
   const isFab = variant === "fab";
-  const size = sizeProp ?? (isFab ? "medium" : group?.size ?? (defaultsOf(recipe).size as ButtonSize));
-  const widens = group?.variant === "standard" && !isFab;
-  const corners = isFab
-    ? ""
-    : group?.variant === "connected"
-      ? connectedItemStyles[size]
-      : group?.variant === "split"
-        ? splitItemStyles[size]
-        : `${typeof shape === "object" ? shape.corners : ""} ${
-          widens ? standardPressedButtonStyles[size] : ""
-        }`;
+  const inGroup = useButtonGroup();
+  const group = isFab ? null : inGroup;
+  const inSplit = React.useContext(ButtonGroupContext);
+  const split = !isFab && inSplit?.variant === "split" ? inSplit : null;
+  const size =
+    sizeProp ??
+    (isFab ? "medium" : (group?.size ?? split?.size ?? (defaultsOf(recipe).size as ButtonSize)));
+  const isCustom = typeof shape === "object";
+  // The corners the recipe does not draw: a group's, or those drawn for this
+  // button alone.
+  const own = isCustom && !group?.givesCorners && !isFab && !split ? shape.corners : "";
+  const corners = `${own} ${split ? splitItemStyles[size] : ""} ${group?.classes("button", size) ?? ""}`;
   // The area that keeps the press under the pointer: the two smaller sizes
   // draw the 48dp target (the recipe's), the others their own box.
-  const area = widens || size === "xsmall" || size === "small" ? "" : pressArea.box;
+  const area = group?.takesPress || size === "xsmall" || size === "small" ? "" : pressArea.box;
   // The shape the recipe draws: none where the corners are a FAB's, a
   // group's or drawn for this button alone, else the name (the recipe's
   // default where none is given).
-  const own = isFab || group?.variant === "connected" || group?.variant === "split";
-  const recipeShape = own || typeof shape === "object" ? "none" : shape;
+  const recipeShape = isFab || split || group?.givesCorners || isCustom ? "none" : shape;
   // Left out, the press is the recipe's default.
-  const press = widens ? ("none" as const) : undefined;
+  const press = group?.takesPress ? ("none" as const) : undefined;
   return { size, layout: `${corners} ${area}`, recipeShape, press };
 }
 
