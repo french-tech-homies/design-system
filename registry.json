@@ -952,9 +952,11 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name. Server-safe.",
+      "description": "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -962,6 +964,11 @@
           "path": "components/Badge.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/Badge.tsx"
+        },
+        {
+          "path": "components/BadgeView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/BadgeView.tsx"
         }
       ],
       "meta": {

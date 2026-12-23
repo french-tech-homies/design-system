@@ -523,9 +523,9 @@ const components = [
     name: "badge",
     title: "Badge",
     description:
-      "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name. Server-safe.",
-    files: [file("components/Badge.tsx")],
-    deps: ["utils"],
+      "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name.",
+    files: [file("components/Badge.tsx"), file("components/BadgeView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "avatar",

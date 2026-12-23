@@ -70,6 +70,7 @@ const unwrapped = (text) => text.replace(/\s*\n\s*(?:\*(?!\/)|\/\/)?\s*/g, " ");
 /** The files a server page may hand a component or a function, or call a
     function of: kept free of what only a client file may hold. */
 export const SERVER_SAFE = [
+  `${COMPONENTS}/Badge.tsx`,
   `${COMPONENTS}/Card.tsx`,
   "primitives/StateLayer.tsx",
   "primitives/Typography.tsx",

@@ -30,8 +30,12 @@
       "loose": "d5f742ec8f744b5934daa4bf6aebb6ad38c69bf0e7bf2e4cab24c0235a1b7f50"
     },
     "components/Badge.tsx": {
-      "exact": "98a097a35483b1197b420981fcffa828c4a6b802dab9456704b7e8ad83836292",
-      "loose": "6987b6b7fb3901b32eeca28d8321252abb835028f76bc19bfb92c10d740f6fe9"
+      "exact": "57d1e8353240c81c5c6c85d553d1149321f350cd7e47f34013646c133685b95e",
+      "loose": "71587843f10e91c096658c856c454cc02f67d8d7a8ad32fdc5e4f81dfcfdbb8d"
+    },
+    "components/BadgeView.tsx": {
+      "exact": "a16953e1617af0fb7404a322475778a5a66084db86f6f8febe8dfe2c10ceb98d",
+      "loose": "b155f374320367823d1a6c23f712d6c216c8accce11e023ce8b6ec5ff752c391"
     },
     "components/BottomNavigation.tsx": {
       "exact": "6d8f91c31dffcb52fdc7d69a6d5aa8d1dd9da448598fc658cfb7f4f10151a9f2",
