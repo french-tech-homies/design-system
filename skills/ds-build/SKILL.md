@@ -244,7 +244,8 @@ opacity follows the state.
 - Content that is loading and whose shape is known: `Skeleton`, in a
   `SkeletonGroup` that says "Loading" once. Its size is a `className`, and
   so is another corner (`rounded-shape-full` for what stands for a button).
-  An action in progress: `LoadingIndicator` or `ProgressIndicator`.
+  An action in progress: `LoadingIndicator` or `ProgressIndicator`, whose
+  `shape="wavy"` is the expressive form; a very small circle stays flat.
 - A button whose action runs takes `isLoading`: it takes no second press
   and says "Loading" to a screen reader, or its `loadingLabel` ("Saving").
   What comes of the action is the page's to say: a snackbar, or a
