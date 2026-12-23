@@ -514,7 +514,7 @@ export const WithoutMotionYet: Story = {
       x: 0,
     });
     await expect(["", "none"]).toContain(transform);
-    root.unmount();
+    // Left there: it is the story's picture.
   },
 };
 

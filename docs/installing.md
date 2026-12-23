@@ -214,8 +214,9 @@ npm install "react-aria-components@^1.20.0" "tailwind-variants@^4.0.2" "tailwind
 component if you have no phone input.
 
 Tested against: `react-aria-components` ^1.20.0, `tailwind-variants` ^4.0.2,
-`tailwind-merge` ^3.6.0, `motion` ^15.0.3, `tailwindcss` ^4.1.4, `react`
-^19.2.0. No Tailwind plugin is needed, and Tailwind 3 is not supported.
+`tailwind-merge` ^3.6.0, `motion` ^15.0.3, `tailwindcss` ^4.1.4,
+`react` ^19.2.0. No Tailwind plugin is needed, and Tailwind 3 is not
+supported.
 
 **3. Wire up Tailwind**, in your entry CSS, every `@import` first:
 
