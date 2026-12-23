@@ -171,6 +171,28 @@ const RouterLink = React.forwardRef<HTMLButtonElement, ButtonProps & { href: str
 );
 RouterLink.displayName = "RouterLink";
 
+/** The link's own `render`: an anchor of the project's (a router's link)
+ *  drawn in the link's place, with the button's look and React Aria's press. */
+export const AsLinkDrawnByTheProject: Story = {
+  args: { children: "About" },
+  render: () => (
+    <Button
+      href="#about"
+      variant="outlined"
+      render={(anchor) => <a {...anchor} data-router-link="" />}
+    >
+      About
+    </Button>
+  ),
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link", { name: "About" });
+    await expect(link.tagName).toBe("A");
+    await expect(link).toHaveAttribute("data-router-link");
+    await expect(link).toHaveAttribute("data-slot", "button");
+    await expect(link).toHaveAttribute("href", "#about");
+  },
+};
+
 /** With `href` the button is a React Aria `Link` — a real anchor drawn like
  *  the button, for navigation that reads as an action. A router's link
  *  wrapped around it keeps what it hands the anchor: here the hover and focus
