@@ -227,6 +227,11 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     200 ms and is `inert` meanwhile: a test waits for it to go, and code that
     looks for the next chip to focus passes over it
     (`[data-slot=chip]:not([inert])`). Import nothing from `motion` for it.
+  - **A navigation rail glides by itself** between collapsed and expanded: its
+    icons, labels, badges and indicator move with its width when `isExpanded`
+    changes on one `NavigationRail`. Two rails swapped for each other do not
+    glide. A collapsed rail is 96dp, or 80 with `isNarrow`: give `className` a
+    width for the expanded one only.
   - **A compact control dips to 97 % while it is pressed** (a button, an icon
     button, a FAB, a chip, a segment), and while the menu it opened is open. A
     row, a table row, a menu item and a tab do not, and a button in a standard

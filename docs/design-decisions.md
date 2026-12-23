@@ -5,7 +5,7 @@
   every press free of JS animation.
 - **CSS moves the kit, and Motion only what changes place.** CSS animates what
   an element looks like: a fade, a slide, a dip, a size. It cannot animate a
-  change of place in the layout, so when a chip was removed the others jumped.
+  move to a place only the layout knows, so when a chip was removed the others jumped.
   That alone is Motion's (`motion`): in a `ChipGroup` or a `ChipSet` the chips
   glide to their new place, and a removed one stays until it has faded. A
   component takes Motion from `glide.tsx` and nowhere else, which lint holds.
@@ -22,6 +22,19 @@
     carry the times. Motion's own setting would stop a move and keep a fade.
   - **Only the place glides.** A chip that widens has its new width at once:
     Motion would scale it, and stretch its text.
+- **The rail's destinations glide by CSS.** `NavigationRail` turns its items
+  from icon-over-label to icon-beside-label, which is a change of layout. But
+  each part has two places only, both fixed lengths of Material's, so one
+  anatomy serves both states and CSS moves its parts between them.
+  - **One clock with the width.** The rail's width is a CSS transition. On the
+    same time and curve its items cannot drift from it, and when the rail is
+    turned back on its way the browser shortens every part's return alike.
+    Motion would start each again at its full time. A page with a rail loads
+    nothing more for it.
+  - **Lengths, never percentages of the width.** A percentage of a box that is
+    itself easing multiplies two moves, and the part bulges past its end. So a
+    collapsed rail is 96 or 80dp (`isNarrow`), and no other width: its items
+    would sit off centre.
 - **Everything else moves by CSS.** Modal, ModalDialog, the modal sheets, the
   NavigationDrawer, Search and Tooltip move by CSS transitions on React Aria's
   `data-entering` / `data-exiting` states, their classes in `motion.ts`.
