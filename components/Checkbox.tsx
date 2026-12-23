@@ -79,7 +79,9 @@ export type CheckboxRecipeExtension = RecipeExtension<
   "base" | CheckboxPart,
   { selection: "unselected" | "selected" },
   object,
-  Record<never, never>
+  Record<never, never>,
+  // `field` and `error` are drawn round the box, and do not know its state.
+  { selection: "base" | Exclude<CheckboxPart, "field" | "error"> }
 >;
 
 /**
@@ -170,6 +172,10 @@ export function Checkbox({
   const errorId = useId();
   const hasField = errorMessage !== undefined;
   const showError = !!errorMessage && !!props.isInvalid;
+  const partsOf = (state: { isSelected: boolean; isIndeterminate: boolean }) =>
+    recipe({
+      selection: state.isSelected || state.isIndeterminate ? "selected" : "unselected",
+    });
   const box = (
     <AriaCheckbox
       data-slot="checkbox"
@@ -179,14 +185,12 @@ export function Checkbox({
           .filter(Boolean)
           .join(" ") || undefined
       }
-      className={composeTailwindRenderProps(className, recipe().base())}
+      className={(state) => partsOf(state).base({ className })}
     >
       {composeRenderProps(
         children,
         (children, { isSelected, isIndeterminate }) => {
-          const s = recipe({
-            selection: isSelected || isIndeterminate ? "selected" : "unselected",
-          });
+          const s = partsOf({ isSelected, isIndeterminate });
           const Mark = isIndeterminate ? MinusIcon : CheckIcon;
           return (
             <>

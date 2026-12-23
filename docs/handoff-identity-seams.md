@@ -95,10 +95,15 @@ gives the values, and a project extends the recipe.
    `process.env`: the kit is source in projects whose `tsc` has no Node types.
 8. **What must survive a replaced value is a rule, not part of the value.**
    A size's corner measures and its 48dp target are `compoundVariants` keyed
-   by the size, so a project's own height and padding keep them.
+   by the size, so a project's own height and padding keep them. A rule that
+   names a value a project may replace goes with that value: key it by a state
+   or a size (`isExtended`), or leave the axis out of what a project may
+   replace, as `buttonGroup` does with `variant`.
 9. **Every part is asked with every axis.** The root and the inner parts call
    the recipe with the same look (`shape` and `press` included), or a value's
-   classes for an inner part follow the default and not the button.
+   classes for an inner part follow the default and not the button. A part
+   that cannot know a state (the row of segments, for `selection`) is left
+   out of what a value of it may name: `RecipeExtension`'s `Reach`.
 10. **Read the tokens where the component is.** A measure written as
     `var(--radius-shape-*)` is resolved at the root; write
     `var(--md-sys-shape-corner-*)`, which a part of a page may set for

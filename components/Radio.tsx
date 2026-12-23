@@ -143,14 +143,16 @@ export type RadioProps = Omit<AriaRadioProps, "className" | "children"> & {
  */
 export function Radio({ children, className, classNames, ...props }: RadioProps) {
   const recipe = useRecipe("radio", RadioRecipeContext, radioRecipe);
+  const partsOf = (isSelected: boolean) =>
+    recipe({ selection: isSelected ? "selected" : "unselected" });
   return (
     <AriaRadio
       data-slot="radio"
       {...props}
-      className={composeTailwindRenderProps(className, recipe().base())}
+      className={({ isSelected }) => partsOf(isSelected).base({ className })}
     >
       {composeRenderProps(children, (children, { isSelected }) => {
-        const s = recipe({ selection: isSelected ? "selected" : "unselected" });
+        const s = partsOf(isSelected);
         return (
           <>
             <span data-slot="radio-target" className={s.target({ className: classNames?.target })}>

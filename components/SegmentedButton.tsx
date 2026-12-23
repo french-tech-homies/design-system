@@ -85,7 +85,9 @@ export type SegmentedButtonRecipeExtension = RecipeExtension<
   "base" | "segment" | SegmentPart,
   { selection: "unselected" | "selected"; press: "dip" | "none" },
   { isDisabled?: boolean },
-  { press: "dip" | "none" }
+  { press: "dip" | "none" },
+  // The row is drawn once, whichever segment is selected.
+  { selection: "segment" | SegmentPart }
 >;
 
 declare module "../recipes-provider" {
@@ -186,7 +188,7 @@ export function SegmentedButton(props: SegmentedButtonProps) {
       data-slot="segmented-button"
       {...groupProps}
       selectionMode={selectionMode}
-      className={recipe().base({ className })}
+      className={recipe({ isDisabled: groupProps.isDisabled }).base({ className })}
     >
       {props.children}
     </ToggleButtonGroup>

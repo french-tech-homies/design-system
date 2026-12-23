@@ -243,6 +243,13 @@ root. What only a rule may name (`isDisabled`, …) is in the comment on each
 
 `selection` is `unselected` or `selected`, each a whole look: in `checkbox`,
 `radio` and `switch` its disabled and invalid colours are part of the value.
+It names no part drawn once for both: not `base` in `segmentedButton`, nor
+`field` and `error` in `checkbox`. Nor does the slider's `track`, which colours
+`segment` and `stop` alone. A button group's `variant` is not replaced: a rule
+names it (`{ variant: "connected", class: { base: "gap-1" } }`).
+
+A FAB's corners are the shape `fab`, and win over corners written in a variant
+`fab` of the project's.
 
 What an update promises: a recipe's part names, its axes, Material's value names,
 `RecipesProvider` and its keys are kept, and a release that renames one lists

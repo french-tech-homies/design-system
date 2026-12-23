@@ -26,6 +26,7 @@ const recipes = {
       selection: {
         // It names no size under a press: the handle does not grow.
         selected: {
+          base: "text-tertiary",
           track: "border-tertiary bg-tertiary",
           target: "left-4",
           handle: "size-5 bg-on-tertiary",
@@ -59,6 +60,9 @@ export const OwnTrackAndHandle: Story = {
     const layer = partOf(root, "state-layer");
     await expect(style(track).backgroundColor).toBe(colorOf(track, "tertiary"));
     await expect(style(track).borderRadius).toBe("0px");
+    // The label too, and of the one that is on alone.
+    await expect(style(root).color).toBe(colorOf(track, "tertiary"));
+    await expect(style(control("Bluetooth").root).color).toBe(colorOf(track, "on-surface"));
     // The label comes first, by default, with a line under it or not.
     const labelIsFirst = ({ root }: { root: HTMLElement }) =>
       partOf(root, "switch-text")?.getBoundingClientRect().left <

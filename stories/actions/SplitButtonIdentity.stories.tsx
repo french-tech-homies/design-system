@@ -11,6 +11,7 @@ import {
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 import { realPointer } from "../interactions/real-pointer";
 import { pressing, style, tabTo } from "../identity";
+import { settled } from "../settled";
 
 /**
  * A project's identity on the kit's split button: corners of its own on each
@@ -62,7 +63,12 @@ const recipes = {
 
 const LEADING = "0px 0px 0px 12px";
 const TRAILING = "0px 12px 0px 0px";
-const corners = (el: Element) => style(el).borderRadius;
+/** Once what moves has ended: a corner on its way to Material's still reads as
+ *  the project's. */
+async function expectCorners(el: Element, own: string) {
+  await settled();
+  await expect(style(el).borderRadius).toBe(own);
+}
 
 /** The project's corners hold at rest, under the pointer, pressed, under the
  *  keyboard's ring and while the menu is open. */
@@ -81,21 +87,19 @@ export const EveryState: Story = {
       await expect(half).toHaveAttribute("data-variant", "tonal");
       await expect(style(half).height).toBe("56px");
       const own = half === leading ? LEADING : TRAILING;
-      await expect(corners(half)).toBe(own);
+      await expectCorners(half, own);
       await pointer?.hover(half);
-      // Longer than the corners' bounce: a corner of Material's would show.
-      if (pointer) await new Promise((done) => setTimeout(done, 400));
-      await expect(corners(half)).toBe(own);
+      await expectCorners(half, own);
       await pointer?.unhover(half);
       await tabTo(half);
       await expect(style(half).outlineStyle).toBe("solid");
-      await expect(corners(half)).toBe(own);
+      await expectCorners(half, own);
     }
-    await pressing(leading, async () => expect(corners(leading)).toBe(LEADING));
+    await pressing(leading, () => expectCorners(leading, LEADING));
     await userEvent.click(trailing);
     await screen.findByRole("menu");
     await expect(trailing).toHaveAttribute("aria-expanded", "true");
-    await expect(corners(trailing)).toBe(TRAILING);
+    await expectCorners(trailing, TRAILING);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     trailing.blur();
@@ -114,7 +118,7 @@ export const InsideAGroup: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(corners(canvas.getByRole("button", { name: "Watch" }))).toBe(LEADING);
-    await expect(corners(canvas.getByRole("button", { name: "More options" }))).toBe(TRAILING);
+    await expectCorners(canvas.getByRole("button", { name: "Watch" }), LEADING);
+    await expectCorners(canvas.getByRole("button", { name: "More options" }), TRAILING);
   },
 };

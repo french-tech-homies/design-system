@@ -26,6 +26,8 @@ const recipes = {
       // As wide held as at rest.
       thumb: "w-2 rounded-none data-dragging:w-2",
     },
+    // A state's rule reaches every part.
+    compoundVariants: [{ isDisabled: true, class: { label: "text-on-surface-variant" } }],
     variants: { track: { active: { segment: "bg-tertiary", stop: "bg-on-tertiary" } } },
   }),
 };
@@ -33,8 +35,9 @@ const recipes = {
 export const OwnTrackAndHandle: Story = {
   render: () => (
     <RecipesProvider recipes={recipes}>
-      <div className="w-72">
+      <div className="flex w-72 flex-col gap-4">
         <Slider label="Price" defaultValue={[20, 80]} thumbLabels={["From", "To"]} />
+        <Slider label="Weight" defaultValue={40} isDisabled />
       </div>
     </RecipesProvider>
   ),
@@ -47,6 +50,9 @@ export const OwnTrackAndHandle: Story = {
     for (const segment of [first!, active!, last!]) {
       await expect(style(segment).borderRadius).toBe("0px");
     }
+    const [price, weight] = all("slider-label");
+    await expect(style(price!).color).toBe(colorOf(price!, "on-surface"));
+    await expect(style(weight!).color).toBe(colorOf(weight!, "on-surface-variant"));
     // The gap is the project's on both sides of each handle.
     const [from] = all("slider-thumb");
     const middle = from!.getBoundingClientRect().left + from!.getBoundingClientRect().width / 2;

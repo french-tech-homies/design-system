@@ -447,7 +447,8 @@ twice, in this order:
      `extendButtonGroupRecipe({ variants: { shape: { cut: { item: cut } } }, defaultVariants: { shape: "cut" } })`
      and `extendSplitButtonRecipe({ variants: { shape: { cut: { leading: cut, trailing: cut } } }, defaultVariants: { shape: "cut" } })`.
    - A FAB takes no default shape: its corners are `Button`'s shape `fab`
-     (`variants: { shape: { fab: cut } }`).
+     (`variants: { shape: { fab: cut } }`), which win over corners written in
+     a variant `fab`.
    - A component with no axis is changed through `slots`: a class on a part
      wins over the kit's of the same property and state. A class one of its
      values sets wins over a slot's: change the value.

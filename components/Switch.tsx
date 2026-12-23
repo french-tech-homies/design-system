@@ -10,7 +10,6 @@ import {
 import { CheckIcon, XIcon } from "../icons";
 import { configOf, extendRecipe, type RecipeExtension } from "../recipe";
 import { useRecipe } from "../recipes-provider";
-import { composeTailwindRenderProps } from "../render-props";
 import { tv } from "../utils";
 
 /**
@@ -252,8 +251,7 @@ export function Switch({
       aria-labelledby={
         props["aria-labelledby"] ?? (supportingText ? titleId : undefined)
       }
-      // Asked with no selection: the root is the same on and off.
-      className={composeTailwindRenderProps(className, partsOf(false).base())}
+      className={({ isSelected }) => partsOf(isSelected).base({ className })}
     >
       {composeRenderProps(children, (children, { isSelected }) => {
         const s = partsOf(isSelected);

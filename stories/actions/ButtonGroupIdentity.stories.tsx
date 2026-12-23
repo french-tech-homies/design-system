@@ -43,7 +43,8 @@ const cutButtons = {
 const cutGroups = {
   ...cutButtons,
   buttonGroup: extendButtonGroupRecipe({
-    variants: { shape: { cut: { item: CUT } } },
+    // The group's own part of the shape: a wider space.
+    variants: { shape: { cut: { base: "gap-2", item: CUT } } },
     defaultVariants: { shape: "cut" },
   }),
 };
@@ -98,6 +99,11 @@ export const ConnectedCorners: Story = {
       await expectCut(own);
       await pressing(own, () => expectCut(own));
     }
+    // The space is the cut's: a group given another shape does not have it.
+    const gap = (label: string) =>
+      style(named(canvasElement, `${label} A`).parentElement!).columnGap;
+    await expect(gap("Group")).toBe("8px");
+    await expect(gap("Round")).toBe("2px");
     const last = named(canvasElement, "Group C");
     // The arrow keys move inside a group: the press above left the focus here.
     await tabTo(last);

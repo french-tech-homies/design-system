@@ -84,7 +84,9 @@ export type SliderRecipeExtension = RecipeExtension<
   "base" | SliderPart,
   { track: "active" | "inactive" },
   { isDisabled?: boolean },
-  Record<never, never>
+  Record<never, never>,
+  // The other parts are drawn once for the whole track.
+  { track: "segment" | "stop" }
 >;
 
 /**
@@ -177,7 +179,7 @@ function Slider<T extends number | number[]>({
   ...props
 }: SliderProps<T>) {
   const recipe = useRecipe("slider", SliderRecipeContext, sliderRecipe);
-  const parts = recipe();
+  const parts = recipe({ isDisabled: props.isDisabled });
 
   const own = useRef<HTMLDivElement>(null);
 

@@ -517,11 +517,6 @@ const dip = "motion-safe:data-pressed:scale-[0.97]";
 const undip = "motion-safe:data-pressed:before:scale-[calc(1/0.97)]";
 const rounding = "motion-safe:data-pressed:before:-m-[0.25px]";
 
-const colorsTime = classes(
-  "transition-[color,background-color,border-color,scale] motion-reduce:transition-none ease-standard",
-  "duration-[var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
-);
-
 /**
  * A compact control dips to 97 % while it is pressed, in `short-2`. Each is
  * the control's whole transition: `scale` has its own time beside what the
@@ -535,10 +530,12 @@ export const pressMotion = {
     "duration-[var(--md3-duration-short-4),var(--md3-duration-short-2)]",
     dip,
   ),
-  colors: classes(colorsTime, dip),
-  /** The transition of `colors` without its dip, for a control whose dip is a
-      value of its recipe. */
-  colorsTime,
+  /** The transition of a control that moves its colours, without the dip, which
+      is a value of its recipe. */
+  colorsTime: classes(
+    "transition-[color,background-color,border-color,scale] motion-reduce:transition-none ease-standard",
+    "duration-[var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+  ),
   /** The dip without a transition, for a control that times it apart: by
       `bounceMotion`, or by `colorsTime`. */
   dip,

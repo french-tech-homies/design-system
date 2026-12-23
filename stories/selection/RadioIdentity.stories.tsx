@@ -27,7 +27,7 @@ const recipes = {
     slots: { target: CUT, ring: "rounded-[4px]", dot: "rounded-[1px] transition-none" },
     variants: {
       selection: {
-        selected: { ring: "border-tertiary", dot: "bg-tertiary", stateLayer: "bg-tertiary" },
+        selected: { base: "text-tertiary", ring: "border-tertiary", dot: "bg-tertiary", stateLayer: "bg-tertiary" },
       },
     },
   }),
@@ -56,6 +56,10 @@ export const OwnRingAndRow: Story = {
     await expect(style(ring).borderTopColor).toBe(colorOf(ring, "tertiary"));
     await expect(style(ring).borderRadius).toBe("4px");
     await expect(style(partOf(small, "radio-dot")).backgroundColor).toBe(colorOf(ring, "tertiary"));
+    // The label too, and of the chosen one alone.
+    const large = canvas.getByRole("radio", { name: "Large" }).closest("label")!;
+    await expect(style(small).color).toBe(colorOf(ring, "tertiary"));
+    await expect(style(large).color).toBe(colorOf(ring, "on-surface"));
     // The default is the recipe's, for what is drawn and for React Aria.
     const size = canvas.getByRole("radiogroup", { name: "Size" });
     await expect(size).toHaveAttribute("aria-orientation", "horizontal");

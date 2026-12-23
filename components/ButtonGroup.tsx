@@ -126,12 +126,13 @@ type ButtonGroupPress = "widen" | "none";
 export type ButtonGroupRecipeExtension = RecipeExtension<
   "base" | "item" | "button" | "iconButton",
   {
-    variant: "standard" | "connected";
     size: ButtonSize;
     shape: ButtonGroupShape | "none";
     press: ButtonGroupPress;
   },
-  object,
+  // A rule may name the variant, and no value replaces one: it is structure,
+  // and the measures a shape and a press read are rules that name it.
+  { variant?: "standard" | "connected" },
   { size: ButtonSize; shape: ButtonGroupShape; press: ButtonGroupPress }
 >;
 
@@ -166,6 +167,9 @@ declare module "../recipes-provider" {
  * (`rounded-(--button-corner-full)`, `rounded-s-(--button-corner-inner)`,
  * `rounded-s-(--button-corner-inner-pressed)`).
  *
+ * The variants are not replaced: what a project changes of one is a rule
+ * (`compoundVariants: [{ variant: "connected", class: { base: "gap-1" } }]`).
+ *
  * A default `size` sets the group's space alone: only a size given to the
  * group as a prop reaches its buttons, whose default is their own recipe's.
  */
@@ -195,6 +199,22 @@ const defaultsOf = (recipe: ButtonGroupRecipe) =>
 /** What a recipe is called with, where a name may be a project's own. */
 type Look = Parameters<ButtonGroupRecipe>[0];
 
+/** The names a group is drawn with, for its root and its buttons alike: only a
+ *  connected group gives corners, and only a standard one answers a press. */
+function lookOf(
+  recipe: ButtonGroupRecipe,
+  variant: "standard" | "connected",
+  shape: ButtonGroupShape | undefined,
+) {
+  const defaults = defaultsOf(recipe);
+  const isConnected = variant === "connected";
+  return {
+    variant,
+    shape: isConnected ? (shape ?? defaults.shape) : "none",
+    press: isConnected ? "none" : defaults.press,
+  } as const;
+}
+
 /**
  * What the group a button is in gives it, or `null` outside a group: for
  * `Button` and `IconButton`.
@@ -203,21 +223,17 @@ export function useButtonGroup() {
   const recipe = useButtonGroupRecipe();
   const group = React.useContext(ButtonGroupContext);
   if (!group) return null;
-  const { variant } = group;
-  const isConnected = variant === "connected";
-  const defaults = defaultsOf(recipe);
-  const shape = isConnected ? (group.shape ?? defaults.shape) : "none";
-  const press = isConnected ? "none" : defaults.press;
+  const look = lookOf(recipe, group.variant, group.shape);
   return {
     /** The group's size, where it was given one. */
     size: group.size,
     /** The corners are the group's: the button asks its own recipe for none. */
-    givesCorners: isConnected,
+    givesCorners: group.variant === "connected",
     /** The group answers a press in the place of the button's own dip. */
-    takesPress: press !== "none",
+    takesPress: look.press !== "none",
     /** The group's classes for a button of `size`, which may not be the group's. */
     classes: (part: "button" | "iconButton", size: ButtonSize) => {
-      const parts = recipe({ variant, size, shape, press } as Look);
+      const parts = recipe({ ...look, size } as Look);
       return `${parts.item()} ${parts[part]()}`;
     },
   };
@@ -333,7 +349,7 @@ export function ButtonGroup(props: ButtonGroupProps) {
     "data-slot": "button-group",
     "data-variant": variant,
     "data-size": size ?? defaults.size,
-    className: recipe({ variant, size }).base({ className }),
+    className: recipe({ ...lookOf(recipe, variant, shape), size } as Look).base({ className }),
   };
 
   const labelling = {

@@ -27,7 +27,7 @@ const recipes = {
     slots: { target: CUT, box: "rounded-none" },
     variants: {
       selection: {
-        selected: { box: "border-tertiary bg-tertiary", stateLayer: "bg-tertiary", icon: "text-on-tertiary" },
+        selected: { base: "text-tertiary", box: "border-tertiary bg-tertiary", stateLayer: "bg-tertiary", icon: "text-on-tertiary" },
       },
     },
   }),
@@ -52,6 +52,10 @@ export const OwnBoxAndLayer: Story = {
     await expect(style(box).backgroundColor).toBe(colorOf(box, "tertiary"));
     await expect(style(box).borderRadius).toBe("0px");
     await expect(style(partOf(olives, "checkbox-icon")).color).toBe(colorOf(box, "on-tertiary"));
+    // The label too, and of the ticked one alone.
+    const capers = canvas.getByRole("checkbox", { name: "Capers" }).closest("label")!;
+    await expect(style(olives).color).toBe(colorOf(box, "tertiary"));
+    await expect(style(capers).color).toBe(colorOf(box, "on-surface"));
     await expect(style(canvas.getByText("Toppings")).textTransform).toBe("uppercase");
     await expect(style(canvas.getByRole("group", { name: "Toppings" })).rowGap).toBe("4px");
     // The keyboard's focus is the layer, in the project's shape.

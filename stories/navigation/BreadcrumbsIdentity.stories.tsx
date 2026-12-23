@@ -32,9 +32,13 @@ const recipes = {
     },
   }),
   link: extendLinkRecipe({
-    variants: { underline: { hover: "underline decoration-dotted" } },
+    variants: {
+      // The names `LinkIdentity.stories.tsx` says to TypeScript.
+      color: { accent: "text-tertiary" },
+      underline: { dotted: "underline decoration-wavy", hover: "underline decoration-dotted" },
+    },
     // A default of the project's links does not reach a path.
-    defaultVariants: { color: "primary", underline: "always" },
+    defaultVariants: { color: "accent", underline: "dotted" },
   }),
 };
 

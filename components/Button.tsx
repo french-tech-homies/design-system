@@ -220,8 +220,9 @@ export const buttonRecipe = tv({
     { variant: "fab", size: "large", class: { base: "w-24 h-24 p-0" } },
     // The extended FAB: as wide as its label, on the large corner.
     { shape: "fab", isExtended: true, class: { base: "rounded-shape-large" } },
+    // Keyed by the state alone, which only a FAB has: a project's own `fab`
+    // variant keeps this layout.
     {
-      variant: "fab",
       isExtended: true,
       class: {
         base: "w-auto h-auto min-h-14 px-4 py-2",
@@ -332,7 +333,8 @@ declare module "../recipes-provider" {
  * A FAB's corners are the shape `fab`, which no button asks for by name and no
  * default changes: a project gives its own (`variants: { shape: { fab: cut } }`)
  * to the FAB and to the extended FAB at once, or tells the two apart with a
- * rule (`{ shape: "fab", isExtended: true, class }`).
+ * rule (`{ shape: "fab", isExtended: true, class }`). Corners written in a
+ * project's variant `fab` lose to that shape.
  *
  * A size of the project's own (`variants.size.small`) keeps the size's
  * corner measures and 48dp target, which are rules of the recipe.
