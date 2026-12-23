@@ -639,7 +639,7 @@ const components = [
       "A non-modal popover that opens on hover, focus and long press and may hold interactive content — React Aria PreviewTrigger on a Material container surface. MD3 has no page for it; the doc comment says so and points at the rich tooltip for the simpler case.",
     files: [file("components/PreviewTrigger.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion"],
+    deps: ["utils", "recipe", "recipes-provider", "motion"],
   }),
   item({
     name: "tabs",
