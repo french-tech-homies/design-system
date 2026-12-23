@@ -6,7 +6,7 @@ import { Body, Label, Title } from "@french-tech-homies/design-system/primitives
 
 /**
  * The 1dp `outline-variant` line that groups content and implies hierarchy.
- * Presentational and server-safe — no React Aria, no `"use client"`.
+ * It never reacts to the pointer; a server page may draw it.
  *
  * Material's three uses, in order of how much they separate: **full-width**
  * between unrelated sections (and between interactive and non-interactive

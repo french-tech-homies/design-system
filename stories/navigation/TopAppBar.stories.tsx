@@ -17,7 +17,7 @@ import { Body } from "@french-tech-homies/design-system/primitives/Typography";
  * `headingLevel` defaults to 1, since an app bar's title is usually the page's
  * own — so it lands in a screen reader's heading list.
  *
- * Presentational and server-safe: the interactive parts arrive through
+ * It holds no state of its own: the interactive parts arrive through
  * `leading` and `actions` as `IconButton`s, which bring their own client
  * boundary.
  *

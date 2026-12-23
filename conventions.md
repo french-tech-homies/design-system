@@ -264,9 +264,18 @@ components are its own: `docs/what-this-kit-is.md`, and the list in
 ## Component anatomy
 
 - Behavior comes from `react-aria-components`; the kit adds only styling and
-  Material anatomy. Presentational pieces (`Card`, `ListItem`, `MenuItem`,
-  `Typography`, `EmptyState`, `DialogContent`) are server-safe — no
-  `react-aria-components` import, no `"use client"`.
+  Material anatomy.
+- **Client parts and server-safe files.** A component with a recipe is drawn
+  by a client part; where it takes a component or a function, inspects its
+  children, or exports a function, its own file stays server-safe and hands
+  the client part, `<Name>View.tsx` beside it, plain nodes; the primitives
+  have no recipe and stay on the server. (A recipe reaches a component
+  through a React context.) So a server page may draw any of them, and pass an
+  icon component or call `hasBadge`. A server-safe file has no `"use client"`,
+  no hook, no context, and imports neither `react-aria-components`,
+  `motion.ts` nor `render-props.ts`. It re-exports the recipe and holds the
+  open name types, so a project knows one path. The server-safe files are
+  listed once, in `scripts/check-components.mjs`, which holds the rule.
 - Styles are one `tv()` (from `utils.ts`, bound to the MD3 tailwind-merge
   config) per component — or a shared style module, per the layer rule above —
   with **slots** for anatomy (`base`, `stateLayer`,
@@ -282,7 +291,8 @@ input`, `plain | rich`). Boolean state variants are `isDisabled`,
   object keyed by its `tv` slot names, the root left out (the root keeps
   `className`). Each such part carries `data-slot="<component>-<part>"`
   (`tooltip-content`, `card-headline`), and the doc comment lists the parts.
-  `Tooltip` and `Card` are the precedent. A key of `classNames` is a prop:
+  `Tooltip` and `Card` are the precedent. In a component with a recipe the
+  keys are the recipe's parts, under the same names. A key of `classNames` is a prop:
   renaming one is a break, listed in the changelog. What a project may do with
   it is the skill's to say (`skills/ds-build/SKILL.md`, "What a project may
   change"), not this file's.
@@ -291,7 +301,8 @@ input`, `plain | rich`). Boolean state variants are `isDisabled`,
 - Icons: any component taking `{ size, className }` (lucide, custom SVG).
   `renderIcon()` accepts a component or an element. Default sizes: 18 in
   buttons/chips, 24 in FABs and lists.
-- Server vs client: anything backed by React Aria is `"use client"`;
+- Server vs client: anything backed by React Aria, or that reads a recipe, is
+  `"use client"` (Component anatomy, above);
   `utils.ts` must stay free of `react-aria-components` (see `render-props.ts`).
 
 ## Spec review (before a component is "done")

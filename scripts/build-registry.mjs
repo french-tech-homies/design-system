@@ -436,8 +436,8 @@ const components = [
     name: "card",
     title: "Card",
     description: "Filled, outlined and elevated cards with CardContent.",
-    files: [file("components/Card.tsx")],
-    deps: ["utils", "typography"],
+    files: [file("components/Card.tsx"), file("components/CardView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "carousel",
@@ -461,9 +461,9 @@ const components = [
     name: "tag",
     title: "Tag",
     description:
-      "Static label on a colour-role container (tonal / filled / outlined × neutral / primary / secondary / tertiary / error) — order numbers, plans, statuses. Server-safe.",
+      "Static label on a colour-role container (tonal / filled / outlined × neutral / primary / secondary / tertiary / error) — order numbers, plans, statuses.",
     files: [file("components/Tag.tsx")],
-    deps: ["utils", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "link",
@@ -523,9 +523,9 @@ const components = [
     name: "badge",
     title: "Badge",
     description:
-      "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name. Server-safe.",
-    files: [file("components/Badge.tsx")],
-    deps: ["utils"],
+      "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name.",
+    files: [file("components/Badge.tsx"), file("components/BadgeView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "avatar",
@@ -541,7 +541,7 @@ const components = [
     description:
       "Material list row with leading/trailing elements (use inside GridList).",
     files: [file("components/ListItem.tsx")],
-    deps: ["utils", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "grid-list",
@@ -556,8 +556,8 @@ const components = [
     name: "menu-item",
     title: "Menu item",
     description: "Menu row with icons, supporting text and shortcut.",
-    files: [file("components/MenuItem.tsx")],
-    deps: ["utils", "icons", "typography"],
+    files: [file("components/MenuItem.tsx"), file("components/MenuItemView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "typography"],
   }),
   item({
     name: "menu",
@@ -571,9 +571,9 @@ const components = [
     name: "dialog-content",
     title: "Dialog content",
     description:
-      "Icon, headline, supporting text and actions for a dialog (server-safe).",
-    files: [file("components/DialogContent.tsx")],
-    deps: ["utils", "icons", "typography", "button"],
+      "Icon, headline, supporting text and actions for a dialog.",
+    files: [file("components/DialogContent.tsx"), file("components/DialogContentView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "typography", "button"],
   }),
   item({
     name: "dialog",
@@ -672,9 +672,9 @@ const components = [
     name: "top-app-bar",
     title: "Top app bar",
     description:
-      "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. Server-safe. No on-scroll collapse — documented in the doc comment.",
+      "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. No on-scroll collapse — documented in the doc comment.",
     files: [file("components/TopAppBar.tsx")],
-    deps: ["utils", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "toolbar",
@@ -732,8 +732,8 @@ const components = [
     name: "empty-state",
     title: "Empty state",
     description: "Illustration, headline, supporting text and actions.",
-    files: [file("components/EmptyState.tsx")],
-    deps: ["utils", "typography"],
+    files: [file("components/EmptyState.tsx"), file("components/EmptyStateView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "pressable",
@@ -749,15 +749,15 @@ const components = [
     description:
       "A placeholder the shape of content that is loading (a line of text, a rectangle, a circle), and the group that says \"Loading\" once for a region.",
     files: [file("components/Skeleton.tsx")],
-    deps: ["utils"],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "divider",
     title: "Divider",
     description:
-      "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default. Server-safe.",
+      "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default.",
     files: [file("components/Divider.tsx")],
-    deps: ["utils"],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "progress-indicator",

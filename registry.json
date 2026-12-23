@@ -690,6 +690,8 @@
       "description": "Filled, outlined and elevated cards with CardContent.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],
@@ -698,6 +700,11 @@
           "path": "components/Card.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/Card.tsx"
+        },
+        {
+          "path": "components/CardView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/CardView.tsx"
         }
       ],
       "meta": {
@@ -765,9 +772,11 @@
       "name": "tag",
       "type": "registry:ui",
       "title": "Tag",
-      "description": "Static label on a colour-role container (tonal / filled / outlined × neutral / primary / secondary / tertiary / error) — order numbers, plans, statuses. Server-safe.",
+      "description": "Static label on a colour-role container (tonal / filled / outlined × neutral / primary / secondary / tertiary / error) — order numbers, plans, statuses.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],
@@ -960,9 +969,11 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name. Server-safe.",
+      "description": "Material badge: a 6dp notification dot or a 16dp count on error (999+ at most), anchored on an icon's top trailing corner, and the words a host joins to its name.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -970,6 +981,11 @@
           "path": "components/Badge.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/Badge.tsx"
+        },
+        {
+          "path": "components/BadgeView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/BadgeView.tsx"
         }
       ],
       "meta": {
@@ -1008,6 +1024,8 @@
       "description": "Material list row with leading/trailing elements (use inside GridList).",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],
@@ -1060,6 +1078,8 @@
       "description": "Menu row with icons, supporting text and shortcut.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/typography",
         "@ds/license"
@@ -1069,6 +1089,11 @@
           "path": "components/MenuItem.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/MenuItem.tsx"
+        },
+        {
+          "path": "components/MenuItemView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/MenuItemView.tsx"
         }
       ],
       "meta": {
@@ -1108,9 +1133,11 @@
       "name": "dialog-content",
       "type": "registry:ui",
       "title": "Dialog content",
-      "description": "Icon, headline, supporting text and actions for a dialog (server-safe).",
+      "description": "Icon, headline, supporting text and actions for a dialog.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/typography",
         "@ds/button",
@@ -1121,6 +1148,11 @@
           "path": "components/DialogContent.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/DialogContent.tsx"
+        },
+        {
+          "path": "components/DialogContentView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/DialogContentView.tsx"
         }
       ],
       "meta": {
@@ -1433,9 +1465,11 @@
       "name": "top-app-bar",
       "type": "registry:ui",
       "title": "Top app bar",
-      "description": "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. Server-safe. No on-scroll collapse — documented in the doc comment.",
+      "description": "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. No on-scroll collapse — documented in the doc comment.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],
@@ -1603,6 +1637,8 @@
       "description": "Illustration, headline, supporting text and actions.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],
@@ -1611,6 +1647,11 @@
           "path": "components/EmptyState.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/EmptyState.tsx"
+        },
+        {
+          "path": "components/EmptyStateView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/EmptyStateView.tsx"
         }
       ],
       "meta": {
@@ -1651,6 +1692,8 @@
       "description": "A placeholder the shape of content that is loading (a line of text, a rectangle, a circle), and the group that says \"Loading\" once for a region.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -1670,9 +1713,11 @@
       "name": "divider",
       "type": "registry:ui",
       "title": "Divider",
-      "description": "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default. Server-safe.",
+      "description": "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [

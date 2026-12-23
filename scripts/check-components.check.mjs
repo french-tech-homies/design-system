@@ -15,6 +15,8 @@ import {
   CLOSE,
   OPEN,
   SENTENCE,
+  SERVER_SAFE,
+  checkClientFiles,
   checkComponents,
   checkMonoFace,
   readKit,
@@ -249,4 +251,68 @@ test("a style module or a primitive that reaches the mono token is refused", () 
     assert.equal(problems.length, 1, text);
     assert.ok(problems[0].startsWith(`${path}:`), problems[0]);
   }
+});
+
+/* ---- client files, and those that must not be ------------------------- */
+
+const CARD = "components/Card.tsx";
+const TYPOGRAPHY = "primitives/Typography.tsx";
+const DIRECTIVE = '"use client";\n\n';
+
+/** The check refuses the shipped sources with one of them changed, for that
+    file and that reason alone. */
+const refusesSource = (path, change, pattern) => {
+  assert.ok(path in kit.sources, `the fixture expects ${path}`);
+  const problems = checkClientFiles({
+    sources: { ...kit.sources, [path]: change(kit.sources[path]) },
+  });
+  assert.equal(problems.length, 1, problems.join("\n"));
+  assert.ok(problems[0].startsWith(path), problems[0]);
+  assert.match(problems[0], pattern);
+};
+
+test("the shipped kit: what reads a recipe is a client file, and the fronts are not", () => {
+  assert.deepEqual(checkClientFiles(kit), []);
+});
+
+test('a component that reads its recipe without "use client" is refused', () => {
+  refusesSource(TAG, (text) => swap(text, DIRECTIVE, ""), /does not open with/);
+});
+
+test("a server-safe file made a client file is refused", () => {
+  for (const path of [CARD, TYPOGRAPHY])
+    refusesSource(path, (text) => DIRECTIVE + text, /opens with "use client"/);
+});
+
+test("a server-safe file that calls a hook or imports a client module is refused", () => {
+  refusesSource(CARD, (text) => `${text}\nReact.useState(0);\n`, /calls useState/);
+  refusesSource(
+    CARD,
+    (text) => `import { Button } from "react-aria-components";\n${text}`,
+    /imports react-aria-components/,
+  );
+  refusesSource(CARD, (text) => `import { x } from "../motion";\n${text}`, /imports \.\.\/motion/);
+});
+
+test("a hook a comment names is not a call", () => {
+  const sources = { ...kit.sources, [CARD]: `// useState(0)\n/* useRef(1) */\n${kit.sources[CARD]}` };
+  assert.deepEqual(checkClientFiles({ sources }), []);
+});
+
+test("a server-safe file that is gone is refused", () => {
+  const sources = { ...kit.sources };
+  delete sources[CARD];
+  assert.match(checkClientFiles({ sources }).join("\n"), /components\/Card\.tsx is named server-safe/);
+});
+
+test("a View file is its front's component only where the front is named", () => {
+  for (const front of SERVER_SAFE.filter((p) => p.startsWith("components/")))
+    assert.ok(front.replace(".tsx", "View.tsx") in kit.components, `${front} has its client part`);
+  refuses(
+    changed((k) => {
+      k.components["components/TimelineView.tsx"] =
+        '"use client";\n\nexport function TimelineView() {}\n';
+    }),
+    /components\/TimelineView\.tsx neither cites/,
+  );
 });
