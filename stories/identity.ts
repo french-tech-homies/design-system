@@ -1,4 +1,5 @@
 import { expect, userEvent, waitFor } from "storybook/test";
+import { settled } from "./settled";
 
 /**
  * What the `<Name>Identity` stories share: a project's cut corner, and how
@@ -23,9 +24,11 @@ export function colorOf(el: Element, role: string) {
   return color;
 }
 
-/** `el` has the project's cut, corner and shape. */
+/** `el` has the project's cut, corner and shape, once what moves has ended: a
+ *  corner on its way to Material's still reads as the project's. */
 export async function expectCut(el: Element) {
-  await waitFor(() => expect(style(el).borderTopRightRadius).toBe("12px"));
+  await settled();
+  await expect(style(el).borderTopRightRadius).toBe("12px");
   await expect(style(el).borderBottomLeftRadius).toBe("12px");
   await expect(style(el).borderTopLeftRadius).toBe("0px");
   await expect(style(el).borderBottomRightRadius).toBe("0px");

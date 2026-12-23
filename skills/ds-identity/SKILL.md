@@ -441,6 +441,19 @@ twice, in this order:
      `isContained={false}` changes nothing; a transparent one needs
      `isDisabled: true` too, or it turns grey when disabled. Nothing warns of
      these.
+   - A connected `ButtonGroup` and a `SplitButton` draw their own corners,
+     whatever `Button`'s recipe says. Give each the same constant, or a cut
+     button goes back to Material's corners there:
+     `extendButtonGroupRecipe({ variants: { shape: { cut: { item: cut } } }, defaultVariants: { shape: "cut" } })`
+     and `extendSplitButtonRecipe({ variants: { shape: { cut: { leading: cut, trailing: cut } } }, defaultVariants: { shape: "cut" } })`.
+   - A FAB takes no default shape: its corners are `Button`'s shape `fab`
+     (`variants: { shape: { fab: cut } }`), which win over corners written in
+     a variant `fab`.
+   - A component with no axis is changed through `slots`: a class on a part
+     wins over the kit's of the same property and state. A class one of its
+     values sets wins over a slot's: change the value.
+   - `Checkbox`, `Radio` and `Switch` show the keyboard's focus as their
+     state layer, which takes the shape of the part `target`. Never hide it.
    - `field` draws the box of every field (text, number, phone, select, combo
      box, date and time). One field that differs is a rule of it:
      `{ component: "select", class: … }`, which wins over the shared value.
@@ -468,8 +481,6 @@ twice, in this order:
      `elevation: "medium"` and `"high"` where it answers them, or it has the
      one shadow its value gives. It may style the parts of the `CardContent`
      inside it.
-   - A part's class (`slots`) wins over the kit's of the same property, and
-     loses to one a value sets: change the value then.
    - A component whose axis is `selection` has the values `unselected` and
      `selected`: a `selected` of the project's says every part's colour.
    - For one part of a page, the component's own context
@@ -480,16 +491,30 @@ twice, in this order:
      an error in the console. Read the console after writing a recipe.
 
 The components that have a recipe, by the key `RecipesProvider` takes, beside
-`field` and the others of the fields (above), and `loadingIndicator` (below). Each is
-extended with `extend<Name>Recipe`, whose comment, in the component's file or
-in the `<Name>View.tsx` beside it, has an example and what its values may read;
-`base` is the root. Import it, and declare its names, from the component's own
-file.
+`field` and the others of the fields (above), and `loadingIndicator` (below).
+Each is extended with `extend<Name>Recipe`, whose comment, in the component's
+file or in the `<Name>View.tsx` beside it, has an example and what its values
+may read; `base` is the root. Import it, and declare its names, from the
+component's own file.
 
 | Key | File in `<kit>/components/` | Parts beside `base` | Axes |
 | :-- | :-- | :-- | :-- |
 | `button` | `Button.tsx` | `stateLayer`, `content`, `icon`, `label` | `variant`, `size`, `shape`, `color`, `press` |
 | `iconButton` | `IconButton.tsx` | `stateLayer`, `icon` | `variant`, `size`, `shape`, `press`, `container` |
+| `buttonGroup` | `ButtonGroup.tsx` | `item`, `button`, `iconButton` | `size`, `shape`, `press` |
+| `splitButton` | `SplitButton.tsx` | `leading`, `trailing`, `chevron` | `variant`, `size`, `shape` |
+| `segmentedButton` | `SegmentedButton.tsx` | `segment`, `stateLayer`, `content`, `icon`, `label` | `selection`, `press` |
+| `pressable` | `Pressable.tsx` | `stateLayer` | none |
+| `chip` | `Chip.tsx` | `row`, `stateLayer`, `label`, `icon`, `checkIcon`, `trailingIcon`, `action`, `remove`, `partLayer` | `variant` (no new name), `press` |
+| `chipGroup` | `Chip.tsx` | `label`, `row`, `strip`, `message` | none |
+| `link` | `Link.tsx` | none | `color`, `underline` |
+| `breadcrumbs` | `Breadcrumbs.tsx` | `item`, `link`, `separator` | none |
+| `checkbox` | `Checkbox.tsx` | `target`, `stateLayer`, `box`, `icon`, `field`, `error` | `selection` |
+| `checkboxGroup` | `Checkbox.tsx` | `label`, `supportingText`, `error` | none |
+| `radio` | `Radio.tsx` | `target`, `stateLayer`, `ring`, `dot` | `selection` |
+| `radioGroup` | `Radio.tsx` | `label`, `supportingText`, `error` | `orientation` |
+| `switch` | `Switch.tsx` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` |
+| `slider` | `Slider.tsx` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` |
 | `tag` | `Tag.tsx` | `label` | `variant`, `color` |
 | `card` | `Card.tsx` | `stateLayer`, `content`, `media`, `header`, `headline`, `supportingText`, `actions` | `variant` |
 | `badge` | `Badge.tsx` | `text` | `color` |

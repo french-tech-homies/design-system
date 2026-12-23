@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, forwardRef, useContext } from "react";
+import { createContext, forwardRef } from "react";
 import { bounceMotion, pressArea, pressMotion, useLeaving } from "../motion";
 import { configOf, extendRecipe, type RecipeExtension, sayUnknownNames } from "../recipe";
 import { useRecipe } from "../recipes-provider";
@@ -17,12 +17,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import { type IconComponent } from "../icons";
-import {
-  ButtonGroupContext,
-  type ButtonSize,
-  connectedItemStyles,
-  standardPressedIconButtonStyles,
-} from "./ButtonGroup";
+import { type ButtonSize, useButtonGroup } from "./ButtonGroup";
 import { Badge, badgeAccessibleText, type BadgeValue, hasBadge } from "./Badge";
 
 /**
@@ -528,22 +523,16 @@ function useIconButtonStyles({ variant: variantProp, size: sizeProp, shape, isCo
     size: IconButtonSize;
     shape: IconButtonShape;
   };
-  const group = useContext(ButtonGroupContext);
+  const group = useButtonGroup();
   const variant = variantProp ?? defaults.variant;
   const size = sizeProp ?? group?.size ?? defaults.size;
   // A connected group gives the corners; a standard one widens the button
   // that is pressed instead of dipping it.
-  const isConnected = group?.variant === "connected";
-  const widens = group?.variant === "standard";
-  const recipeShape = isConnected ? "none" : shape;
+  const recipeShape = group?.givesCorners ? "none" : shape;
   sayUnknownNames("IconButton", recipe, { variant, size, shape: recipeShape });
   return {
     size,
-    layout: isConnected
-      ? connectedItemStyles[size]
-      : widens
-        ? standardPressedIconButtonStyles[size]
-        : "",
+    layout: group?.classes("iconButton", size) ?? "",
     dataProps: {
       "data-slot": "icon-button",
       "data-variant": variant,
@@ -555,7 +544,7 @@ function useIconButtonStyles({ variant: variantProp, size: sizeProp, shape, isCo
         variant,
         size,
         shape: recipeShape,
-        press: widens ? "none" : undefined,
+        press: group?.takesPress ? "none" : undefined,
         container: isContained === undefined ? undefined : isContained ? "drawn" : "none",
         selection,
         isDisabled,

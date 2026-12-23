@@ -399,7 +399,9 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   `className` on the component, a class on one of its
   named parts through `classNames` (on a component whose doc comment lists
   its parts: `Tooltip`, `Card`, `Carousel` and `CarouselItem`, `Table`'s
-  `Column` and `Cell`, `IconButton`, the fields, `ImageField`, the search,
+  `Column` and `Cell`, `IconButton`, `Chip` and `ChipGroup`, `SplitButton`,
+  `Segment`, `Pressable`, `Breadcrumb`, `Checkbox`, `Radio`, their groups,
+  `Switch`, `Slider`, the fields, `ImageField`, the search,
   `Tag`, `Badge`, `EmptyState`, `ListItem`, `MenuItem`, `DialogContent`,
   `TopAppBar`;
   a part's name is a prop, and a release that renames one lists it as a

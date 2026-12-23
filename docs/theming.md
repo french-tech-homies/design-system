@@ -73,9 +73,9 @@ spec gives `primary`) until its own fix card.
 A token changes a value. A **recipe** changes what a name means: it is the
 table of classes a component is drawn from, by part and by prop. A component
 that has one exports it (`buttonRecipe`, Material's; the table below lists
-them) and is drawn with the project's where `RecipesProvider` gives
-one, so a project changes the look without copying a component or editing a
-kit file:
+them, and "The fields" the fields') and is drawn with the project's where
+`RecipesProvider` gives one, so a project changes the look without copying a
+component or editing a kit file:
 
 ```tsx
 // kit.d.ts: the project's names, said to TypeScript once
@@ -183,22 +183,65 @@ layout renders `<Identity>`.
   and the state layer follow a shape made of `border-radius` and
   `corner-shape` (Chromium, and listed for Safari 27.3; elsewhere a bevel is
   drawn rounded). A shape that needs `clip-path` is not this seam's.
-- **A button in a connected or split group keeps the group's corners**, and
-  one in a standard group widens under a press instead of dipping.
+- **A connected group and a split button draw their own recipe's corners**,
+  whatever `Button`'s and `IconButton`'s say: Material's depend on the place in
+  the row. A project that wants its shape there gives it to each:
+
+  ```tsx
+  const buttonGroup = extendButtonGroupRecipe({
+    variants: { shape: { cut: { item: cut } } },
+    defaultVariants: { shape: "cut" },
+  });
+  const splitButton = extendSplitButtonRecipe({
+    variants: { shape: { cut: { leading: cut, trailing: cut } } },
+    defaultVariants: { shape: "cut" },
+  });
+  ```
+
+  A button in a standard group widens under a press instead of dipping: the
+  group's `press`, `widen` or `none`, and with `none` the button's own dip is
+  back. A default `size` of the group's sets its space alone; one given as a
+  prop reaches its buttons.
+- **A FAB's corners are `Button`'s shape `fab`**, which a default shape does
+  not change: `variants: { shape: { fab: cut } }` gives it to the FAB and the
+  extended FAB.
+- **A component with no axis is changed through its parts**, by `slots`. A
+  class added to a part wins over the kit's of the same property and state, so
+  a state's effect is left out by the class that undoes it
+  (`stateLayer: "group-hover/pressable:opacity-0"`). A class a value sets wins
+  over a slot's: change the value.
+- **`Checkbox`, `Radio` and `Switch` show the keyboard's focus as their state
+  layer**, not as a ring. The layer takes the shape of the part `target`:
+  shape that one.
 
 #### The components that have a recipe
 
 Each is given to `RecipesProvider` by its key, and extended with
-`extend<Name>Recipe`, from the component's file. `base` is the root. What only
-a rule may name (`isDisabled`, …) is in the comment on each
-`extend<Name>Recipe`. The fields share one, `field`, and have more beside it: "The
-fields", below. `loadingIndicator` has shapes in place of parts and axes: after
-the table.
+`extend<Name>Recipe`, from the component's file (`ChipGroup`'s from
+`Chip.tsx`, the groups of `Checkbox` and `Radio` from theirs). `base` is the
+root. What only a rule may name (`isDisabled`, …) is in the comment on each
+`extend<Name>Recipe`'s type. The fields' are in "The fields", below, and
+`loadingIndicator`, which has shapes in place of parts and axes, is after the
+table.
 
 | Key | Parts beside `base` | Axes (**default**) |
 | --- | --- | --- |
-| `button` | `stateLayer`, `content`, `icon`, `label` | `variant` (**filled**), `size` (**small**), `shape` (**round**), `color` (**primary**), `press` (**dip**) |
+| `button` | `stateLayer`, `content`, `icon`, `label` | `variant` (**filled**), `size` (**small**), `shape` (**round**, `square`; `fab` for a FAB), `color` (**primary**), `press` (**dip**) |
 | `iconButton` | `stateLayer`, `icon` | `variant` (**filled**), `size` (**small**), `shape` (**round**), `press` (**dip**), `container` |
+| `buttonGroup` | `item`, `button`, `iconButton` | `size` (**small**), `shape` (**round**), `press` (**widen**) |
+| `splitButton` | `leading`, `trailing`, `chevron` | `variant` (**filled**), `size` (**small**), `shape` (**round**) |
+| `segmentedButton` | `segment`, `stateLayer`, `content`, `icon`, `label` | `selection`, `press` (**dip**) |
+| `pressable` | `stateLayer` | none |
+| `chip` | `row`, `stateLayer`, `label`, `icon`, `checkIcon`, `trailingIcon`, `action`, `remove`, `partLayer` | `variant` (its three names alone), `press` (**dip**) |
+| `chipGroup` (a `ChipSet` takes its `row`) | `label`, `row`, `strip`, `message` | none |
+| `link` | none | `color` (**primary**), `underline` (**always**) |
+| `breadcrumbs` | `item`, `link`, `separator` | none |
+| `checkbox` | `target`, `stateLayer`, `box`, `icon`, `field`, `error` | `selection` |
+| `checkboxGroup` | `label`, `supportingText`, `error` | none |
+| `radio` | `target`, `stateLayer`, `ring`, `dot` | `selection` |
+| `radioGroup` | `label`, `supportingText`, `error` | `orientation` (**vertical**) |
+| `switch` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` (**end**) |
+| `slider` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` (`active`, `inactive`) |
 | `tag` | `label` | `variant` (**tonal**), `color` (**secondary**) |
 | `card` (its `CardContent` too) | `stateLayer`, `content`, `media`, `header`, `headline`, `supportingText`, `actions` | `variant` (**filled**) |
 | `badge` | `text` | `color` (**error**) |
@@ -210,9 +253,15 @@ the table.
 | `dialogContent` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
 | `topAppBar` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (**small**; its four names alone) |
 
-`selection` is `unselected` or `selected`. A component is changed through its
-parts too, by `slots`: a class added to a part wins over the kit's of the same
-property, and loses to one a value sets.
+`selection` is `unselected` or `selected`, each a whole look: in `checkbox`,
+`radio` and `switch` its disabled and invalid colours are part of the value.
+It names no part drawn once for both: not `base` in `segmentedButton`, nor
+`field` and `error` in `checkbox`. Nor does the slider's `track`, which colours
+`segment` and `stop` alone. A button group's `variant` is not replaced: a rule
+names it (`{ variant: "connected", class: { base: "gap-1" } }`).
+
+A FAB's corners are the shape `fab`, and win over corners written in a variant
+`fab` of the project's.
 
 **A tag's colour is one entry**, which works in every variant: it sets the
 measures the variants read. The two of the outline may be left out.
@@ -238,10 +287,12 @@ const tag = extendTagRecipe({
 <Tag color="waiting" variant="outlined">Waiting</Tag>
 ```
 
-These ten are drawn by the browser too, as the buttons are, so that the
-provider reaches them: 29.0 KB more script, gzipped, on a page with nothing
-else that runs there, and 2.6 KB beside a kit `Button`. A server page draws
-them as before (`docs/design-decisions.md`, "Server components").
+`Tag`, `Card`, `Badge`, `Divider`, `EmptyState`, `Skeleton`, `ListItem`,
+`MenuItem`, `DialogContent` and `TopAppBar` are drawn by the browser too, as
+the buttons are, so that the provider reaches them: 29.0 KB more script,
+gzipped, on a page with nothing else that runs there, and 2.6 KB beside a kit
+`Button`. A server page draws them as before (`docs/design-decisions.md`,
+"Server components").
 
 **The loading indicator's recipe is data**, not classes: which of Material's
 seven shapes it draws, and in which order.
