@@ -1060,6 +1060,8 @@
       "description": "Menu row with icons, supporting text and shortcut.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/typography",
         "@ds/license"
@@ -1069,6 +1071,11 @@
           "path": "components/MenuItem.tsx",
           "type": "registry:ui",
           "target": "@ui/ds/components/MenuItem.tsx"
+        },
+        {
+          "path": "components/MenuItemView.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/MenuItemView.tsx"
         }
       ],
       "meta": {

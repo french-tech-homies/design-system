@@ -154,8 +154,12 @@
       "loose": "6df2daaf190ebfa838cb8049865debb8d83d8d35eee54a659f89f139331a1cd7"
     },
     "components/MenuItem.tsx": {
-      "exact": "dfec6aa906e6633c189fed8a6cdeeb0e9fd1a02c76362a715212109e3fd23dd2",
-      "loose": "12dd167ba5d7eaa99a456bad8b4b1721279d45bbae854880a5b87f25e0171385"
+      "exact": "43557367c23b4690338ec3e43f98f9b5d9f8211d063d757e668c5705918765f1",
+      "loose": "8742b4ea3e235cee77fb04ef2f4ac76a7d6ba6faac41709ce87cfdea10f351b1"
+    },
+    "components/MenuItemView.tsx": {
+      "exact": "212db7f367d25ffb195a303074db1e28fec0035c42381db4d76172e75018235b",
+      "loose": "53b3b32ccfa70221cbe9e170162c50a658f57ad61ef61c314a4edaeca1ce6906"
     },
     "components/Meter.tsx": {
       "exact": "78dd0a448aa80da1d20d29d6d5de42428057c183dc857f253c63b2b43e789b66",

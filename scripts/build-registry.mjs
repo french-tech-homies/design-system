@@ -556,8 +556,8 @@ const components = [
     name: "menu-item",
     title: "Menu item",
     description: "Menu row with icons, supporting text and shortcut.",
-    files: [file("components/MenuItem.tsx")],
-    deps: ["utils", "icons", "typography"],
+    files: [file("components/MenuItem.tsx"), file("components/MenuItemView.tsx")],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "typography"],
   }),
   item({
     name: "menu",

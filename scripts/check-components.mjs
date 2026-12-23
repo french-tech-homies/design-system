@@ -73,6 +73,7 @@ export const SERVER_SAFE = [
   `${COMPONENTS}/Badge.tsx`,
   `${COMPONENTS}/Card.tsx`,
   `${COMPONENTS}/EmptyState.tsx`,
+  `${COMPONENTS}/MenuItem.tsx`,
   "primitives/StateLayer.tsx",
   "primitives/Typography.tsx",
 ];
