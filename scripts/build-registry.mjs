@@ -316,7 +316,7 @@ const components = [
     type: "registry:lib",
     title: "Overlay and press motion",
     description:
-      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a bottom sheet and a modal navigation drawer follow a swipe; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
+      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a bottom sheet and a modal navigation drawer follow a swipe; a closed snackbar and a cleared badge animate out; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
     files: [file("motion.ts", "registry:lib")],
   }),
   item({
@@ -618,7 +618,7 @@ const components = [
       "Material primary and secondary tabs on React Aria Tabs: 48dp rows (64dp with a stacked icon), the 1dp divider, a 3dp rounded indicator that hugs its label for primary and a 2dp full-width one for secondary, fixed or scrollable.",
     files: [file("components/Tabs.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props", "typography", "badge"],
+    deps: ["utils", "motion", "icons", "render-props", "typography", "badge"],
   }),
   item({
     name: "snackbar",
@@ -636,7 +636,7 @@ const components = [
       "Material navigation bar: a <nav> of three to five destinations as React Aria links or buttons, with aria-current on the active one and a pill indicator behind its icon.",
     files: [file("components/BottomNavigation.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "state-layer", "typography", "badge"],
+    deps: ["utils", "motion", "icons", "state-layer", "typography", "badge"],
   }),
   item({
     name: "top-app-bar",
@@ -671,7 +671,7 @@ const components = [
       "The vertical destination list of a medium or expanded window, in both spec states: collapsed at 96dp with vertical items and a 56x32 pill indicator, expanded at 220dp with horizontal items in a full-width pill. A <nav> of links or buttons, not a tab set.",
     files: [file("components/NavigationRail.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "state-layer", "typography", "bottom-navigation"],
+    deps: ["utils", "motion", "icons", "state-layer", "typography", "bottom-navigation"],
   }),
   item({
     name: "navigation-drawer",

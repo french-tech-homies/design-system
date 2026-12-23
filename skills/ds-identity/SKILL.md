@@ -97,7 +97,8 @@ matter and one CSS block.
   hairline, `none`), state layer opacities, easings, durations, and
   `--md3-dark-mode: class` or `system`, and the component tokens a departure
   points at another role (below). `medium-2` times a dialog, a sheet, a drawer
-  and a search view as they open, `short-4` as they close; `short-4` times a
+  and a search view as they open, and a snackbar as it rises, `short-4` all of
+  them and a cleared badge as they leave; `short-4` times a
   pop-up (a menu, a select's options, a preview card) as it opens, `short-3`
   as it closes; `medium-1` times the tabs' indicator, `short-2` a press and a
   tab's old content as it leaves, then `short-4` the new one; `medium-3` times

@@ -16,7 +16,7 @@ import {
   type NavigationItem,
 } from "./BottomNavigation";
 import { Divider } from "./Divider";
-import { scrimMotion, slideMotion, useSwipe } from "../motion";
+import { scrimMotion, slideMotion, useLeaving, useSwipe } from "../motion";
 import StateLayer from "../primitives/StateLayer";
 import { Label, Title } from "../primitives/Typography";
 import { cn, focusRing, tv } from "../utils";
@@ -40,7 +40,11 @@ const styles = tv({
     // Start-aligned, as the spec draws it: a `<button>` centres its text.
     label: "min-w-0 flex-1 truncate text-start transition-colors motion-reduce:transition-none duration-short-4",
     // The badge label text (anatomy element 5).
-    trailing: "shrink-0 transition-colors motion-reduce:transition-none duration-short-4",
+    trailing: [
+      "shrink-0 transition-colors motion-reduce:transition-none duration-short-4",
+      // Text only fades: scaled, it would be squeezed.
+      "motion-safe:data-exiting:transition-opacity motion-safe:data-exiting:duration-short-4 motion-safe:data-exiting:ease-emphasized-accelerate motion-safe:data-exiting:opacity-0",
+    ],
   },
   variants: {
     variant: {
@@ -161,7 +165,8 @@ export type NavigationDrawerProps = {
  * shows its `badgeLabel` as that text; without one it falls back to the small
  * `Badge` dot, so that an unread mark is never drawn as nothing. A
  * destination's `badgeColor` colours that dot only: the text is the drawer's
- * own label, not a filled badge.
+ * own label, not a filled badge. A count that is cleared fades away, and the
+ * dot shrinks as it fades.
  *
  * Deviations: no bottom-anchored drawer
  * (`…bottom.container.shape` describes a compact-window variant the kit's
@@ -318,11 +323,11 @@ function Destination({
   const name = destinationName(item);
   // The text the row shows for its badge: the count, or `badgeLabel` for a
   // `true` badge. A `true` badge without one is the small dot.
-  const badgeText = !hasBadge(item.badge)
-    ? undefined
-    : item.badge === true
-      ? item.badgeLabel
-      : badgeAccessibleText(item.badge, undefined, BADGE_MAX);
+  const { shown, leaving } = useLeaving(hasBadge(item.badge) ? item : undefined);
+  const badgeText =
+    shown?.badge === true
+      ? shown.badgeLabel
+      : badgeAccessibleText(shown?.badge, undefined, BADGE_MAX);
 
   const content = ({
     isHovered,
@@ -344,6 +349,7 @@ function Destination({
         // Already in the name, after a comma: hidden here so it is not read
         // twice.
         <Label
+          {...leaving}
           component="span"
           size="large"
           aria-hidden="true"
@@ -352,8 +358,8 @@ function Destination({
         >
           {badgeText}
         </Label>
-      ) : hasBadge(item.badge) ? (
-        <Badge value={true} color={item.badgeColor} />
+      ) : shown ? (
+        <Badge {...leaving} value={true} color={shown.badgeColor} />
       ) : null}
     </>
   );

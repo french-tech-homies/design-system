@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bell, Inbox, Mail, MessageSquare, Users, Video } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 import { expect, within } from "storybook/test";
 
 import { Badge, type BadgeColor } from "@french-tech-homies/design-system/components/Badge";
 import { BottomNavigation } from "@french-tech-homies/design-system/components/BottomNavigation";
+import Button from "@french-tech-homies/design-system/components/Button";
 import IconButton from "@french-tech-homies/design-system/components/IconButton";
 import { NavigationDrawer } from "@french-tech-homies/design-system/components/NavigationDrawer";
 import { NavigationRail } from "@french-tech-homies/design-system/components/NavigationRail";
@@ -177,6 +178,57 @@ export const OnIconButton: Story = {
       <IconButton variant="tonal" icon={Inbox} aria-label="Inbox" badge={1200} />
     </div>
   ),
+};
+
+function MailApp() {
+  const [isRead, setIsRead] = useState(false);
+  const badge = isRead ? undefined : 3;
+  const dot = isRead ? undefined : (true as const);
+  const items = [
+    { id: "mail", label: "Mail", icon: Mail, badge },
+    { id: "chat", label: "Chat", icon: MessageSquare, badge: dot },
+    { id: "meet", label: "Meet", icon: Video },
+  ];
+  return (
+    <div className="flex w-[600px] flex-col items-start gap-6">
+      <div className="flex items-center gap-4">
+        <Button onPress={() => setIsRead(!isRead)}>
+          {isRead ? "Bring them back" : "Mark all read"}
+        </Button>
+        <IconButton variant="standard" icon={Mail} aria-label="Mail" badge={badge} />
+        <IconButton variant="standard" icon={Bell} aria-label="Alerts" badge={dot} />
+      </div>
+      <Tabs className="w-full">
+        <TabList aria-label="Folders">
+          <Tab id="mail" icon={Mail} badge={badge}>
+            Mail
+          </Tab>
+          <Tab id="chat" icon={MessageSquare} iconPosition="start" badge={badge}>
+            Chat
+          </Tab>
+        </TabList>
+        <TabPanel id="mail" className="sr-only">Mail</TabPanel>
+        <TabPanel id="chat" className="sr-only">Chat</TabPanel>
+      </Tabs>
+      <div className="flex h-[260px] w-full gap-6">
+        <NavigationRail items={items} defaultSelectedKey="mail" aria-label="Rail" />
+        <NavigationDrawer items={items} defaultSelectedKey="mail" aria-label="Drawer" />
+      </div>
+      <BottomNavigation
+        items={items}
+        defaultSelectedKey="mail"
+        aria-label="Bar"
+        className="w-full"
+      />
+    </div>
+  );
+}
+
+/** What is read loses its badge: it shrinks and fades away with its last
+    count, on every host; the drawer's count, which is text, only fades. One
+    that comes back is drawn at once, even over one that is leaving. */
+export const Cleared: Story = {
+  render: () => <MailApp />,
 };
 
 /** Right to left: the badge moves to the icon's other corner, as the

@@ -325,7 +325,7 @@
       "name": "motion",
       "type": "registry:lib",
       "title": "Overlay and press motion",
-      "description": "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a bottom sheet and a modal navigation drawer follow a swipe; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
+      "description": "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a bottom sheet and a modal navigation drawer follow a swipe; a closed snackbar and a cleared badge animate out; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
       "registryDependencies": [
         "@ds/license"
       ],
@@ -1257,6 +1257,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/typography",
@@ -1314,6 +1315,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/state-layer",
         "@ds/typography",
@@ -1420,6 +1422,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/state-layer",
         "@ds/typography",

@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useContext } from "react";
-import { pressArea, pressMotion } from "../motion";
+import { pressArea, pressMotion, useLeaving } from "../motion";
 import { focusRing, tv } from "../utils";
 import type React from "react";
 import {
@@ -22,7 +22,7 @@ import {
   connectedItemStyles,
   standardPressedIconButtonStyles,
 } from "./ButtonGroup";
-import { Badge, badgeAccessibleText, type BadgeValue } from "./Badge";
+import { Badge, badgeAccessibleText, type BadgeValue, hasBadge } from "./Badge";
 
 const styles = tv({
   slots: {
@@ -281,7 +281,7 @@ type IconButtonProps = StandardIconButtonProps | ToggleIconButtonProps;
  * corner, and its words follow the label in the button's name ("Notifications,
  * 3"; "Notifications, New notification" for `badge` true), as Material's
  * badges page asks. Material suggests the small badge where room is tight, as
- * in an app bar.
+ * in an app bar. A badge that is cleared shrinks and fades away.
  *
  * Parts, each with its `data-slot` and its key in `classNames`: `icon`
  * (`icon-button-icon`). The root is `data-slot="icon-button"` with
@@ -382,6 +382,7 @@ function IconButtonContent({
   isDisabled,
 }: IconButtonContentProps) {
   const { icon } = styles({ variant, size, isContained, selection, isDisabled });
+  const { shown, leaving } = useLeaving(hasBadge(badge) ? badge : undefined);
   return (
     <>
       {/* The root does not clip, so that the target may reach beyond it: the
@@ -399,7 +400,9 @@ function IconButtonContent({
       />
       <span data-slot="icon-button-icon" className={icon({ className })}>
         <Icon size={iconSizes[size]} />
-        {badge !== undefined ? <Badge value={badge} anchored /> : null}
+        {shown !== undefined ? (
+          <Badge {...leaving} value={shown} anchored />
+        ) : null}
       </span>
     </>
   );

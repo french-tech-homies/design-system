@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
@@ -18,14 +19,16 @@ import {
  * dips while it is pressed. The rule every part follows is `DESIGN.md`,
  * "Motion".
  *
+ * What leaves animates out too: a closed snackbar and a cleared badge.
+ *
  * It is all CSS transitions, an overlay's on React Aria's `data-entering` and
  * `data-exiting`, which also keep it mounted until its exit has played. Every
  * class of an overlay is under `motion-safe:`, the start states included, so
  * that reduced motion draws each overlay at once and removes it at once.
  *
  * What this file holds, in order: which control opened a dialog, the layer
- * and the measures of the morph, the classes the overlays share, the
- * press's, and the swipe.
+ * and the measures of the morph, what stays on the page until it has left, the
+ * classes the overlays share, the press's, and the swipe.
  */
 
 const classes = (...parts: string[]) => parts.join(" ");
@@ -262,6 +265,59 @@ export function MorphLayer({
   });
 }
 
+/* ---- what stays until it has left -------------------------------------- */
+
+/** Settles once the transitions `el` has just started are over, or undefined
+    where it started none: under reduced motion, where it is not drawn, and in
+    a jsdom, which has no `getAnimations`. What leaves is then gone at once. */
+export function transitionsEnd(el: Element | null) {
+  const running = (el?.getAnimations?.() ?? []).filter(
+    // A project's own endless animation would hold it for ever.
+    (animation) => "transitionProperty" in animation,
+  );
+  if (!running.length) return undefined;
+  // Each promise is taken now: read after a cancel, `finished` is a new one,
+  // which never settles.
+  return Promise.allSettled(running.map((animation) => animation.finished));
+}
+
+/**
+ * Keeps the last value of something its host still draws while it leaves: a
+ * cleared badge. `shown` is `now`, or the last value until the element's exit
+ * has played, then undefined. Give the element `leaving`, its ref and its
+ * `data-exiting`, and its exit classes under `motion-safe:data-exiting:`, the
+ * transition included, so that one that comes back is whole at once.
+ *
+ *   const { shown, leaving } = useLeaving(hasBadge(badge) ? badge : undefined);
+ *   {shown !== undefined ? <Badge {...leaving} value={shown} /> : null}
+ *
+ * `now` is a primitive or a prop handed on as it came, never an object built
+ * in the same render: it would differ at each and never settle. Call it in
+ * the component that draws the element, not in one React Aria reads its
+ * collection from.
+ */
+export function useLeaving<T>(now: T | undefined) {
+  const [last, setLast] = useState(now);
+  if (now !== undefined && !Object.is(now, last)) setLast(now);
+  const isLeaving = now === undefined && last !== undefined;
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    if (!isLeaving) return;
+    // Where a value came back meanwhile this takes nothing away: the render
+    // above keeps it again.
+    const drop = () => setLast(undefined);
+    const end = transitionsEnd(ref.current);
+    if (end) void end.then(drop);
+    else drop();
+  }, [isLeaving]);
+
+  return {
+    shown: now ?? last,
+    leaving: { ref, "data-exiting": isLeaving || undefined },
+  };
+}
+
 /* ---- the classes ------------------------------------------------------- */
 
 /** `medium-2` in and `short-4` out, for what React Aria marks. Nothing
@@ -370,11 +426,14 @@ const morphLayer = classes(
   "motion-safe:group-data-exiting/morph:before:[transition:opacity_calc(var(--md3-duration-short-4)*0.25)_linear_calc(var(--md3-duration-short-4)*0.75)]",
 );
 
-/** A snackbar rises 8 px into place. React Aria's Toast has no entering
-    state, so its start is CSS's own (`@starting-style`). */
+/** A snackbar rises 8 px into place and drops 8 px as it fades out. React
+    Aria's Toast has neither state: its start is CSS's own (`@starting-style`),
+    and what leaves is a copy that `Snackbar.tsx` marks `data-exiting`. */
 export const snackbarMotion = classes(
   "motion-safe:transition-[opacity,translate] motion-safe:duration-medium-2 motion-safe:ease-emphasized-decelerate",
   "motion-safe:starting:opacity-0 motion-safe:starting:translate-y-2",
+  "motion-safe:data-exiting:duration-short-4 motion-safe:data-exiting:ease-emphasized-accelerate",
+  "motion-safe:data-exiting:opacity-0 motion-safe:data-exiting:translate-y-2",
 );
 
 /** A tooltip comes 8 px from its trigger. The side is the one React Aria
