@@ -153,9 +153,10 @@ stopped every transition would otherwise pass every story.
 - **What is not read**: a part no story leaves on the page, and a transition
   written under a hover alone.
 - **What a dialog's, a pop-up's, the tabs', the calendar's, a press's, a
-  leaving snackbar's and a leaving badge's frames are** is asked by the tests
-  of `MD3/Interactions/Motion`, which hold the first and the last. A press at
-  the edge of each kind of control is read there half-way
+  leaving snackbar's, a leaving badge's, a FAB menu's and the navigation
+  indicator's frames are** is asked by the tests of `MD3/Interactions/Motion`,
+  which hold the first and the last, and the furthest of what bounces. A press
+  at the edge of each kind of control is read there half-way
   too. A rail's as it expands, collapses and turns back are asked by
   `MD3/Interactions/Rail motion`, which holds each part to the width's progress.
 - **What Motion moves is not read there.** It writes one inline style after
