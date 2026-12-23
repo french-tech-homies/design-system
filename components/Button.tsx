@@ -16,13 +16,7 @@ import { configOf, extendRecipe, type RecipeExtension, sayOnce, sayUnknownNames 
 import { useRecipe } from "../recipes-provider";
 import { announce, focusRing, tv } from "../utils";
 import { type IconComponent, SpinnerIcon } from "../icons";
-import {
-  ButtonGroupContext,
-  type ButtonSize,
-  connectedItemStyles,
-  splitItemStyles,
-  standardPressedButtonStyles,
-} from "./ButtonGroup";
+import { type ButtonSize, useButtonGroup } from "./ButtonGroup";
 
 /**
  * Material's button, as a recipe: its parts (`slots`), and on each axis
@@ -73,7 +67,7 @@ export const buttonRecipe = tv({
         stateLayer: "bg-on-secondary-container",
       },
       fab: {
-        base: "bg-primary text-on-primary shadow-elevation-3 rounded-shape-full hover:shadow-elevation-4",
+        base: "bg-primary text-on-primary shadow-elevation-3 hover:shadow-elevation-4",
         stateLayer: "bg-on-primary",
       },
     },
@@ -116,6 +110,11 @@ export const buttonRecipe = tv({
       true: {},
       false: {},
     },
+    // A FAB with a label.
+    isExtended: {
+      true: {},
+      false: {},
+    },
     // Colour role the button is drawn in. `error` is the kit's destructive
     // button: MD3 has none, so it is the same anatomy on the error pair
     // (filled = error / on-error, tonal = error-container, outlined and
@@ -129,13 +128,15 @@ export const buttonRecipe = tv({
     // `.pressed.container.shape`, `.selected.container.shape.*`). A pressed
     // button squares a little, a selected round one turns square and a
     // selected square one turns round. The morph is part of the shape: a
-    // shape that names no pressed corners does not move. `none` is a button
-    // whose corners are its group's, a FAB's or drawn for it alone.
+    // shape that names no pressed corners does not move. `fab` is every
+    // FAB's, whatever the default. `none` is a button whose corners are its
+    // group's or drawn for it alone.
     shape: {
       round:
         "rounded-(--button-corner-full) data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-(--button-corner-square)",
       square:
         "rounded-(--button-corner-square) data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-(--button-corner-full)",
+      fab: "rounded-shape-full",
       none: {},
     },
     // What a press does to the whole button. `dip` is the kit's 97 %
@@ -217,6 +218,18 @@ export const buttonRecipe = tv({
     { variant: "fab", size: "small", class: { base: "w-10 h-10 p-0" } },
     { variant: "fab", size: "medium", class: { base: "w-14 h-14 p-0" } },
     { variant: "fab", size: "large", class: { base: "w-24 h-24 p-0" } },
+    // The extended FAB: as wide as its label, on the large corner.
+    { shape: "fab", isExtended: true, class: { base: "rounded-shape-large" } },
+    // Keyed by the state alone, which only a FAB has: a project's own `fab`
+    // variant keeps this layout.
+    {
+      isExtended: true,
+      class: {
+        base: "w-auto h-auto min-h-14 px-4 py-2",
+        content: "gap-2",
+        label: "text-label-large font-label-large",
+      },
+    },
     // Disabled (`md.comp.button.disabled.*`): content `on-surface` at 38 %,
     // a drawn container `on-surface` at 10 %, an outline at 12 %, no
     // elevation.
@@ -238,6 +251,7 @@ export const buttonRecipe = tv({
     size: "small",
     selection: "none",
     isDisabled: false,
+    isExtended: false,
     color: "primary",
     shape: "round",
     press: "dip",
@@ -253,7 +267,7 @@ export type ButtonRecipeExtension = RecipeExtension<
   "base" | "stateLayer" | "content" | "icon" | "label",
   {
     variant: keyof ButtonVariants | "fab";
-    shape: keyof ButtonShapes | "none";
+    shape: keyof ButtonShapes | "fab" | "none";
     size: ButtonSize;
     color: ButtonColor;
     press: ButtonPress;
@@ -261,6 +275,7 @@ export type ButtonRecipeExtension = RecipeExtension<
   {
     selection?: ButtonSelection | ButtonSelection[];
     isDisabled?: boolean;
+    isExtended?: boolean;
   },
   {
     variant: keyof ButtonVariants;
@@ -314,6 +329,12 @@ declare module "../recipes-provider" {
  * unselected toggle's colours included. A button that asks a colour its
  * variant has no rule for says so in the console, as a name the recipe does
  * not have does.
+ *
+ * A FAB's corners are the shape `fab`, which no button asks for by name and no
+ * default changes: a project gives its own (`variants: { shape: { fab: cut } }`)
+ * to the FAB and to the extended FAB at once, or tells the two apart with a
+ * rule (`{ shape: "fab", isExtended: true, class }`). Corners written in a
+ * project's variant `fab` lose to that shape.
  *
  * A size of the project's own (`variants.size.small`) keeps the size's
  * corner measures and 48dp target, which are rules of the recipe.
@@ -461,7 +482,7 @@ type BaseButtonProps = {
    * named in its recipe (`extendButtonRecipe`), or one drawn for this button
    * alone (`defineButtonShape`). Left out, it is the recipe's default:
    * `round` in Material's. A FAB keeps its own corners, and a button of a
-   * connected or split group its group's.
+   * connected group its group's (`extendButtonGroupRecipe`).
    */
   shape?: ButtonShape;
   color?: ButtonColor;
@@ -545,7 +566,8 @@ type ButtonComponent = {
  * project adds its own shapes and variants, changes a default or a pressed
  * shape, and turns the dip off, with `extendButtonRecipe` and
  * `RecipesProvider` (`docs/theming.md`, "A component's recipe").
- * `variant="fab"` is the FAB, and with children the extended FAB.
+ * `variant="fab"` is the FAB, and with children the extended FAB; its corners
+ * are the recipe's shape `fab`.
  * `color="error"` is the destructive button (see the styles).
  *
  * | `size` | height | side padding | icon | icon–label | label | outline |
@@ -612,38 +634,34 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
 Button.displayName = "Button";
 
-/** The size, shape and press a button draws with, by its group: a FAB and a
- *  button of a connected or split group keep their own corners, and a
- *  standard group widens the button that is pressed instead of dipping it. */
+/** The size, shape and press a button draws with, by its group: a FAB is in
+ *  none, a connected group gives its buttons their corners, and a standard
+ *  one widens the button that is pressed instead of dipping it. */
 function useButtonLayout(
   recipe: ButtonRecipe,
   variant: string,
   sizeProp: ButtonSize | undefined,
   shape: ButtonShape | undefined,
 ) {
-  const group = React.useContext(ButtonGroupContext);
   const isFab = variant === "fab";
-  const size = sizeProp ?? (isFab ? "medium" : group?.size ?? (defaultsOf(recipe).size as ButtonSize));
-  const widens = group?.variant === "standard" && !isFab;
-  const corners = isFab
-    ? ""
-    : group?.variant === "connected"
-      ? connectedItemStyles[size]
-      : group?.variant === "split"
-        ? splitItemStyles[size]
-        : `${typeof shape === "object" ? shape.corners : ""} ${
-          widens ? standardPressedButtonStyles[size] : ""
-        }`;
+  const inGroup = useButtonGroup();
+  const group = isFab ? null : inGroup;
+  const size =
+    sizeProp ?? (isFab ? "medium" : (group?.size ?? (defaultsOf(recipe).size as ButtonSize)));
+  const isCustom = typeof shape === "object";
+  // The corners the recipe does not draw: a group's, or those drawn for this
+  // button alone.
+  const own = isCustom && !group?.givesCorners && !isFab ? shape.corners : "";
+  const corners = `${own} ${group?.classes("button", size) ?? ""}`;
   // The area that keeps the press under the pointer: the two smaller sizes
   // draw the 48dp target (the recipe's), the others their own box.
-  const area = widens || size === "xsmall" || size === "small" ? "" : pressArea.box;
-  // The shape the recipe draws: none where the corners are a FAB's, a
+  const area = group?.takesPress || size === "xsmall" || size === "small" ? "" : pressArea.box;
+  // The shape the recipe draws: a FAB's own, none where the corners are a
   // group's or drawn for this button alone, else the name (the recipe's
   // default where none is given).
-  const own = isFab || group?.variant === "connected" || group?.variant === "split";
-  const recipeShape = own || typeof shape === "object" ? "none" : shape;
+  const recipeShape = isFab ? "fab" : group?.givesCorners || isCustom ? "none" : shape;
   // Left out, the press is the recipe's default.
-  const press = widens ? ("none" as const) : undefined;
+  const press = group?.takesPress ? ("none" as const) : undefined;
   return { size, layout: `${corners} ${area}`, recipeShape, press };
 }
 
@@ -675,7 +693,7 @@ function ButtonContent({
   return (
     <>
       <div data-slot="state-layer" className={stateLayer()} />
-      <div className={content({ className: isExtendedFab ? "gap-2" : "" })}>
+      <div className={content()}>
         {isLoading ? (
           // Named for the motion rule: one of the four parts that may repeat.
           <span data-slot="button-spinner" className="inline-flex shrink-0">
@@ -696,9 +714,7 @@ function ButtonContent({
         {hasLabel && (
           <span
             data-slot="button-label"
-            className={label({
-              className: `${isExtendedFab ? "text-label-large font-label-large" : ""} ${classNames?.label ?? ""}`,
-            })}
+            className={label({ className: classNames?.label })}
           >
             {children}
           </span>
@@ -786,15 +802,8 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
           shape: recipeShape,
           press,
           isDisabled: renderProps.isDisabled,
-        } as Look).base({
-          className: [
-            layout,
-            isExtendedFab
-              ? "rounded-shape-large w-auto h-auto min-h-14 px-4 py-2"
-              : "",
-            className,
-          ],
-        }),
+          isExtended: isExtendedFab,
+        } as Look).base({ className: [layout, className] }),
     );
 
     const content = (renderProps: ButtonRenderProps) => (
@@ -806,6 +815,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
           shape: recipeShape,
           press,
           isDisabled: renderProps.isDisabled,
+          isExtended: isExtendedFab,
         } as Look}
         size={size}
         icon={icon}

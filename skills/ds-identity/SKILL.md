@@ -441,6 +441,19 @@ twice, in this order:
      `isContained={false}` changes nothing; a transparent one needs
      `isDisabled: true` too, or it turns grey when disabled. Nothing warns of
      these.
+   - A connected `ButtonGroup` and a `SplitButton` draw their own corners,
+     whatever `Button`'s recipe says. Give each the same constant, or a cut
+     button goes back to Material's corners there:
+     `extendButtonGroupRecipe({ variants: { shape: { cut: { item: cut } } }, defaultVariants: { shape: "cut" } })`
+     and `extendSplitButtonRecipe({ variants: { shape: { cut: { leading: cut, trailing: cut } } }, defaultVariants: { shape: "cut" } })`.
+   - A FAB takes no default shape: its corners are `Button`'s shape `fab`
+     (`variants: { shape: { fab: cut } }`), which win over corners written in
+     a variant `fab`.
+   - A component with no axis is changed through `slots`: a class on a part
+     wins over the kit's of the same property and state. A class one of its
+     values sets wins over a slot's: change the value.
+   - `Checkbox`, `Radio` and `Switch` show the keyboard's focus as their
+     state layer, which takes the shape of the part `target`. Never hide it.
    - `field` draws the box of every field (text, number, phone, select, combo
      box, date and time). One field that differs is a rule of it:
      `{ component: "select", class: … }`, which wins over the shared value.
@@ -458,12 +471,35 @@ twice, in this order:
      (the dial), and `pickerDialog` for the pickers' dialog
      (`<kit>/components/picker-dialog-recipe.ts`). So are `imageField`,
      `dropZone`, `searchBar`, `searchView` and `searchViewItem`.
-   - For one part of a page, `ButtonRecipeContext` or
-     `IconButtonRecipeContext` gives another recipe, and wins over the
-     provider.
+   - For one part of a page, the component's own context
+     (`ButtonRecipeContext`, `<Name>RecipeContext`) gives another recipe, and
+     wins over the provider.
    - A wrong name throws where the recipe is made; a button given a name
      the recipe lacks, or a colour its variant has no rule for, says so as
      an error in the console. Read the console after writing a recipe.
+
+The components that have a recipe, by the key `RecipesProvider` takes. Each is
+extended with `extend<Name>Recipe`, whose comment, in the component's file, has
+an example and what its values may read; `base` is the root.
+
+| Key | File in `<kit>/components/` | Parts beside `base` | Axes |
+| :-- | :-- | :-- | :-- |
+| `button` | `Button.tsx` | `stateLayer`, `content`, `icon`, `label` | `variant`, `size`, `shape`, `color`, `press` |
+| `iconButton` | `IconButton.tsx` | `stateLayer`, `icon` | `variant`, `size`, `shape`, `press`, `container` |
+| `buttonGroup` | `ButtonGroup.tsx` | `item`, `button`, `iconButton` | `size`, `shape`, `press` |
+| `splitButton` | `SplitButton.tsx` | `leading`, `trailing`, `chevron` | `variant`, `size`, `shape` |
+| `segmentedButton` | `SegmentedButton.tsx` | `segment`, `stateLayer`, `content`, `icon`, `label` | `selection`, `press` |
+| `pressable` | `Pressable.tsx` | `stateLayer` | none |
+| `chip` | `Chip.tsx` | `row`, `stateLayer`, `label`, `icon`, `checkIcon`, `trailingIcon`, `action`, `remove`, `partLayer` | `variant` (no new name), `press` |
+| `chipGroup` | `Chip.tsx` | `label`, `row`, `strip`, `message` | none |
+| `link` | `Link.tsx` | none | `color`, `underline` |
+| `breadcrumbs` | `Breadcrumbs.tsx` | `item`, `link`, `separator` | none |
+| `checkbox` | `Checkbox.tsx` | `target`, `stateLayer`, `box`, `icon`, `field`, `error` | `selection` |
+| `checkboxGroup` | `Checkbox.tsx` | `label`, `supportingText`, `error` | none |
+| `radio` | `Radio.tsx` | `target`, `stateLayer`, `ring`, `dot` | `selection` |
+| `radioGroup` | `Radio.tsx` | `label`, `supportingText`, `error` | `orientation` |
+| `switch` | `Switch.tsx` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` |
+| `slider` | `Slider.tsx` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` |
 
 **The loading indicator's shapes** are chosen the same way. Material's
 indicator morphs through seven shapes; a project may keep one, or a few in its
@@ -493,8 +529,7 @@ shadow; say in `DESIGN.md` that browsers without `corner-shape` draw it
 rounded.
 
 Nothing checks that the words and the recipe agree: change both together, in
-one commit. Today `Button`, `IconButton`, `LoadingIndicator`, the fields and
-the search have a recipe; for another component the look is written under `## Where we differ from Material` as wanted, and asked of the
+one commit. For a component with no recipe the look is written under `## Where we differ from Material` as wanted, and asked of the
 kit.
 
 ## After a kit update

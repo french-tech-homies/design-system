@@ -482,3 +482,59 @@ export const WrongNamesAreRefused: Story = {
     await expect(messages[1]).toMatch(/variant "quiet" has no rule for color "error"/);
   },
 };
+
+const cutFab = extendButtonRecipe(
+  { variants: { shape: { fab: CUT } }, defaultVariants: { shape: "cut" } },
+  recipe,
+);
+// A variant `fab` of the project's own: the sizes of the plain FAB go with
+// Material's, and the extended FAB's layout does not.
+const ownFab = extendButtonRecipe(
+  { variants: { variant: { fab: { base: "bg-tertiary text-on-tertiary", stateLayer: "bg-on-tertiary" } } } },
+  cutFab,
+);
+const cutButtonsAlone = extendButtonRecipe({ defaultVariants: { shape: "cut" } }, recipe);
+
+/** A FAB's corners are the shape `fab`: a project's replaces the FAB's and the
+ *  extended FAB's, and its default shape reaches neither. */
+export const TheFab: Story = {
+  render: () => (
+    <Row>
+      <ButtonRecipeContext.Provider value={cutButtonsAlone}>
+        <Button variant="fab" icon={Download} aria-label="Material's" />
+        <Button variant="fab" icon={Download}>
+          Material&apos;s extended
+        </Button>
+      </ButtonRecipeContext.Provider>
+      <ButtonRecipeContext.Provider value={cutFab}>
+        <Button variant="fab" icon={Download} aria-label="Cut" />
+        <Button variant="fab" icon={Download}>
+          Cut extended
+        </Button>
+      </ButtonRecipeContext.Provider>
+      <ButtonRecipeContext.Provider value={ownFab}>
+        <Button variant="fab" icon={Download}>
+          Own extended
+        </Button>
+      </ButtonRecipeContext.Provider>
+    </Row>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const name of ["Material's", "Material's extended"]) {
+      const { borderTopLeftRadius, borderTopRightRadius } = style(named(canvasElement, name));
+      await expect(borderTopLeftRadius).toBe(borderTopRightRadius);
+      await expect(borderTopLeftRadius).not.toBe("12px");
+    }
+    for (const name of ["Cut", "Cut extended"]) {
+      const fab = named(canvasElement, name);
+      await expect(style(fab).borderRadius).toBe("0px 12px");
+      await expect(style(fab).height).toBe("56px");
+    }
+    const [own, kit] = [named(canvasElement, "Own extended"), named(canvasElement, "Cut extended")];
+    await expect(style(own).backgroundColor).not.toBe(style(kit).backgroundColor);
+    for (const property of ["paddingLeft", "minHeight", "borderRadius"] as const)
+      await expect(style(own)[property]).toBe(style(kit)[property]);
+    const label = (fab: Element) => style(fab.querySelector('[data-slot="button-label"]')!).fontSize;
+    await expect(label(own)).toBe(label(kit));
+  },
+};
