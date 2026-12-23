@@ -265,7 +265,9 @@ const recipes = { button, iconButton, field };
   none is set.
 - **The lines follow the shape**: the filled field's active indicator is the
   bottom edge of a layer with the box's corners, and the focus outline is drawn
-  on them.
+  on them. That is for a corner given as a `shape`. One given as a class on
+  Material's `round` (a `component` rule, `classNames`) is given to the
+  indicator too: `indicator: "rounded-[inherit]"`.
 - **A press is told from an open list** by the field's root:
   `group-data-open/tf:` is open, and `data-pressed:not-group-data-open/tf:` on
   `container` is a press, since React Aria marks a trigger pressed for as long

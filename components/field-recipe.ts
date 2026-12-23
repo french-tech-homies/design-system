@@ -148,7 +148,10 @@ declare module "../recipes-provider" {
  * warns of what is left out.
  *
  * **A shape** with a wide corner sets `[--field-inset:…]` on `container`: the
- * text and the label's notch then start past it.
+ * text and the label's notch then start past it. The field's lines follow a
+ * shape's corners. A corner given as a class on Material's `round` (a
+ * `component` rule, `classNames`) is given to the filled field's line too:
+ * `indicator: "rounded-[inherit]"`.
  *
  * **A press or an open list.** React Aria marks a trigger pressed for as long
  * as its list, calendar or dialog is open. `group-data-open/tf:` is open, and

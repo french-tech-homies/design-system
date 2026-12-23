@@ -311,6 +311,11 @@ export const fieldRecipe = tv({
     },
   },
   compoundVariants: [
+    // Material's filled box is square at the bottom, so its line needs no
+    // corner, and a rounded layer's border is anti-aliased twice wherever the
+    // page is scaled, which draws the line fainter. A shape or a `filled` of a
+    // project's drops this rule, and the line takes the box's corners.
+    { variant: "filled", shape: "round", class: { indicator: "rounded-none" } },
     // Structure: what stands beside the text. With a leading icon the label
     // starts after the icon, and a composite container tightens to the 12dp
     // icon padding.

@@ -71,16 +71,20 @@ export const ItsOwnSteppers: Story = {
       "12px",
     );
     // Material's stepper answers a press with a tint; this one stays still.
+    // One user, so that the second call releases what the first pressed: a
+    // stepper that is held keeps stepping.
+    const user = userEvent.setup();
     for (const [stepper, moves] of [
       [kit!, true],
       [own!, false],
     ] as const) {
       const rest = style(stepper).backgroundColor;
-      await userEvent.pointer({ keys: "[MouseLeft>]", target: stepper });
+      await user.pointer({ keys: "[MouseLeft>]", target: stepper });
       await waitFor(() => expect(stepper).toHaveAttribute("data-pressed"));
       if (moves) await waitFor(() => expect(style(stepper).backgroundColor).not.toBe(rest));
       else await expect(style(stepper).backgroundColor).toBe(rest);
-      await userEvent.pointer({ keys: "[/MouseLeft]", target: stepper });
+      await user.pointer({ keys: "[/MouseLeft]", target: stepper });
+      await waitFor(() => expect(stepper).not.toHaveAttribute("data-pressed"));
     }
   },
 };
