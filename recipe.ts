@@ -32,20 +32,47 @@ type OneOrMore<T> = T | T[];
  *
  * `Axes` holds the names each axis takes, `States` what only a rule may name,
  * and `Defaults` the names a default may be, where they are fewer.
+ *
+ * `Reach` names, by axis, the parts a value of it may give classes to, where
+ * they are fewer: a part drawn once for several values (the row of a set of
+ * segments, for `selection`) cannot follow one of them, and is left out rather
+ * than accepted and never drawn. A rule that names such an axis has the same
+ * parts. An axis `Reach` does not name reaches every part.
  */
 export type RecipeExtension<
   Slot extends string,
   Axes extends object,
   States extends object,
   Defaults extends object = Axes,
+  Reach extends { [Axis in keyof Axes]?: Slot } = Record<never, never>,
 > = {
   slots?: Partial<Record<Slot, string>>;
-  variants?: { [Axis in keyof Axes]?: Partial<Record<Axes[Axis] & string, SlotClasses<Slot>>> };
+  variants?: {
+    [Axis in keyof Axes]?: Partial<
+      Record<
+        Axes[Axis] & string,
+        Axis extends keyof Reach ? PartClasses<Reach[Axis] & string> : SlotClasses<Slot>
+      >
+    >;
+  };
   compoundVariants?: Array<
-    { [Axis in keyof Axes]?: OneOrMore<Axes[Axis]> } & States & { class: SlotClasses<Slot> }
+    [keyof Reach] extends [never]
+      ? RuleNames<Axes> & States & { class: SlotClasses<Slot> }
+      :
+          | (RuleNames<Omit<Axes, keyof Reach>> & { [Axis in keyof Reach]?: undefined } & States & {
+                class: SlotClasses<Slot>;
+              })
+          | (RuleNames<Axes> & States & { class: PartClasses<Reach[keyof Reach] & string> })
   >;
   defaultVariants?: Partial<Defaults>;
 };
+
+type RuleNames<Axes extends object> = { [Axis in keyof Axes]?: OneOrMore<Axes[Axis]> };
+/** Classes for some of the parts. A bare string is the root's, so it is taken
+    only where the root is one of them. */
+type PartClasses<Part extends string> = "base" extends Part
+  ? SlotClasses<Part>
+  : Partial<Record<Part, string>>;
 
 type RecipeConfig = {
   slots: Record<string, unknown>;

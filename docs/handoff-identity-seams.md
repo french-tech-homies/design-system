@@ -9,9 +9,10 @@ to do the next component. Read `components/Button.tsx` and
 
 Status: `Button` (pull request 112) is the pattern. `IconButton` follows it,
 with the provider that gives all recipes at once (`recipes-provider.tsx`) and
-the code the components share (`recipe.ts`). `FabMenu` follows them, with a
-part that Material leaves empty, and the fields, which share one recipe. Every
-other component is still to do, in the order section 4 gives.
+the code the components share (`recipe.ts`). The actions, the FAB
+menu, whose `connector` is a part Material leaves empty, the selection controls
+and the fields follow it too (section 3); the fields share one recipe.
+Every other component is still to do, in the order section 4 gives.
 
 ## 1. What the kit is for
 
@@ -95,10 +96,15 @@ gives the values, and a project extends the recipe.
    `process.env`: the kit is source in projects whose `tsc` has no Node types.
 8. **What must survive a replaced value is a rule, not part of the value.**
    A size's corner measures and its 48dp target are `compoundVariants` keyed
-   by the size, so a project's own height and padding keep them.
+   by the size, so a project's own height and padding keep them. A rule that
+   names a value a project may replace goes with that value: key it by a state
+   or a size (`isExtended`), or leave the axis out of what a project may
+   replace, as `buttonGroup` does with `variant`.
 9. **Every part is asked with every axis.** The root and the inner parts call
    the recipe with the same look (`shape` and `press` included), or a value's
-   classes for an inner part follow the default and not the button.
+   classes for an inner part follow the default and not the button. A part
+   that cannot know a state (the row of segments, for `selection`) is left
+   out of what a value of it may name: `RecipeExtension`'s `Reach`.
 10. **Read the tokens where the component is.** A measure written as
     `var(--radius-shape-*)` is resolved at the root; write
     `var(--md-sys-shape-corner-*)`, which a part of a page may set for
@@ -210,6 +216,30 @@ An axis that turns an exit off hides what leaves (`data-exiting:hidden`):
 `useLeaving` waits for every transition in the list, the fade of the item just
 pressed included.
 
+### And to the actions and the selection controls
+
+`ButtonGroup`, `SplitButton`, `SegmentedButton`, `Pressable`, `Chip`,
+`ChipGroup`, `Link`, `Breadcrumbs`, `Checkbox`, `Radio`, their groups, `Switch`
+and `Slider`.
+
+| Before | After |
+|---|---|
+| A connected group's corners and a standard one's pressed widths in tables beside the recipe, read by `Button` and `IconButton` | `buttonGroupRecipe`: a shape `round` and a press `widen`, which read measures each size sets. A button asks its group with `useButtonGroup` |
+| A split button's halves a third kind of group | `splitButtonRecipe`, with a part a half. The halves stand in no group: they are given their corners as a `className`, and `defineButtonShape("")` so that `Button` draws none |
+| A FAB's round corners in the variant, the extended FAB's look in the code | A shape `fab` and a state `isExtended` |
+| The dip of a chip and a segment in the root's classes | A `press` axis, as `Button`'s, in the recipe alone |
+| `isSelected` a boolean axis | `selection`: `unselected`, `selected`, each whole |
+| The slider's ends and gap inline styles | Classes on `data-first` and `data-last`, and `--slider-gap` |
+| A control's state layer round whatever its target | It inherits the target's radius and `corner-shape`: the focus shows there |
+
+**A component with no axis got none**, but where one state changes several
+classes at once (the dip; a group's corners in four states), which no slot
+could undo whole.
+
+The proof: old and new rendered to HTML over every combination of props, the
+classes of each element compared; then, for what became variables, both drawn
+in one page and their computed styles compared under each state's attribute.
+
 ### And to `LoadingIndicator`
 
 Its recipe is data, `{ shapes }`, and not a `tv`: what a project changes is
@@ -284,9 +314,7 @@ An audit of v0.13.0 found, over 67 files: 55 of 57 recipes private; 52 files
 type `className` as a string where React Aria takes a function of state; 11
 files have `classNames`, against about 40 with several slots; 174 of 258 inner
 React Aria parts take no props from the caller; no file reads a React Aria
-context. Suggested order: the rest of the Button family (`Chip`,
-`SegmentedButton`, `SplitButton`, `ButtonGroup`, whose corner tables are in
-`ButtonGroup.tsx` and `motion.ts`), then `Tag`, `Link`, `Card`, then the rest.
+context. Suggested order: `Tag`, `Card`, then the rest.
 
 ## 5. Traps
 
@@ -310,9 +338,16 @@ context. Suggested order: the rest of the Button family (`Chip`,
   are merged after the recipe's and win by `tailwind-merge`.
 - **A project's corners are its own.** Assert a corner against the variable or
   a value the story wrote, never against Material's number.
-- **A component in a group** keeps the group's corners (`shape: "none"`) and
-  its widening (`press: "none"`), whatever the project's defaults: opening
-  the group's own recipe is that component's turn.
+- **A component in a group** asks its own recipe for no corners
+  (`shape: "none"`) in a connected group and no dip (`press: "none"`) in a
+  standard one, whatever the project's defaults, and takes the group's
+  (`useButtonGroup`). A project's shape enters a connected group or a split
+  button only through that one's recipe. A component another one draws through
+  (`SplitButton` through `Button`) cannot be read by it, or the two files
+  import each other: it hands its classes down.
+- **A slot's class loses to a value's.** What a project will want to change
+  with `slots` (a gap, a corner) is written in the slot, and a value or a
+  state holds only what differs.
 - **Typing.** `extend<Name>Recipe` returns the kit's recipe type, so a
   project never casts; the names reach the props through the interfaces
   alone. If the interface is not augmented, `shape="cut"` is a type error
@@ -363,7 +398,7 @@ like this:
 | Board part | Used in | Needs from the kit |
 |---|---|---|
 | `CutButton`, `CutPress` | 64 files | Nothing more: `Button` and `IconButton` have the pattern |
-| `TextLink` | 59 files | `Link` recipe |
+| `TextLink` | 59 files | Nothing more: `Link` has the pattern |
 | `CutTag`, `MeaningTag`, `OutcomeTag` | 40 files | `Tag` recipe, a project colour |
 | `CutTextField`, `CutTextArea`, `CutField` | 22 files | Nothing more: the `field` recipe |
 | `CutSelect`, `CutComboBox`, `CutSearch` | 11 files | Nothing more: `field`, with `select`, `comboBox` and the search's three |

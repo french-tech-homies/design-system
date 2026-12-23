@@ -388,7 +388,7 @@ const components = [
       "Standard and connected groups of buttons and icon buttons, with single or multiple selection.",
     files: [file("components/ButtonGroup.tsx")],
     dependencies: [RAC],
-    deps: ["utils"],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "segmented-button",
@@ -396,7 +396,7 @@ const components = [
     description: "Single- and multi-select segmented buttons.",
     files: [file("components/SegmentedButton.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons"],
   }),
   item({
     name: "split-button",
@@ -404,7 +404,7 @@ const components = [
     description: "A button and the menu of related actions beside it.",
     files: [file("components/SplitButton.tsx")],
     dependencies: [],
-    deps: ["utils", "icons", "button", "button-group", "menu"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "button", "button-group", "menu"],
   }),
   item({
     name: "fab-menu",
@@ -430,7 +430,7 @@ const components = [
       "Assist, filter and input chips, and their sets, whose chips glide to make room for each other.",
     files: [file("components/Chip.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "glide", "icons", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "glide", "icons", "typography"],
   }),
   item({
     name: "card",
@@ -472,7 +472,7 @@ const components = [
       "Text link on React Aria Link, in a sentence or in a list of links: primary or inherited colour, underlined always or on hover and focus, routed through the router adapter.",
     files: [file("components/Link.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "context-menu",
@@ -517,7 +517,7 @@ const components = [
       "The path to the current page on React Aria Breadcrumbs: links to each level above it and the page itself, with a mirrored chevron between two.",
     files: [file("components/Breadcrumbs.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props", "icons", "link"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props", "icons", "link"],
   }),
   item({
     name: "badge",
@@ -726,7 +726,7 @@ const components = [
     description: "Single or range slider.",
     files: [file("components/Slider.tsx")],
     dependencies: [RAC],
-    deps: ["utils"],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "empty-state",
@@ -741,7 +741,7 @@ const components = [
     description:
       "A button, or a link, that holds anything (an avatar, a card's content, a line of text), with the state layer and the focus ring.",
     files: [file("components/Pressable.tsx")],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "skeleton",
@@ -877,7 +877,7 @@ const components = [
       "Checkbox and CheckboxGroup with indeterminate, error and disabled states.",
     files: [file("components/Checkbox.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "render-props"],
   }),
   item({
     name: "switch",
@@ -885,7 +885,7 @@ const components = [
     description: "MD3 switch with growing handle and optional icons.",
     files: [file("components/Switch.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "render-props"],
   }),
   item({
     name: "radio",
@@ -894,7 +894,7 @@ const components = [
       "Radio and RadioGroup with label, supporting text, error and orientation.",
     files: [file("components/Radio.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "select",

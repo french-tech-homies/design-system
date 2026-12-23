@@ -359,21 +359,19 @@ named. So before a kit part is drawn any other way than it is:
 Never restyle a part quietly: no CSS laid over a kit part's markup, and no
 departure that `## Where we differ from Material` does not name.
 
-**A component with a recipe is restyled through it.** A component that exports
-`extend<Name>Recipe` has one: look for it in the component's file, never in a
-list, since each release opens more. Today `Button`, `IconButton`, `FabMenu`,
-the fields and `LoadingIndicator` have one. For all but the last, a shape or a variant of
-the project's, another default, a pressed shape or none, the dip under a
-press, and how a FAB menu opens are values the project adds with `extendButtonRecipe`,
-`extendIconButtonRecipe`, `extendFabMenuRecipe` and `extendFieldRecipe` in a file of its own, all
-given once at the root by `RecipesProvider` (`<kit>/recipes-provider.tsx`). For
-`LoadingIndicator`, it is which of Material's seven shapes are drawn
-(`extendLoadingIndicatorRecipe`). Never copy the component for its look, and
-never write the same classes on every instance. Use the names the project's
-recipe has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a
-name it lacks is an error in the console. How a recipe is written: the
-`ds-identity` skill, "What tokens cannot say", and the comment on each
-component's `extend<Name>Recipe`.
+**A component with a recipe is restyled through it.** A component that
+exports `extend<Name>Recipe` has one: look for it in the component's file,
+never in a list, since each release opens more. A shape or a variant of the
+project's, another default, a pressed shape or none, the dip under a press,
+how a FAB menu opens, and a class on one of its parts are values the project adds with it, in a file
+of its own, all given once at the root by `RecipesProvider`
+(`<kit>/recipes-provider.tsx`). For `LoadingIndicator`, it is which of
+Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`). Never copy the component for its look, and never
+write the same classes on every instance. Use the names the project's recipe
+has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
+it lacks is an error in the console. How a recipe is written: the `ds-identity`
+skill, "What tokens cannot say", and the comment on each component's
+`extend<Name>Recipe`.
 
 **Every field's box is one recipe**, `extendFieldRecipe`
 (`<kit>/components/field-recipe.ts`), given as `field`: `TextField`,
@@ -398,7 +396,9 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   `className` on the component, a class on one of its
   named parts through `classNames` (on a component whose doc comment lists
   its parts: `Tooltip`, `Card`, `Carousel` and `CarouselItem`, `Table`'s
-  `Column` and `Cell`, `IconButton`, `FabMenu`, the fields, `ImageField`, the search;
+  `Column` and `Cell`, `IconButton`, `FabMenu`, `Chip` and `ChipGroup`, `SplitButton`,
+  `Segment`, `Pressable`, `Breadcrumb`, `Checkbox`, `Radio`, their groups,
+  `Switch`, `Slider`, the fields, `ImageField`, the search;
   a part's name is a prop, and a release that renames one lists it as a
   break), a wrapper component in the project, a new component beside the
   kit. Edit a kit file last, and write
