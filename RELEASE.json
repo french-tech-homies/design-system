@@ -162,8 +162,8 @@
       "loose": "351246073f55b073a2c1475e29a85247fdf69efed196d76be788152eac65de38"
     },
     "components/NavigationRail.tsx": {
-      "exact": "19e39dca8ca97d58682b04267bb3ff3cb5a811a73f008358eae66333bbe9f2cd",
-      "loose": "88d2185e18854539275099ca8120041900a97c0a950bc2107581cc573ca14ed0"
+      "exact": "7ad4c525e1a0f6f11aba10e62e92028886e22cc4ae0e4d776df3bb2e7136fd02",
+      "loose": "3b96164b98a5655aa29e145154610e34b479da2092fce1901e315750330815c6"
     },
     "components/NumberField.tsx": {
       "exact": "813da193cf1006377f54924b4ba9dd300df82e545845517554e58718ed23b4ae",
@@ -380,8 +380,8 @@
   },
   "project": {
     ".claude/skills/ds-build/SKILL.md": {
-      "exact": "16364efa9fb059ec2fa5eeca6ef0fbeefe18f92a544e0fdc495f9e9ba8d56178",
-      "loose": "f439a938583c373625e5f24e7931686b4339194d5b074a93032d60196f3d986f"
+      "exact": "bca34537c8e0cfef160917c8f55db7858f3f8c5397cd6407f55f6556d4637d59",
+      "loose": "a4fd53732aaed61e3272f5d28c3a349828c83496bc22c30a2c448a249d3120f3"
     },
     ".claude/skills/ds-identity/SKILL.md": {
       "exact": "ac1ee51093ead59ee9b9db2673be29247d2b570dccc1c3545f33f5ca020325f4",
