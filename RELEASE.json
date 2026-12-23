@@ -222,8 +222,8 @@
       "loose": "753d2a925bb01aec1b71762cb32a0e683a8f6bc98cbb3d4d21dec386f52abb3d"
     },
     "components/Skeleton.tsx": {
-      "exact": "8c277c18fdabc61e364c5432d09df4d00873b8be6228785f9f1ffa78e0264c9d",
-      "loose": "07891fcd929df18fda03df60f6c4dfbbaa2501665d6e39bb879e48cbe5002b2c"
+      "exact": "afeb1960da5284e743cf37220f79d53071780aab107d2678e9c531535a495055",
+      "loose": "e3a3da8c9563bbc39ce2242f93a8610a18b18c9bb851d7427e29dd4e9d9ab403"
     },
     "components/Slider.tsx": {
       "exact": "0d5f25eac0704f30d3f024f6ec6c3d0b79bbe5d927ab8a6f3c4a0e8c6bcd905f",

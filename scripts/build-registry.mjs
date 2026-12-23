@@ -749,7 +749,7 @@ const components = [
     description:
       "A placeholder the shape of content that is loading (a line of text, a rectangle, a circle), and the group that says \"Loading\" once for a region.",
     files: [file("components/Skeleton.tsx")],
-    deps: ["utils"],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "divider",
