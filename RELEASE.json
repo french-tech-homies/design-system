@@ -2,8 +2,8 @@
   "version": "0.14.0",
   "kit": {
     "DESIGN.md": {
-      "exact": "ef985bb8916a839a41b3b6b323457969185bc88844e75abe2889c4c804acff11",
-      "loose": "c2833d0dec92d9697af874121e423ab19852c23e779018bdb796da6951a6b2c0"
+      "exact": "682d6bc860c28b19c3d26017e6d5c001fbd486577398efc2da01e111f3bf2e9b",
+      "loose": "1984b3b055e2bc5e0255ee76f20f97c0395d30f332dc31a2ff28e79b73a25d40"
     },
     "LICENSE": {
       "exact": "75d160f849d0b6ca72938738a9a801b63c40bf3eb448e698e81abea7322916d2",
@@ -38,16 +38,16 @@
       "loose": "61c786f42a9dc00c085c27e4822378ffafc10ae8d2e84a7aff4f935468c1ce24"
     },
     "components/BottomSheet.tsx": {
-      "exact": "75d535b5ec1d7775be9fca3f82637c42215cf40962eb30bcca758620f06b50fd",
-      "loose": "5384a43799f9e69498d1157e5219188a84d0ace0d1d7af709851aa21a0fba609"
+      "exact": "0c3914dfcf7d01fc7b6050cc74e3f030cad18586bd244c9862cf82b5a67d3e46",
+      "loose": "27fda06eed18772471eb5e06c2521192f83e27d185f55622f944c6565e243c7f"
     },
     "components/Breadcrumbs.tsx": {
       "exact": "e04cdb5262c2faa7ae51ef4d60b822624950c0545e956f85c25329f185f6dcaf",
       "loose": "0e92669517654444435f71dee0032b19aaddf09a5ff99e03557b95c9ee423ac2"
     },
     "components/Button.tsx": {
-      "exact": "8177f8b43627077b2baca5dc2b48accffbd492eaaf55bbe829275d8f63f44587",
-      "loose": "e15554a5b44da605b45ef97ccef149ac6be7e8abe8a90b73284b36bcd5759c16"
+      "exact": "baf749838051c04b60bfd70892e619cefa6ffde5f1cd195c52a2b6f093a532cd",
+      "loose": "9c20e346ab8c53adfd1186600c5055ab53de0a85489c759a53c6a25a5d2a72b4"
     },
     "components/ButtonGroup.tsx": {
       "exact": "553f15fce4aee51f2e135475136420335eb369ede75ce0109155b0ddabfcbf04",
@@ -118,8 +118,8 @@
       "loose": "5d94b86e85cebb3cf245c20e69d3c0e741a3f97eb1bdb27f76e45f6e623ca776"
     },
     "components/IconButton.tsx": {
-      "exact": "6c1f75f8a6c19a2fe81d5d19852171e4022dfa49aa4d7d46de88978c79335a8c",
-      "loose": "ebcad1a04dd2b3ce1a0a9956f55e73a5d94e0db7d1dad51a634c639e009eb011"
+      "exact": "b99271d576e60b67538641b6936adb7325e16922be2e659bb7d6f51a0152e7b1",
+      "loose": "039b5f1c87d2549fa0a62623648355fd32c8941aaf530cba9bd09f4fc219c863"
     },
     "components/ImageField.tsx": {
       "exact": "43cbe5d66c892c1718a402fc7b87526b36de54ca41ee58229904d00d7a1bd966",
@@ -158,8 +158,8 @@
       "loose": "72feb8d3d9445acc49527512016caae66d06c99929b8546916715874cac58ccb"
     },
     "components/NavigationDrawer.tsx": {
-      "exact": "a2afdf2fab826b084319ed218357c099da02e31dd7b58e51fa0b59c02cd47229",
-      "loose": "a77380794c87881f64a63d1e65a5783a5b652482c58267e431592090d3aafc44"
+      "exact": "2c87f9a47fce027e6abfca78f9b84d80b66c3be32bb24d2a019ee1db7a8e3b2e",
+      "loose": "351246073f55b073a2c1475e29a85247fdf69efed196d76be788152eac65de38"
     },
     "components/NavigationRail.tsx": {
       "exact": "19e39dca8ca97d58682b04267bb3ff3cb5a811a73f008358eae66333bbe9f2cd",
@@ -302,16 +302,16 @@
       "loose": "f53873012a0ccb6815603ab3e49154577deef31809651d1b1b6ad7c74045c38f"
     },
     "index.ts": {
-      "exact": "915dfb9901bf3b7d9b630ee6b69fa519b74fa465ce7dc971703a2bc653ed0519",
-      "loose": "bdf0cf0054438e297951d22d65d39f223aaa0e06071f0229ccc3cd116db42863",
+      "exact": "42a84da294b48cdce9b886e0a4173a499699ca358f01da6360610b78ec798bd7",
+      "loose": "1eaf24e9778bb1fc371b79af41487216830e8e692f39ca1991326d84ffb14657",
       "landed": {
-        "exact": "7fb3bc41c43af44ac2fe303e412eb9cde91567dc7a88deb50fc26e5ff410910e",
-        "loose": "06985f530e2342e9b82821828b69bb2b31c08f136cca115bb44bc38573c4eeb8"
+        "exact": "7a1e62a4809e439868d677e8f55012f89b920f301cc66bab0055492a279c60a7",
+        "loose": "65d7480b1d03c826773575488d1b15565a26b32b9ff916d7c15d1ec2b7d192d8"
       }
     },
     "motion.ts": {
-      "exact": "07da45bba51a0ef8ce63169b9cd7420c86339d9a369a753aa010f69414beccca",
-      "loose": "f834c1ceab131193ee136fa23752cc6ff2512dda4c5f7711db1dc450da4c346d"
+      "exact": "e5b9e2ff3aaa89b484b5afd20f2bba1eb71497029b0fe91b274c75bf7b23a12f",
+      "loose": "bed176f3a49137ff1b68ce4d65788221e84ed076a6684fe0b12301e8401b010e"
     },
     "primitives/StateLayer.tsx": {
       "exact": "47d5624007a83025a01e1f47f429879ae0b9356b225420a06794e59e5a0ef8ac",
@@ -325,13 +325,21 @@
         "loose": "b1c3f7ea763704a90c3d6fbe7d380911b1007b8cc7a2004cfa2d7c6578960d46"
       }
     },
+    "recipe.ts": {
+      "exact": "29ba42c16481bb06fa019d3fbccdca0f8e6a46c28702e3c9f87c05d8cd7eabf7",
+      "loose": "231861443f7faa99dc1e38854a5707ed1f9221126c7bb2a7efd3ace3fbd20a76"
+    },
+    "recipes-provider.tsx": {
+      "exact": "02571793b5eab5fa2136b866f32012fbbaf203faed1257b5f01bacbef7b17109",
+      "loose": "bf7d2866580cb7b060ea7e60c9a2a8d30268df101ec8562d7e43a6f7d07473e3"
+    },
     "render-props.ts": {
       "exact": "a64ddd270d873e4da591b0b1b471e8681589a5dc5ef0a3795cd5339662265ff0",
       "loose": "99442b1130ee59169ad43b2fd7d7572fa99e09dd503d6f0b352640261edcb7c2"
     },
     "tokens/DESIGN.resolved.md": {
-      "exact": "38447ef5c3155ff573ed22b2c8ebd63685e451bb18f2adb31cd4cee232fa6915",
-      "loose": "6fc59ceac0a0182752408f62079489bd2fdf748871f604a4e7fe2e3304f27870"
+      "exact": "efc7f7f08801ef50a6408a711c4e5a69068c9ff001c608caf7bab2cc58681913",
+      "loose": "2a1be8428e049e7e77351e00c687b30df7821f2083759d6e89b975ace3541433"
     },
     "tokens/bridge-shadcn.css": {
       "exact": "24c32c157cbddbd244ddf60801faa5bacab08b6d1c1076e9a1f2c96d598256f7",
@@ -364,12 +372,12 @@
   },
   "project": {
     ".claude/skills/ds-build/SKILL.md": {
-      "exact": "ee798465db8d2d907aa1968c18e8b412e8ef6e729d5a54e4c73101ce20bf0271",
-      "loose": "e216654710e00744292f9063b91e6d991440088c4d90ac556e00440bf7f39989"
+      "exact": "c60e6db9c3bfe839acbf6197b28a1ff83e123607d3e70a25ce0374a3b12b5632",
+      "loose": "36e3c70a0fbd66f146ef0c1de3ca7b8c9a763db262bb2da7dd698cd6a02fd561"
     },
     ".claude/skills/ds-identity/SKILL.md": {
-      "exact": "aea3eedc239e29e87f5e90686e13fd95aa22b6d72d88561f8879d6d4cb15fa46",
-      "loose": "82f5cb857c1667457bae51617ed431abea6c85e315bb2d30bed02b22df59084a"
+      "exact": "fdcf7d2b1dc98644fe6d82409f31382662ab78ff397c2d81a8667ac9e9c813b0",
+      "loose": "d33d1c5ca07f1a9cb27fb1e136ae79a9aeef6fb12b6139f54174a43427657314"
     },
     ".claude/skills/ds-identity/design-md.md": {
       "exact": "4ec748d118b2ec420b9980888599552ea2b7b1bd0df6f3f74c44e169a7cdd51c",
