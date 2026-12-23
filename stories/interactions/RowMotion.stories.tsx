@@ -73,7 +73,8 @@ async function expectToGlide(moves: Map<Element, Move>) {
     await expect(Math.abs(first.y - move.start!.y)).toBeLessThan(1);
     await expect(move.path.some((at) => Math.abs(at.y - first.y) > 1 && Math.abs(at.y - move.end.y) > 1)).toBe(true);
     await expect(move.overshoot).toBeLessThan(0.5);
-    await expect(Math.floor(move.restsAt)).toBeLessThanOrEqual(token("medium-2"));
+    // In the first frame at or after the theme's time.
+    await expect(move.restsAt).toBeLessThan(token("medium-2") + 1000 / 60);
     const box = (el as HTMLElement).offsetParent!.getBoundingClientRect();
     await expect(
       Math.abs(move.end.y - box.y - (el as HTMLElement).offsetTop),
@@ -318,15 +319,15 @@ export const TableRowsGlide: Story = {
     // At its top edge, a row carries the line that the table draws there.
     for (const row of rows()) {
       const { borderBottomColor, ...own } = getComputedStyle(row);
-      // It has none of its own, and carries none.
-      if (row === named(canvasElement, "Tea")) {
+      // The row before it, Tea, has none.
+      if (row === named(canvasElement, "Flour")) {
         await expect(own.backgroundImage).toBe("none");
         continue;
       }
       await expect(own.backgroundImage).toBe(
         `linear-gradient(${borderBottomColor} 0px, ${borderBottomColor} 0px)`,
       );
-      await expect(own.backgroundSize).toBe(`100% ${own.borderBottomWidth}`);
+      await expect(own.backgroundSize).toBe("100% 1px");
       await expect(own.backgroundPosition).toBe("0% 0%");
       await expect(own.backgroundRepeat).toBe("no-repeat");
     }

@@ -86,10 +86,10 @@ const styles = tv({
       // stay behind when a row glides. So in a table whose rows do, a row
       // carries the line above it, as a background: a pseudo-element of a row
       // counts as one more column, and one that inherits the row's border has
-      // every cell's style worked out again at each frame. A row with no line
-      // of its own (`border-b-0`) carries none, and `:where` lets a row's own
+      // every cell's style worked out again at each frame. A row after one
+      // with no line (`border-b-0`) carries none, and `:where` lets a row's own
       // classes win.
-      "[:where([data-glides]_&:not(.border-b-0))]:bg-[linear-gradient(var(--color-outline-variant)_0_0)] [:where([data-glides]_&:not(.border-b-0))]:bg-size-[100%_1px] [:where([data-glides]_&:not(.border-b-0))]:bg-no-repeat",
+      "[:where([data-glides]_&:not(.border-b-0+*))]:bg-[linear-gradient(var(--color-outline-variant)_0_0)] [:where([data-glides]_&:not(.border-b-0+*))]:bg-size-[100%_1px] [:where([data-glides]_&:not(.border-b-0+*))]:bg-no-repeat",
     ],
     cell: [
       focusRing(),

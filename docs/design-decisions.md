@@ -36,7 +36,7 @@
     the glide adds more than 50 ms, a change is drawn at once.
   - **A sorted table's rows carry their line.** The browser draws the lines of a
     table with collapsed borders on the table, and they stay behind when a row
-    glides. Each row draws the line above it as a background too, from the first
+    glides. So each row draws the line above it as a background too, from the first
     sort on. A pseudo-element would count as one more column, and one that
     inherits the row's border costs 200 ms a sort at 100 rows.
 - **Everything else moves by CSS.** Modal, ModalDialog, the modal sheets, the
