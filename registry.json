@@ -494,6 +494,7 @@
         "@ds/motion",
         "@ds/icons",
         "@ds/button-group",
+        "@ds/loading-indicator-recipe",
         "@ds/license"
       ],
       "files": [
@@ -1796,6 +1797,29 @@
       }
     },
     {
+      "name": "loading-indicator-recipe",
+      "type": "registry:lib",
+      "title": "Loading indicator recipe",
+      "description": "The client half of the loading indicator's recipe, with none of its outlines: the shapes' names, its classes, the recipe's type, its context, the provider's key `loadingIndicator`, and the hook a loading button draws the project's shapes by.",
+      "registryDependencies": [
+        "@ds/utils",
+        "@ds/recipes-provider",
+        "@ds/license"
+      ],
+      "files": [
+        {
+          "path": "components/loading-indicator-recipe.ts",
+          "type": "registry:lib",
+          "target": "@ui/ds/components/loading-indicator-recipe.ts"
+        }
+      ],
+      "meta": {
+        "kit": "french-tech-homies/design-system",
+        "version": "0.14.0",
+        "license": "MIT"
+      }
+    },
+    {
       "name": "loading-indicator",
       "type": "registry:ui",
       "title": "Loading indicator",
@@ -1804,10 +1828,10 @@
         "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
-        "@ds/utils",
         "@ds/recipe",
         "@ds/recipes-provider",
         "@ds/render-props",
+        "@ds/loading-indicator-recipe",
         "@ds/license"
       ],
       "files": [
@@ -2562,6 +2586,7 @@
         "@ds/skeleton",
         "@ds/divider",
         "@ds/progress-indicator",
+        "@ds/loading-indicator-recipe",
         "@ds/loading-indicator",
         "@ds/meter",
         "@ds/color-area",

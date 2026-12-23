@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 import { expect, spyOn, within } from "storybook/test";
+import { Button } from "@french-tech-homies/design-system/components/Button";
 import {
   extendLoadingIndicatorRecipe,
   LoadingIndicator,
@@ -166,11 +167,15 @@ const coloured = {
 };
 
 /** A project's own `contained`, which its indicators are where they do not
- *  say, on the shapes of the recipe it was made from. */
+ *  say, on the shapes of the recipe it was made from. A loading button draws
+ *  those in its own colour, with no circle. */
 export const OwnColoursContainedByDefault: Story = {
   render: () => (
     <RecipesProvider recipes={coloured}>
-      <LoadingIndicator size={72} aria-label="Its colours" />
+      <div className="flex items-center gap-6">
+        <LoadingIndicator size={72} aria-label="Its colours" />
+        <Button isLoading>Save</Button>
+      </div>
     </RecipesProvider>
   ),
   play: async ({ canvasElement }) => {
@@ -184,6 +189,11 @@ export const OwnColoursContainedByDefault: Story = {
     );
     // One shape, as the recipe it extends: it does not morph.
     await expect(drawn(canvasElement, "Its colours").morphs).toHaveLength(0);
+    const save = within(canvasElement).getByRole("button", { name: /Save/ });
+    await expect(partOf(save, "loading-indicator-container")).toBeNull();
+    await expect(style(partOf(save, "loading-indicator-active-indicator")).fill).toBe(
+      style(save).color,
+    );
   },
 };
 
