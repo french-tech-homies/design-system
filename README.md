@@ -37,8 +37,9 @@ update ever writes over.
 you want**: "yellow and violet on a warm dark ground, with cut corners". The
 skills the install brings teach it the kit, so it can fill in the identity
 for you: the colours and type go into your `DESIGN.md`, and the theme is
-generated from it. (Here the cut corners are a class on each part; shape is
-getting its own place in the identity.)
+generated from it, and a button's shape, variants and defaults go into a
+recipe of your own ([theming](docs/theming.md)). (On the cards and the tag
+here the cut corners are still a class on each part; their recipes come next.)
 
 ## Quick start
 
