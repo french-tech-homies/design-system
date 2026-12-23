@@ -8,9 +8,6 @@
  * move at all. `stories/interactions/motion-reading.ts` says how that is
  * read.
  *
- * Under both presets, unlike the focus walk: a preset writes its own
- * durations and curves.
- *
  * A story that moves longer on purpose says so with the tag
  * `no-motion-check` and its reason in `parameters.motion.reason`.
  *

@@ -414,10 +414,6 @@ function ModalSheetOnAPhone() {
  * pushed the sheet off the window's far side.
  */
 export const ModalSideSheetFitsAPhone: Story = {
-  tags: ["no-screenshot"],
-  parameters: {
-    screenshot: { reason: "the play narrows the window to a phone's width" },
-  },
   render: () => <ModalSheetOnAPhone />,
   play: async ({ canvasElement }) => {
     await page.viewport(400, 800);

@@ -78,9 +78,21 @@ type Held = { projection?: { root: { isUpdateBlocked: () => boolean } } };
 /** Once Motion would move each of these parts: its features are loaded, and
     250 ms have gone by since the window last changed size, as it does when a
     test's page opens. Until then nothing glides, and a test would read a
-    jump. */
-export const held = (parts: () => Iterable<Element>) =>
-  waitFor(() => {
+    jump.
+
+    Two frames first. A story can be drawn, and its play begin, before the
+    browser has told the page of its new size: Motion does not know yet that it
+    must wait, and says that it would move. The first frame lays the page out
+    at that size and the second begins by telling it.
+
+    Then the fonts, which the page asks for as it is laid out: one that comes
+    in the middle of a move changes the width of every part, and is read as a
+    move of its own. */
+export const held = async (parts: () => Iterable<Element>) => {
+  await frame();
+  await frame();
+  await document.fonts.ready;
+  await waitFor(() => {
     const waiting = [...parts()].filter((el) => {
       const { projection } = (visualElementStore.get(el) ?? {}) as Held;
       return projection?.root.isUpdateBlocked() !== false;
@@ -88,6 +100,7 @@ export const held = (parts: () => Iterable<Element>) =>
     if (waiting.length)
       throw new Error(`Motion does not hold ${waiting.map(describeControl).join(", ")}`);
   });
+};
 
 /**
  * Plays `act` and every move it starts, and gives each part's. `during` runs
