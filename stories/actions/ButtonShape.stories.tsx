@@ -206,6 +206,50 @@ export const AMaterialNameRedefined: Story = {
   },
 };
 
+const ownFilled = extendButtonRecipe({
+  variants: {
+    variant: { filled: { base: "bg-tertiary text-on-tertiary", stateLayer: "bg-on-tertiary" } },
+  },
+});
+
+/** A variant under a name Material has takes Material's rules for it away
+ *  too: this `filled` has none of Material's error or toggle colours left, and
+ *  a button that asks it for `color="error"` says that no rule draws it. */
+export const AMaterialVariantRedefined: Story = {
+  // The console is watched from before the first render: a message is said once.
+  beforeEach: () => {
+    const said = spyOn(console, "error").mockImplementation(() => undefined);
+    return () => said.mockRestore();
+  },
+  render: () => (
+    <ButtonRecipeContext.Provider value={ownFilled}>
+      <Row>
+        <Button>Plain</Button>
+        <Button color="error">Error</Button>
+        <Button isToggle>Unselected</Button>
+        <Button variant="tonal" color="error">
+          Material's
+        </Button>
+      </Row>
+    </ButtonRecipeContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    const plain = named(canvasElement, "Plain");
+    await expect(plain).toHaveClass("bg-tertiary");
+    for (const name of ["Error", "Unselected"]) {
+      await expect(style(named(canvasElement, name)).backgroundColor).toBe(
+        style(plain).backgroundColor,
+      );
+    }
+    await expect(named(canvasElement, "Material's")).toHaveClass("bg-error-container");
+    const messages = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls
+      .map((call) => String(call[0]))
+      .filter((message) => message.startsWith("Button:"));
+    await expect(messages).toHaveLength(1);
+    await expect(messages[0]).toMatch(/variant "filled" has no rule for color "error"/);
+  },
+};
+
 /** The morph is the shape's: one that names no pressed corners keeps still. */
 export const NoMorph: Story = {
   render: () => (

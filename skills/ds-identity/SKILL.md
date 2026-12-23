@@ -318,21 +318,29 @@ twice, in this order:
    person, and the next agent, read what the product looks like.
 2. **As a recipe, in a file of the project's**, outside the kit's folder and
    outside `theme/` (`identity.tsx`, beside the project's providers), with the
-   names declared in a `.d.ts` and the recipe given once at the root:
+   names declared in a `.d.ts` and all the recipes given once at the root, by
+   `RecipesProvider` (`<kit>/recipes-provider.tsx`):
 
    ```tsx
-   // kit.d.ts: the kit's Button, by the path the project imports it from
+   // kit.d.ts: the kit's components, by the path the project imports them from
    declare module "@/components/ui/ds/components/Button" {
      interface ButtonShapes { cut: true }
      interface ButtonVariants { quiet: true }
    }
+   declare module "@/components/ui/ds/components/IconButton" {
+     interface IconButtonShapes { cut: true }
+     interface IconButtonVariants { quiet: true }
+   }
 
-   // identity.tsx
-   export const button = extendButtonRecipe({
+   // identity.tsx: a client file, since a recipe is a function
+   "use client";
+
+   const cut =
+     "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]";
+
+   const button = extendButtonRecipe({
      variants: {
-       shape: {
-         cut: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]",
-       },
+       shape: { cut },
        variant: {
          quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" },
        },
@@ -343,23 +351,60 @@ twice, in this order:
      defaultVariants: { shape: "cut", press: "none" },
    });
 
+   const iconButton = extendIconButtonRecipe({
+     variants: {
+       shape: { cut },
+       variant: {
+         quiet: { base: "bg-surface-container-high", icon: "text-on-surface", stateLayer: "bg-on-surface" },
+       },
+     },
+     compoundVariants: [
+       {
+         variant: "quiet",
+         selection: "selected",
+         class: { base: "bg-tertiary", icon: "text-on-tertiary", stateLayer: "bg-on-tertiary" },
+       },
+       { variant: "quiet", container: "none", class: { base: "bg-transparent" } },
+     ],
+     defaultVariants: { shape: "cut", press: "none" },
+   });
+
+   // Once, outside the component, never in its render.
+   const recipes = { button, iconButton };
+
+   export const Identity = ({ children }: { children: React.ReactNode }) => (
+     <RecipesProvider recipes={recipes}>{children}</RecipesProvider>
+   );
+
    // the root, beside React Aria's providers
-   <ButtonRecipeContext.Provider value={button}>{children}</ButtonRecipeContext.Provider>
+   <Identity>{children}</Identity>
    ```
 
-   The rules, which the comment on `extendButtonRecipe` in
-   `<kit>/components/Button.tsx` gives whole:
+   The rules, which the comments on `extendButtonRecipe` in
+   `<kit>/components/Button.tsx` and `extendIconButtonRecipe` in
+   `<kit>/components/IconButton.tsx` give whole:
    - A new name is added; a name the recipe has (`round`, `filled`) is
-     replaced whole.
+     replaced whole, with the recipe's rules for it: a `filled` of the
+     project's says itself what it is in `error`, selected and unselected.
+     Only a size keeps its rules (the 48dp target).
    - Write whole class names (Tailwind reads only those) and colours as role
      utilities.
    - A state's effect is inside the value (`data-pressed:`, `data-selected:`,
      `aria-expanded:` while a menu the button opened is open). A shape with no
      pressed corners keeps still.
    - The dip under a press is the `press` axis: `dip` or `none`.
-   - Every default is the recipe's: `variant`, `size`, `shape`, `color`,
-     `press`.
+   - Every default is the recipe's: `variant`, `size`, `shape`, `press`, and
+     `Button`'s `color`. It reaches the buttons inside the kit's own parts
+     too: look at a date picker after changing a default size.
    - A variant of the project's needs a rule for `color="error"`, as above.
+   - An icon button's variant needs a rule for `selection: "selected"`, or a
+     toggle looks the same on and off, and for `container: "none"`, or
+     `isContained={false}` changes nothing; a transparent one needs
+     `isDisabled: true` too, or it turns grey when disabled. Nothing warns of
+     these.
+   - For one part of a page, `ButtonRecipeContext` or
+     `IconButtonRecipeContext` gives another recipe, and wins over the
+     provider.
    - A wrong name throws where the recipe is made; a button given a name
      the recipe lacks, or a colour its variant has no rule for, says so as
      an error in the console. Read the console after writing a recipe.
@@ -371,8 +416,8 @@ shadow; say in `DESIGN.md` that browsers without `corner-shape` draw it
 rounded.
 
 Nothing checks that the words and the recipe agree: change both together, in
-one commit. Today `Button` has a recipe; for another component the look is
-written under `## Where we differ from Material` as wanted, and asked of the
+one commit. Today `Button` and `IconButton` have a recipe; for another
+component the look is written under `## Where we differ from Material` as wanted, and asked of the
 kit.
 
 ## After a kit update

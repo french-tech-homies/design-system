@@ -4,10 +4,13 @@ For the sessions that work on this kit, and for the sessions of a project that
 uses it (Nemia's board first). It says what the kit is for, the one pattern
 that opens a component, how `Button` was done as the worked example, and how
 to do the next component. Read `components/Button.tsx` and
-`stories/actions/ButtonShape.stories.tsx` beside it.
+`stories/actions/ButtonShape.stories.tsx` beside it, then
+`components/IconButton.tsx`, the first done from this page.
 
-Status: `Button` is done (pull request 112) and is the pattern. Every other
-component is still to do, in the order section 4 gives.
+Status: `Button` (pull request 112) is the pattern. `IconButton` follows it,
+with the provider that gives all recipes at once (`recipes-provider.tsx`) and
+the code the components share (`recipe.ts`). Every other component is still to
+do, in the order section 4 gives.
 
 ## 1. What the kit is for
 
@@ -48,21 +51,28 @@ gives the values, and a project extends the recipe.
    a rule keyed by the size sets `--button-corner-square` and
    `--button-corner-pressed`, and
    `round` is `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`.
+   Where a rule must name two values (`filled` as an unselected toggle),
+   `extendRecipe` drops it when the project replaces the value it names. So
+   the value itself holds the plain look, and each rule only what differs.
 2. **A state's effect is part of the value.** Material's `round` is
    `rounded-shape-full data-pressed:rounded-(--button-corner-pressed) …`. A
    value that names no `data-pressed:` class does not move. There is no
    separate switch for "morph off". A value tells a press from a menu left
    open by `aria-expanded:`, which React Aria sets beside `data-pressed`.
-3. **The component reads its recipe from a context** whose default is
-   Material's: `<Name>RecipeContext`. This is how React Aria hands its
+3. **The component reads its recipe with `useRecipe`**: from its own
+   `<Name>RecipeContext`, else from `RecipesProvider` under its key, else
+   Material's. The own context defaults to `null`, never to Material's recipe,
+   or it would always win over the provider. This is how React Aria hands its
    components their props (`ButtonContext`), and how a project sets its
    router once.
 4. **A project extends, it does not copy.** `extend<Name>Recipe({ slots,
    variants, compoundVariants, defaultVariants }, from?)` builds a new recipe
-   from the old one's own config. It is **not** `tv({ extend })`, which merges
+   from the old one's own config, through `extendRecipe` (`recipe.ts`), the one
+   copy of that code. It is **not** `tv({ extend })`, which merges
    a value into the one of the same name and leaves Material's pressed
    corners on a project's `round`. A new name is added; a value of a name the
-   recipe has **replaces it whole**; the project's `compoundVariants` come
+   recipe has **replaces it whole**, the old recipe's rules for that name
+   included, on every axis but `size` (rule 8); the project's `compoundVariants` come
    after the recipe's; `defaultVariants` sets the default on any axis.
    **A wrong name throws** where the recipe is made (a part, an axis, a value
    a rule or a default names), since TypeScript misses most of them once the
@@ -77,7 +87,8 @@ gives the values, and a project extends the recipe.
    size, "is it a FAB"), it reads `recipe.defaultVariants`.
 7. **A project's variant owes its own rules.** Material's rules for
    `color="error"` name Material's variants. A project's variant says what it
-   is in `error` with a compound of its own; a button that asks a colour its
+   is in `error` with a compound of its own, and so does one of Material's the
+   project replaced; a button that asks a colour its
    variant has no rule for says so as an error in the console, as a name the
    recipe does not have does. It does not throw at render, and reads no
    `process.env`: the kit is source in projects whose `tsc` has no Node types.
@@ -101,8 +112,11 @@ declare module "@/components/ui/ds/components/Button" {
   interface ButtonVariants { quiet: true }
 }
 
-// kit.recipes.ts
-export const button = extendButtonRecipe({
+// identity.tsx, a client file: a recipe is a function, which a server layout
+// cannot hand to a client provider
+"use client";
+
+const button = extendButtonRecipe({
   variants: {
     shape: { cut: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]" },
     variant: { quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" } },
@@ -113,8 +127,14 @@ export const button = extendButtonRecipe({
   defaultVariants: { shape: "cut" },
 });
 
+const recipes = { button };   // once, outside the component; `iconButton` beside it
+
+export const Identity = ({ children }: { children: React.ReactNode }) => (
+  <RecipesProvider recipes={recipes}>{children}</RecipesProvider>
+);
+
 // the root
-<ButtonRecipeContext.Provider value={button}>{children}</ButtonRecipeContext.Provider>
+<Identity>{children}</Identity>
 
 // anywhere
 <Button>Save</Button>                 // cut, by default
@@ -147,8 +167,29 @@ in `stories/actions/ButtonShape.stories.tsx`, under both presets, and
 Material's own Button pictures are unchanged.
 
 The keyboard's ring on a project's shape is asked of every tab stop of those
-stories by `.storybook/focus.setup.ts`, as of every story. Not done: every
-other component.
+stories by `.storybook/focus.setup.ts`, as of every story.
+
+### And to `IconButton`
+
+| Before | After |
+|---|---|
+| Colours in rules keyed by `variant` and `isContained`, `filled` and `tonal` made contained in code | Each variant's value is its plain look, whole; a `container` axis (`own`, `drawn`, `none`) for the prop `isContained`, and rules only for what a toggle or that prop changes |
+| `rounded-shape-full` on the root | A `shape` axis: `round`, and `none` for a connected group. Material's square shape and its morphs are still not built |
+| The dip added in code | A `press` axis, as `Button`'s |
+| The state layer a `StateLayer` with a colour table in code | A slot, `stateLayer`, tinted by each value; `classNames.stateLayer` |
+| `variant` and `size` defaulted in code | The recipe's `defaultVariants` |
+| The 48dp target in the size's value | A rule keyed by the size |
+
+A boolean prop whose absence means something else than `false` becomes a named
+axis: `tailwind-variants` does not tell the two apart.
+
+A rewrite of a `tv` is proved without pictures: call the old and the new over
+every combination of props and compare the sets of classes. For `IconButton`,
+720 combinations, and the only differences are classes added with no effect on
+what is drawn (the group's name, `shadow-none` on a disabled button, the
+invisible `::before` of a larger button in a standard group).
+
+Not done: every other component.
 
 ## 4. Doing the next component
 
@@ -159,14 +200,21 @@ For each one, in this order:
 2. List its state-to-appearance rules (pressed, selected, hovered, focused →
    shape, elevation, scale). Each becomes classes inside a value, so a value
    can leave it out.
-3. Export the recipe, add `extend<Name>Recipe` and `<Name>RecipeContext`.
+3. Export the recipe, add `extend<Name>Recipe` (over `extendRecipe`),
+   `<Name>RecipeContext` (`null` by default) and the component's key:
+   `declare module "../recipes-provider" { interface Recipes { … } }`. Name
+   `recipe` and `recipes-provider` in its item's `deps`
+   (`scripts/build-registry.mjs`): they are listed by hand.
 4. Open the name types of each axis as interfaces.
 5. Remove every prop default in code that the recipe can hold.
 6. Give every part a `data-slot` and a `classNames` key, named as the
    recipe's slot.
 7. Add a story that extends the recipe (a new value on each axis, a default
    changed, a state effect left out) and asserts the classes or computed
-   styles. One story file per component is enough.
+   styles. One story file per component is enough. What `recipe.ts` and
+   `recipes-provider.tsx` do for all (a wrong part or axis refused, a nested
+   provider) is proved once, in `ButtonShape.stories.tsx` and
+   `RecipesProvider.stories.tsx`.
 8. Run `npm run registry:build` and commit `RELEASE.json`; draw the new
    stories' baselines (`npm run screenshots:update -- <story file>`, or take
    them from the CI run's `screenshots` artifact where Docker cannot run).
@@ -175,7 +223,7 @@ An audit of v0.13.0 found, over 67 files: 55 of 57 recipes private; 52 files
 type `className` as a string where React Aria takes a function of state; 11
 files have `classNames`, against about 40 with several slots; 174 of 258 inner
 React Aria parts take no props from the caller; no file reads a React Aria
-context. Suggested order: the Button family (`IconButton`, `Chip`,
+context. Suggested order: the rest of the Button family (`Chip`,
 `SegmentedButton`, `SplitButton`, `ButtonGroup`, whose corner tables are in
 `ButtonGroup.tsx` and `motion.ts`), then `Tag`, the fields (`field-styles.ts`
 is already an exported style module), `Select`, `Link`, `Card`, then the rest.
@@ -186,8 +234,8 @@ is already an exported style module), `Select`, `Link`, `Card`, then the rest.
   out, never built from parts. The project's recipe file is in the project's
   own scan.
 - **`"use client"`.** A recipe context is created in the component's file,
-  which is a client file. Do not create contexts in `utils.ts`: server
-  components import it.
+  which is a client file, and the provider's in `recipes-provider.tsx`. Do not
+  create contexts in `utils.ts` or `recipe.ts`: server components import them.
 - **`corner-shape` is not inherited** as a radius is. It is in Chromium, and
   listed for Safari 27.3; Firefox has it in preview only. Elsewhere a bevel
   falls back to a rounded corner of the same radius.
@@ -223,11 +271,14 @@ is already an exported style module), `Select`, `Link`, `Card`, then the rest.
   words**, under `## Shapes and variants`, and an agent with the `ds-identity`
   skill writes the recipe file from it. The format does not change, and
   nothing checks that the two agree.
-- **Decided: one context per component, and one provider with the second
-  component** (`IconButton`). The provider imports no component, or it pulls
+- **Decided, and built: one context per component, and one provider**
+  (`recipes-provider.tsx`). The provider imports no component, or it pulls
   the whole kit into every bundle: it holds a plain map in a context of its
   own and each component looks its own key up. A component's own context
-  wins over it.
+  wins over it, wherever each one sits.
+- **Decided (owner, 2026-12-23): a replaced value loses Material's rules for
+  it in every component**, `Button` included, so that "replaced whole" means
+  one thing.
 - **Swapping the philosophy.** Opening the values of each axis gets a second
   philosophy most of the way (its own names, its own defaults). The axes
   themselves (`variant`, `shape`), the component set (FAB, Chip) and the
@@ -242,8 +293,8 @@ The board built its own parts beside the kit because the kit could not draw
 its cut corner. When a kit release carries this pattern, a part is retired
 like this:
 
-1. Take the kit update. Add the project's files: `kit.d.ts`,
-   `kit.recipes.ts`, and the providers at the root, beside React Aria's
+1. Take the kit update. Add the project's files: `kit.d.ts` and
+   `identity.tsx`, whose `<Identity>` goes at the root, beside React Aria's
    router provider.
 2. Write the board's values from its `DESIGN.md`: the cut shape (and its
    pressed form, or none), its variants.
@@ -252,7 +303,7 @@ like this:
 
 | Board part | Used in | Needs from the kit |
 |---|---|---|
-| `CutButton`, `CutPress` | 64 files | `Button` (this pattern), `IconButton` |
+| `CutButton`, `CutPress` | 64 files | Nothing more: `Button` and `IconButton` have the pattern |
 | `TextLink` | 59 files | `Link` recipe |
 | `CutTag`, `MeaningTag`, `OutcomeTag` | 40 files | `Tag` recipe, a project colour |
 | `CutTextField`, `CutTextArea`, `CutField` | 22 files | field recipes (`field-styles.ts`) |
