@@ -589,7 +589,7 @@ const components = [
     description: "Modal overlay with MD3 enter/exit motion.",
     files: [file("components/Modal.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion"],
+    deps: ["utils", "recipe", "recipes-provider", "motion"],
   }),
   item({
     name: "modal-dialog",
