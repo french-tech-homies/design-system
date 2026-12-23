@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CalendarDate, Time } from "@internationalized/date";
-import { Plus } from "lucide-react";
+import { Bell, Mail, MessageSquare, Plus } from "lucide-react";
 import React, { useState, type ReactNode } from "react";
 import { I18nProvider } from "react-aria-components";
 import {
@@ -13,6 +13,7 @@ import {
   within,
 } from "storybook/test";
 
+import { BottomNavigation } from "@french-tech-homies/design-system/components/BottomNavigation";
 import BottomSheet from "@french-tech-homies/design-system/components/BottomSheet";
 import Button from "@french-tech-homies/design-system/components/Button";
 import { ButtonGroup } from "@french-tech-homies/design-system/components/ButtonGroup";
@@ -37,6 +38,7 @@ import {
   type ModalDialogProps,
 } from "@french-tech-homies/design-system/components/ModalDialog";
 import { NavigationDrawer } from "@french-tech-homies/design-system/components/NavigationDrawer";
+import { NavigationRail } from "@french-tech-homies/design-system/components/NavigationRail";
 import { PhoneField } from "@french-tech-homies/design-system/components/PhoneField";
 import {
   Popover,
@@ -85,7 +87,7 @@ import { arrived, motionMisses } from "./motion-reading";
  * pop-up unrolls from the edge that touches its trigger, and the others take
  * the time their classes name; one indicator glides to the selected tab, whose
  * content slides the way the person went; a compact control dips while it is
- * pressed.
+ * pressed; and a closed snackbar and a cleared badge leave rather than vanish.
  *
  * A moment is held rather than caught: every transition is paused as it
  * starts and put at the time asked for, so a test reads the first frame and
@@ -1707,7 +1709,7 @@ function OtherOverlays() {
 
 /** Each other overlay takes the time its classes name, in and out: a sheet,
     a drawer and a search view 300 and 200 ms, a tooltip 150. A snackbar
-    leaves at once. */
+    comes in 300; how it leaves is `SnackbarLeaves`. */
 export const EntrancesTakeTheirWrittenTime: Story = {
   render: () => <OtherOverlays />,
   play: async ({ canvasElement }) => {
@@ -1801,6 +1803,351 @@ export const EntrancesTakeTheirWrittenTime: Story = {
     await waitFor(() =>
       expect(document.querySelector('[data-slot="snackbar"]')).toBeNull(),
     );
+  },
+};
+
+/* ---- what leaves ------------------------------------------------------- */
+
+const SNACKBAR = '[data-slot="snackbar"]';
+const LEAVING = '[data-slot="snackbar-leaving"]';
+
+const nextFrame = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
+
+/** Runs `play` with every transition of the page stopped, as reduced motion
+    stops the kit's. */
+async function withoutTransitions(play: () => Promise<void>) {
+  const still = document.createElement("style");
+  still.textContent = "*, *::before, *::after { transition: none !important }";
+  document.head.append(still);
+  try {
+    await play();
+  } finally {
+    still.remove();
+  }
+}
+
+const withRegion: Story["render"] = () => (
+  <>
+    <Button>Before</Button>
+    <SnackbarRegion />
+  </>
+);
+
+/** However it closes, a snackbar is followed by a picture of it that starts
+    on its box and is gone 8 px lower, `short-4` later. It is not read, takes
+    no press and no focus; `onClose` has fired once, and the focus is back. */
+export const SnackbarLeaves: Story = {
+  render: withRegion,
+  play: async ({ canvasElement }) => {
+    const before = within(canvasElement).getByRole("button", { name: "Before" });
+    const undo = fn();
+    const ways: Record<
+      string,
+      {
+        timeout?: number;
+        /** Closed by a key, from inside: the focus must come back. */
+        isFocused?: boolean;
+        close: (snack: { close: () => void }) => unknown;
+      }
+    > = {
+      "the close button": {
+        isFocused: true,
+        close: () => {
+          screen.getByRole("button", { name: /close/i }).focus();
+          return userEvent.keyboard("{Enter}");
+        },
+      },
+      "the action": {
+        isFocused: true,
+        close: () => {
+          screen.getByRole("button", { name: "Undo" }).focus();
+          return userEvent.keyboard("{Enter}");
+        },
+      },
+      Escape: {
+        isFocused: true,
+        close: () => {
+          screen.getByRole("button", { name: "Undo" }).focus();
+          return userEvent.keyboard("{Escape}");
+        },
+      },
+      "close()": { close: (snack) => snack.close() },
+      "its timer": { timeout: 1000, close: () => undefined },
+    };
+    await document.fonts.ready;
+
+    for (const [way, { timeout, isFocused, close }] of Object.entries(ways)) {
+      const onClose = fn();
+      before.focus();
+      const snack = snackbar("Table deleted", {
+        close: true,
+        action: { label: "Undo", onPress: undo },
+        timeout: timeout ?? null,
+        onClose,
+      });
+      const from = boxOf(await arrived(find(SNACKBAR)));
+      const held = hold();
+      try {
+        await close(snack);
+        const copy = await find(LEAVING);
+        await expect(await timeOf(copy), way).toBe(token("short-4"));
+
+        held.at(0);
+        await expectSameBox(boxOf(copy), from);
+        await expect(getComputedStyle(copy).opacity).toBe("1");
+        await expect(copy).toHaveTextContent("Table deleted");
+
+        await expect(copy.inert).toBe(true);
+        await expect(copy).toHaveAttribute("aria-hidden", "true");
+        await expect(
+          [copy, ...copy.querySelectorAll("*")].filter((el) =>
+            el.matches("[id],[role],[aria-live],[tabindex],[data-snackbar-key]"),
+          ),
+        ).toEqual([]);
+        await waitFor(() =>
+          expect(document.querySelector(SNACKBAR)).toBeNull(),
+        );
+        await expect(screen.queryByRole("alert")).toBeNull();
+        await expect(screen.queryByRole("alertdialog")).toBeNull();
+        const { x, y } = centreOf(boxOf(copy));
+        await expect(copy.contains(document.elementFromPoint(x, y))).toBe(false);
+        await expect(onClose).toHaveBeenCalledTimes(1);
+        if (isFocused) await waitFor(() => expect(before).toHaveFocus());
+        await expect(motionMisses(copy)).toEqual([]);
+
+        held.at("end");
+        await expectSameBox(boxOf(copy), { ...from, y: from.y + 8 });
+        await expect(Number(getComputedStyle(copy).opacity)).toBeCloseTo(0, 2);
+      } finally {
+        held.release();
+      }
+      await waitFor(() => expect(document.querySelector(LEAVING)).toBeNull());
+      await expect(onClose).toHaveBeenCalledTimes(1);
+    }
+    await expect(undo).toHaveBeenCalledTimes(1);
+
+    await withoutTransitions(async () => {
+      const snack = snackbar("Table deleted");
+      await find(SNACKBAR);
+      snack.close();
+      await nextFrame();
+      await expect(document.querySelector(SNACKBAR)).toBeNull();
+      await expect(document.querySelector(LEAVING)).toBeNull();
+    });
+  },
+};
+
+/** The next snackbar does not wait for the one it replaces: it is there, the
+    only one read, drawn over the picture of the old one. */
+export const ReplacedSnackbarLeaves: Story = {
+  render: withRegion,
+  play: async () => {
+    const texts = (selector: string) =>
+      [...document.querySelectorAll(selector)].map((el) => el.textContent);
+    /** `next` come in one tick, over a snackbar at rest. */
+    const replace = async (...next: string[]) => {
+      snackbar("First");
+      await waitFor(() => expect(texts(SNACKBAR)).toEqual(["First"]));
+      await arrived(find(SNACKBAR));
+      const held = hold();
+      try {
+        for (const text of next) snackbar(text);
+        await waitFor(() => expect(texts(SNACKBAR)).toEqual(next.slice(-1)));
+        await expect(texts(LEAVING)).toEqual(["First"]);
+        await expect(screen.getAllByRole("alert")).toHaveLength(1);
+        const [copy, fresh] = [await find(LEAVING), await find(SNACKBAR)];
+        await expect(
+          copy.compareDocumentPosition(fresh) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        await expect(await timeOf(fresh)).toBe(token("medium-2"));
+      } finally {
+        held.release();
+      }
+      await waitFor(() => expect(texts(LEAVING)).toEqual([]));
+      await expect(texts(SNACKBAR)).toEqual(next.slice(-1));
+    };
+    await replace("Second");
+    await replace("Second", "Third");
+    snackbar("Done").close();
+    await waitFor(() => expect(texts(`${SNACKBAR},${LEAVING}`)).toEqual([]));
+  },
+};
+
+/** Closed half-way up, a snackbar leaves from there: it does not jump to its
+    resting place, nor to its full colour. */
+export const SnackbarClosedAsItRises: Story = {
+  render: withRegion,
+  play: async () => {
+    const held = hold();
+    try {
+      const snack = snackbar("Table deleted");
+      const el = await find(SNACKBAR);
+      await timeOf(el);
+      // Early: the curve has most of its way behind it by the middle.
+      held.at(20);
+      const from = boxOf(el);
+      const opacity = Number(getComputedStyle(el).opacity);
+      await expect(opacity).toBeGreaterThan(0.05);
+      await expect(opacity).toBeLessThan(0.95);
+      snack.close();
+      const copy = await find(LEAVING);
+      await timeOf(copy);
+      held.at(0);
+      await expect(Number(getComputedStyle(copy).opacity)).toBeCloseTo(opacity, 2);
+      await expectSameBox(boxOf(copy), from);
+    } finally {
+      held.release();
+    }
+    await waitFor(() => expect(document.querySelector(LEAVING)).toBeNull());
+  },
+};
+
+const BADGES = '[data-slot="badge"],[data-slot="navigation-drawer-badge"]';
+const HOSTS = 'button,a[href],[role="tab"]';
+
+/** Every host of a badge, in each place it draws one. A count is cleared to
+    0, a dot to nothing. */
+function Badged() {
+  const [count, setCount] = useState(3);
+  const dot = count > 0 || undefined;
+  const items = [
+    { id: "mail", label: "Mail", icon: Mail, badge: count },
+    { id: "chat", label: "Chat", icon: MessageSquare, badge: dot },
+  ];
+  const icon = { variant: "standard", icon: Bell } as const;
+  return (
+    <div className="flex w-[640px] flex-col gap-4">
+      <div className="flex gap-4">
+        <Button onPress={() => setCount(0)}>Clear</Button>
+        <Button onPress={() => setCount(5)}>Five more</Button>
+        <IconButton {...icon} aria-label="Plain" badge={count} />
+        <IconButton {...icon} aria-label="Link" href="#alerts" badge={dot} />
+        <IconButton {...icon} aria-label="Toggle" isToggle badge={count} />
+      </div>
+      <Tabs>
+        <TabList aria-label="Folders">
+          <Tab id="stacked" icon={Mail} badge={count}>
+            Stacked
+          </Tab>
+          <Tab id="inline" icon={Mail} iconPosition="start" badge={count}>
+            Inline
+          </Tab>
+          <Tab id="marked" badge={count}>
+            <em>Marked</em>
+          </Tab>
+        </TabList>
+        <TabPanel id="stacked">Stacked</TabPanel>
+        <TabPanel id="inline">Inline</TabPanel>
+        <TabPanel id="marked">Marked</TabPanel>
+      </Tabs>
+      <div className="flex h-[240px] gap-4">
+        <NavigationRail items={items} aria-label="Rail" />
+        <NavigationRail items={items} isExpanded aria-label="Rail, expanded" />
+        <NavigationDrawer items={items} aria-label="Drawer" />
+      </div>
+      <BottomNavigation items={items} aria-label="Bar" />
+    </div>
+  );
+}
+
+/** Six on the button row and the tabs, two on each of the four bars. */
+const BADGE_COUNT = 14;
+
+/** A cleared badge shrinks and fades away where it was, with the text it had,
+    in `short-4`; its host's name has lost it already. The drawer's count,
+    which is text, only fades. */
+export const BadgesLeave: Story = {
+  render: () => <Badged />,
+  play: async ({ canvasElement }) => {
+    const button = (name: string) =>
+      within(canvasElement).getByRole("button", { name });
+    const badges = () => [...canvasElement.querySelectorAll<HTMLElement>(BADGES)];
+    await document.fonts.ready;
+
+    const drawn = badges().map((el) => ({
+      el,
+      host: el.closest<HTMLElement>(HOSTS)!,
+      text: el.textContent,
+      box: boxOf(el),
+    }));
+    await expect(drawn).toHaveLength(BADGE_COUNT);
+    for (const { host } of drawn)
+      await expect(host).toHaveAccessibleName(/, (3|New notification)$/);
+
+    const held = hold();
+    try {
+      await userEvent.click(button("Clear"));
+      await waitFor(() =>
+        expect(badges().filter((el) => el.matches("[data-exiting]"))).toHaveLength(
+          BADGE_COUNT,
+        ),
+      );
+      for (const { el, host, text } of drawn) {
+        await expect(await timeOf(el)).toBe(token("short-4"));
+        await expect(el.textContent).toBe(text);
+        await expect(host).toHaveAccessibleName(/^[^,]+$/);
+      }
+      held.at(0);
+      for (const { el, box } of drawn) {
+        await expectSameBox(boxOf(el), box);
+        await expect(getComputedStyle(el).opacity).toBe("1");
+      }
+      held.at("end");
+      for (const { el } of drawn) {
+        const { opacity, scale } = getComputedStyle(el);
+        await expect(Number(opacity)).toBeCloseTo(0, 2);
+        if (el.dataset.slot === "badge")
+          await expect(parseFloat(scale)).toBeCloseTo(0, 2);
+        else await expect(scale).toBe("none");
+      }
+    } finally {
+      held.release();
+    }
+    await waitFor(() => expect(badges()).toEqual([]));
+
+    // Back at once, and gone at once where nothing may move.
+    await userEvent.click(button("Five more"));
+    await expect(badges()).toHaveLength(BADGE_COUNT);
+    await withoutTransitions(async () => {
+      await userEvent.click(button("Clear"));
+      await nextFrame();
+      await expect(badges()).toEqual([]);
+    });
+  },
+};
+
+/** A badge that comes back while it leaves is whole at once, with its new
+    value, and the exit it left does not take it away. */
+export const BadgeComesBackWhileLeaving: Story = {
+  render: () => <Badged />,
+  play: async ({ canvasElement }) => {
+    const button = (name: string) =>
+      within(canvasElement).getByRole("button", { name });
+    const badges = () => [...canvasElement.querySelectorAll<HTMLElement>(BADGES)];
+    const expectWhole = async () => {
+      await expect(badges()).toHaveLength(BADGE_COUNT);
+      for (const el of badges()) {
+        await expect(el).not.toHaveAttribute("data-exiting");
+        await expect(getComputedStyle(el).opacity).toBe("1");
+        await expect(getComputedStyle(el).scale).toBe("none");
+        await expect(el.textContent).toMatch(/^5?$/);
+      }
+    };
+    const held = hold();
+    try {
+      await userEvent.click(button("Clear"));
+      for (const el of badges()) await timeOf(el);
+      held.at(100);
+      await userEvent.click(button("Five more"));
+      await expectWhole();
+    } finally {
+      held.release();
+    }
+    await nextFrame();
+    await expectWhole();
   },
 };
 

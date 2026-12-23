@@ -188,6 +188,12 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     the content slides the way the person went. The old panel stays on the
     page, inert, for 100 ms: a test that reads a panel by its text waits for
     the old one to go.
+  - **A closed snackbar and a cleared badge animate out**, and stay on the page
+    for 200 ms: the snackbar as an inert copy with no role
+    (`data-slot="snackbar-leaving"`), the badge hidden, as it always is, its
+    destination's name already changed. A test finds a snackbar by its role or
+    by `data-slot="snackbar"`; one that reads either by its text waits for it
+    to go. Clear a badge by its value (no `badge`, or 0), and keep its host.
   - **A compact control dips to 97 % while it is pressed** (a button, an icon
     button, a FAB, a chip, a segment), and while the menu it opened is open. A
     row, a table row, a menu item and a tab do not, and a button in a standard

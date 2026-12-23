@@ -122,6 +122,13 @@ a menu or a popover it opened is open. A press at its very edge is kept. A
 button in a standard group widens instead. A row, a menu item, a tab and a
 table row keep their state layer alone.
 
+A snackbar rises 8 px into place in 300 ms (`medium-2`,
+`emphasized-decelerate`), and drops 8 px as it fades out in 200 ms (`short-4`,
+`emphasized-accelerate`), whether it was closed, timed out or was replaced; the
+next one does not wait for it. A badge that is cleared shrinks and fades away
+in 200 ms (`short-4`, `emphasized-accelerate`) with its last count; a drawer's
+count, which is text, only fades. A badge that appears does so at once.
+
 Where this departs from Material:
 
 - **A basic dialog grows from its control.** Material gives that to a

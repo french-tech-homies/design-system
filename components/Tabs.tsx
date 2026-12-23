@@ -24,8 +24,9 @@ import {
   type TabsProps as AriaTabsProps,
 } from "react-aria-components";
 
-import { Badge, badgeAccessibleText, type BadgeValue } from "./Badge";
+import { Badge, badgeAccessibleText, type BadgeValue, hasBadge } from "./Badge";
 import { renderIcon, type IconProp } from "../icons";
+import { useLeaving } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { cn, focusRing, tv } from "../utils";
 import { Title } from "../primitives/Typography";
@@ -323,7 +324,8 @@ export type TabsProps = AriaTabsProps & {
  * icon is stacked over its label, and after the label, at the tab's trailing
  * edge, where the label follows the icon on one line or there is no icon (the
  * badge guidelines: a large badge must not overlap what follows the icon).
- * It is read after the tab's name ("Inbox, 3").
+ * It is read after the tab's name ("Inbox, 3"). One that is cleared shrinks and
+ * fades away.
  *
  * **Motion.** One indicator glides to the selected tab in `medium-1`. The old
  * panel slides 12px against the way the person went and fades, in `short-2`;
@@ -423,6 +425,15 @@ export type TabProps = AriaTabProps & {
   children?: ReactNode;
 };
 
+/** A tab's badge, until it has left. A component of its own, rendered inside
+    React Aria's render function: `Tab` itself also runs in the hidden tree the
+    collection is read from, where its badge is never drawn. */
+function TabBadge({ value, anchored }: { value?: BadgeValue; anchored?: boolean }) {
+  const { shown, leaving } = useLeaving(hasBadge(value) ? value : undefined);
+  if (shown === undefined) return null;
+  return <Badge {...leaving} value={shown} anchored={anchored} />;
+}
+
 /**
  * One tab: React Aria's `Tab`, its `id` matching the `TabPanel` it shows.
  * It draws the label (`title-small`), an optional 24dp `icon` stacked above
@@ -490,9 +501,7 @@ export function Tab({
                 {icon ? (
                   <span className={s.iconBox()}>
                     {renderIcon(icon, 24, s.icon())}
-                    {hasStackedIcon && badge !== undefined ? (
-                      <Badge value={badge} anchored />
-                    ) : null}
+                    {hasStackedIcon ? <TabBadge value={badge} anchored /> : null}
                   </span>
                 ) : null}
                 <Title size="small" component="span" className={s.label()}>
@@ -501,9 +510,7 @@ export function Tab({
                     <span className="sr-only">{`, ${badgeText}`}</span>
                   ) : null}
                 </Title>
-                {!hasStackedIcon && badge !== undefined ? (
-                  <Badge value={badge} />
-                ) : null}
+                {hasStackedIcon ? null : <TabBadge value={badge} />}
               </span>
               <SelectionIndicator
                 data-slot="tab-indicator"

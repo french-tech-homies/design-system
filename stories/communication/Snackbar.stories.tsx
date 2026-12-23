@@ -16,7 +16,8 @@ import { Body } from "@french-tech-homies/design-system/primitives/Typography";
  * `snackbar(text, options)` from anywhere — the queue lives outside React —
  * and render `<SnackbarRegion />` once at the root. Without an action it
  * auto-dismisses after 5 s (paused while hovered or focused); with one it
- * stays until acted on. The static stories below render a `Snackbar` on its
+ * stays until acted on. It rises as it comes, and fades and drops as it
+ * leaves, whatever closed it. The static stories below render a `Snackbar` on its
  * own to show the anatomy; the live ones queue real snackbars into the
  * region.
  */
@@ -81,7 +82,8 @@ function LiveDemo() {
       <Body size="medium" className="text-on-surface-variant max-w-md">
         Each button queues a real snackbar into the region fixed at the bottom
         of the viewport. A new message replaces the one on screen; hover or
-        focus pauses the timer; Esc dismisses the focused snackbar.
+        focus pauses the timer; Esc dismisses the focused snackbar. One that
+        leaves fades and drops, and the next does not wait for it.
       </Body>
       <div className="flex flex-wrap gap-2">
         <Button
