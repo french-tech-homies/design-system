@@ -63,6 +63,7 @@ import {
 import SideSheet from "@french-tech-homies/design-system/components/SideSheet";
 import {
   snackbar,
+  snackbarQueue,
   SnackbarRegion,
 } from "@french-tech-homies/design-system/components/Snackbar";
 import { SplitButton } from "@french-tech-homies/design-system/components/SplitButton";
@@ -1875,7 +1876,15 @@ export const SnackbarLeaves: Story = {
         },
       },
       "close()": { close: (snack) => snack.close() },
-      "its timer": { timeout: 1000, close: () => undefined },
+      // Too long to end by itself before the moment is held, then ended.
+      "its timer": {
+        timeout: 60_000,
+        close: () => {
+          const { timer } = snackbarQueue.visibleToasts[0]!;
+          timer!.pause();
+          timer!.reset(1);
+        },
+      },
     };
     await document.fonts.ready;
 
@@ -1941,9 +1950,15 @@ export const SnackbarLeaves: Story = {
 };
 
 /** The next snackbar does not wait for the one it replaces: it is there, the
-    only one read, drawn over the picture of the old one. */
+    only one read, drawn over the picture of the old one, on whichever layer
+    the project put the region. */
 export const ReplacedSnackbarLeaves: Story = {
-  render: withRegion,
+  render: () => (
+    <>
+      <Button>Before</Button>
+      <SnackbarRegion className="z-40" />
+    </>
+  ),
   play: async () => {
     const texts = (selector: string) =>
       [...document.querySelectorAll(selector)].map((el) => el.textContent);
@@ -1962,6 +1977,7 @@ export const ReplacedSnackbarLeaves: Story = {
         await expect(
           copy.compareDocumentPosition(fresh) & Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
+        await expect(getComputedStyle(copy).zIndex).toBe("40");
         await expect(await timeOf(fresh)).toBe(token("medium-2"));
       } finally {
         held.release();

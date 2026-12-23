@@ -192,7 +192,8 @@ function leave(el: HTMLElement, region: HTMLElement, leaving: Set<Element>) {
   Object.assign(copy.style, {
     position: "fixed",
     margin: "0",
-    zIndex: "60",
+    // A project may have moved the region to another layer.
+    zIndex: getComputedStyle(region).zIndex,
     left: `${box.left}px`,
     top: `${box.top}px`,
     width: `${box.width}px`,
