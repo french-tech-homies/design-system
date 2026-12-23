@@ -400,6 +400,37 @@ type ToggleButtonProps = Omit<BaseButtonProps, "color"> &
 
 export type ButtonProps = StandardButtonProps | ToggleButtonProps;
 
+/** React Aria's `render` for a link that always has its `href`: the props
+ *  are an anchor's, never those of the `<span>` a link with no address is. */
+type LinkRender = (
+  props: React.DetailedHTMLProps<
+    React.AnchorHTMLAttributes<HTMLAnchorElement>,
+    HTMLAnchorElement
+  >,
+  renderProps: Parameters<NonNullable<AriaLinkProps["render"]>>[1],
+) => React.ReactElement;
+
+type OmitFromEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+/**
+ * The props of a button that is a link. Its `render` is the link's: it draws
+ * the anchor, so a router's own link takes its place.
+ *
+ *   <Button href="/about" render={(props) => <NextLink {...props} />}>
+ */
+export type ButtonLinkProps = OmitFromEach<StandardButtonProps, "href" | "render"> & {
+  href: string;
+  render?: LinkRender;
+};
+
+/** `Button` as it is called: with `href` and the link's `render`, or as
+ *  `ButtonProps` says. */
+type ButtonComponent = {
+  (props: ButtonLinkProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode;
+  (props: ButtonProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode;
+  displayName?: string;
+};
+
 /**
  * MD3 common button, in Material's five colour styles (`variant`: filled,
  * outlined, text, elevated, tonal), five sizes (`size`) and two shapes
@@ -429,8 +460,9 @@ export type ButtonProps = StandardButtonProps | ToggleButtonProps;
  *
  * With `href` it is React Aria's `Link`, and takes what a router's own link
  * hands the component it wraps: its hover, focus and touch handlers,
- * `aria-current` and any `data-*`. What only a button takes (`type`, the
- * `form*` props, `isPending`, `render`) stays off the link.
+ * `aria-current` and any `data-*`; its `render` draws the anchor, so a
+ * router's own link takes its place (`ButtonLinkProps`). What only a button
+ * takes (`type`, the `form*` props, `isPending`) stays off the link.
  *
  * In a `ButtonGroup` it takes the group's size where it sets none, and the
  * group's corners and pressed width.
@@ -463,7 +495,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     if (props.isToggle) return <ToggleCommonButton {...props} ref={ref} />;
     return <StandardButton {...props} ref={ref} />;
   },
-);
+) as ButtonComponent;
 
 Button.displayName = "Button";
 
@@ -561,8 +593,8 @@ function ButtonContent({
   );
 }
 
-/** What only a `<button>` takes: a link given `href` submits no form, has no
- *  pending state, and is not drawn by the button's `render`. */
+/** What only a `<button>` takes: a link given `href` submits no form and has
+ *  no pending state. */
 const buttonOnlyProps = [
   "type",
   "form",
@@ -575,7 +607,6 @@ const buttonOnlyProps = [
   "value",
   "isPending",
   "preventFocusOnPress",
-  "render",
   "isToggle",
 ] as const;
 
@@ -674,7 +705,7 @@ const StandardButton = React.forwardRef<HTMLButtonElement, StandardButtonProps>(
       // focus and keyboard handlers, `aria-*`, `data-*`, the DOM events a
       // router's link passes, such as `onMouseEnter` to preload), and React
       // Aria's `Link` keeps of it what an anchor takes (`filterDOMProps`).
-      // The button's `render` draws a `<button>`, and stays off too.
+      // `render` is the link's here (`ButtonLinkProps`): it draws the anchor.
       const linkProps = withoutButtonOnly(buttonProps);
       return (
         <AriaLink
