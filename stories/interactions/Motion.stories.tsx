@@ -528,10 +528,6 @@ export const NothingPressedMeansNoMorph: Story = {
 /** Closed while its trigger is removed, hidden or scrolled out of view, a
     dialog goes where it stands, and a side sheet off its edge. */
 export const ClosesInPlaceWithoutItsTrigger: Story = {
-  tags: ["no-screenshot"],
-  parameters: {
-    screenshot: { reason: "the play scrolls the window and removes a button" },
-  },
   render: function Render() {
     const [isThere, setIsThere] = useState(true);
     return (
@@ -1541,7 +1537,7 @@ export const MonthsSlideTheWayTheyWent: Story = {
         }),
       );
 
-      // The last one stays open: its picture holds the mirrored arrows.
+      // The last one stays open, for the checks that follow a `play`.
       if (dir === "ltr") {
         await userEvent.keyboard("{Escape}");
         await gone();

@@ -31,12 +31,13 @@ import {
  * It is also where to check the **Preset** toolbar switch. `material` is the
  * shipped Material identity; `editorial` applies
  * `tokens/preset-editorial.css` — a hand-written palette, 2px corners, a serif
- * face, hairline elevation and stacked field labels. Nothing in any component
+ * face, hairline elevation and stacked field labels, an example that is not
+ * tested. Nothing in any component
  * changes between the two; see docs/theming.md, "Retheming — the three layers".
  *
  * The `MD3/Foundations/*` pages are the exception: they render from
  * `tokens/resolved.json`, a snapshot of the *shipped* tokens, so they keep
- * showing Material's values under either preset. That is on purpose — they
+ * showing Material's values under any preset. That is on purpose — they
  * document the default theme, not whatever is currently applied.
  */
 const meta = {
