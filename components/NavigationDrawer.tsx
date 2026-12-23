@@ -3,7 +3,6 @@
 import React from "react";
 import {
   Button as AriaButton,
-  type ButtonRenderProps as AriaButtonRenderProps,
   Dialog as AriaDialog,
   Link as AriaLink,
   Modal as AriaModal,
@@ -19,7 +18,6 @@ import { Divider } from "./Divider";
 import { scrimMotion, slideMotion, useLeaving, useSwipe } from "../motion";
 import { extendRecipe, type RecipeExtension } from "../recipe";
 import { useRecipe } from "../recipes-provider";
-import StateLayer from "../primitives/StateLayer";
 import { Label, Title } from "../primitives/Typography";
 import { focusRing, tv } from "../utils";
 
@@ -51,8 +49,10 @@ export const navigationDrawerRecipe = tv({
       // The whole row is the active indicator, so it carries its fill.
       "group/navigation-drawer-item relative flex h-14 w-full items-center gap-3 overflow-hidden rounded-shape-full px-4",
     ],
-    // The classes of the kit's `StateLayer`, which gives its opacities.
-    stateLayer: "rounded-[inherit] [corner-shape:inherit]",
+    stateLayer: [
+      "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-on-surface opacity-0 transition-opacity motion-reduce:transition-none",
+      "group-hover/navigation-drawer-item:state-opacity-hover group-data-focus-visible/navigation-drawer-item:state-opacity-focus group-data-pressed/navigation-drawer-item:state-opacity-pressed",
+    ],
     icon: "shrink-0 transition-colors motion-reduce:transition-none duration-short-4",
     // Start-aligned, as the spec draws it: a `<button>` centres its text.
     label: "min-w-0 flex-1 truncate text-start transition-colors motion-reduce:transition-none duration-short-4",
@@ -138,7 +138,7 @@ declare module "../recipes-provider" {
  *     slots: {
  *       base: "rounded-none",
  *       destination: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]",
- *       stateLayer: "group-data-hovered/navigation-drawer-item:opacity-0",
+ *       stateLayer: "group-hover/navigation-drawer-item:opacity-0",
  *     },
  *     variants: {
  *       selection: {
@@ -158,7 +158,7 @@ declare module "../recipes-provider" {
  * `unselected` or `selected`; a `selected` of the project's says the row's fill
  * and the colours of the icon, the label and the badge's text, `trailing`. A
  * state's effect is left out by the class that undoes it on the part
- * `stateLayer`: `group-data-hovered/navigation-drawer-item:`,
+ * `stateLayer`: `group-hover/navigation-drawer-item:`,
  * `group-data-focus-visible/navigation-drawer-item:` and
  * `group-data-pressed/navigation-drawer-item:`.
  *
@@ -449,12 +449,6 @@ export function NavigationDrawer({
   );
 }
 
-/** The states the styles read — common to React Aria `Link` and `Button`. */
-type DestinationRenderProps = Pick<
-  AriaButtonRenderProps,
-  "isHovered" | "isPressed" | "isFocusVisible"
->;
-
 function Destination({
   recipe,
   classNames,
@@ -481,17 +475,10 @@ function Destination({
       ? shown.badgeLabel
       : badgeAccessibleText(shown?.badge, undefined, BADGE_MAX);
 
-  const content = ({
-    isHovered,
-    isPressed,
-    isFocusVisible,
-  }: DestinationRenderProps) => (
+  const content = (
     <>
-      <StateLayer
-        color="on-surface"
-        isHovered={isHovered}
-        isPressed={isPressed}
-        isFocusVisible={isFocusVisible}
+      <span
+        data-slot="state-layer"
         className={s.stateLayer({ className: classNames?.stateLayer })}
       />
       <Icon size={24} className={s.icon({ className: classNames?.icon })} />

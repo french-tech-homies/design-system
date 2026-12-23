@@ -3,7 +3,6 @@
 import React from "react";
 import {
   Button as AriaButton,
-  type ButtonRenderProps as AriaButtonRenderProps,
   Link as AriaLink,
 } from "react-aria-components";
 
@@ -15,7 +14,6 @@ import {
 import { useLeaving } from "../motion";
 import { extendRecipe, type RecipeExtension } from "../recipe";
 import { useRecipe } from "../recipes-provider";
-import StateLayer from "../primitives/StateLayer";
 import { Label } from "../primitives/Typography";
 import { focusRing, tv } from "../utils";
 
@@ -73,8 +71,10 @@ export const navigationRailRecipe = tv({
       "duration-[var(--md3-duration-short-4),var(--md3-duration-medium-2),var(--md3-duration-medium-2)]",
       "ease-[var(--default-transition-timing-function),var(--md-sys-motion-easing-emphasized),var(--md-sys-motion-easing-emphasized)]",
     ],
-    // The classes of the kit's `StateLayer`, which gives its opacities.
-    stateLayer: "rounded-[inherit] [corner-shape:inherit]",
+    stateLayer: [
+      "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-on-surface opacity-0 transition-opacity motion-reduce:transition-none",
+      "group-hover/navigation-rail-item:state-opacity-hover group-data-focus-visible/navigation-rail-item:state-opacity-focus group-data-pressed/navigation-rail-item:state-opacity-pressed",
+    ],
     // The icon's 24dp box, which a badge is anchored on.
     iconBox: "relative flex shrink-0",
     icon: "transition-colors motion-reduce:transition-none duration-short-4",
@@ -224,7 +224,7 @@ declare module "../recipes-provider" {
  *   const navigationRail = extendNavigationRailRecipe({
  *     slots: {
  *       indicator: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]",
- *       stateLayer: "group-data-hovered/navigation-rail-item:opacity-0",
+ *       stateLayer: "group-hover/navigation-rail-item:opacity-0",
  *     },
  *     variants: {
  *       selection: {
@@ -246,7 +246,7 @@ declare module "../recipes-provider" {
  * Material's rule for the expanded rail away: there the label stands on the
  * indicator, so a rule says its colour again. A state's effect is left out by the
  * class that undoes it on the part `stateLayer`:
- * `group-data-hovered/navigation-rail-item:`,
+ * `group-hover/navigation-rail-item:`,
  * `group-data-focus-visible/navigation-rail-item:` and
  * `group-data-pressed/navigation-rail-item:`.
  *
@@ -449,12 +449,6 @@ export function NavigationRail({
   );
 }
 
-/** The states the styles read — common to React Aria `Link` and `Button`. */
-type DestinationRenderProps = Pick<
-  AriaButtonRenderProps,
-  "isHovered" | "isPressed" | "isFocusVisible"
->;
-
 function Destination({
   recipe,
   classNames,
@@ -493,22 +487,15 @@ function Destination({
   ) : null;
 
   // One anatomy in both states: the same elements stay, and glide.
-  const content = ({
-    isHovered,
-    isPressed,
-    isFocusVisible,
-  }: DestinationRenderProps) => (
+  const content = (
     <span
       data-slot="navigation-rail-indicator"
       className={s.indicator({ className: classNames?.indicator })}
     >
       {/* The state layer belongs to the indicator, as in the bar: the
           ripple passes through the pill, not the whole 64dp row. */}
-      <StateLayer
-        color="on-surface"
-        isHovered={isHovered}
-        isPressed={isPressed}
-        isFocusVisible={isFocusVisible}
+      <span
+        data-slot="state-layer"
         className={s.stateLayer({ className: classNames?.stateLayer })}
       />
       <span

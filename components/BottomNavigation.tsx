@@ -3,7 +3,6 @@
 import React from "react";
 import {
   Button as AriaButton,
-  type ButtonRenderProps as AriaButtonRenderProps,
   Link as AriaLink,
 } from "react-aria-components";
 
@@ -18,7 +17,6 @@ import { type IconComponent } from "../icons";
 import { useLeaving } from "../motion";
 import { extendRecipe, type RecipeExtension } from "../recipe";
 import { useRecipe } from "../recipes-provider";
-import StateLayer from "../primitives/StateLayer";
 import { Label } from "../primitives/Typography";
 import { focusRing, tv } from "../utils";
 
@@ -47,8 +45,10 @@ export const bottomNavigationRecipe = tv({
     // Its colour, an element of its own: it grows from behind the icon, in
     // width alone, and squeezes neither the icon nor the badge.
     fill: "absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-secondary-container motion-reduce:transition-none",
-    // The classes of the kit's `StateLayer`, which gives its opacities.
-    stateLayer: "rounded-[inherit] [corner-shape:inherit]",
+    stateLayer: [
+      "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-on-surface opacity-0 transition-opacity motion-reduce:transition-none",
+      "group-hover/bottom-navigation-item:state-opacity-hover group-data-focus-visible/bottom-navigation-item:state-opacity-focus group-data-pressed/bottom-navigation-item:state-opacity-pressed",
+    ],
     // The icon's 24dp box, which a badge is anchored on.
     iconBox: "relative flex",
     icon: "transition-colors motion-reduce:transition-none duration-short-4",
@@ -123,7 +123,7 @@ declare module "../recipes-provider" {
  *     slots: {
  *       indicator: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]",
  *       fill: "bg-tertiary-container",
- *       stateLayer: "group-data-hovered/bottom-navigation-item:opacity-0",
+ *       stateLayer: "group-hover/bottom-navigation-item:opacity-0",
  *     },
  *     variants: {
  *       selection: { selected: { icon: "text-on-tertiary-container", label: "text-primary" } },
@@ -137,7 +137,7 @@ declare module "../recipes-provider" {
  * selected destination alone, and how it grows and fades is the kit's: a rule
  * may name `isActive`, which carries that. A state's effect is left out by the
  * class that undoes it on the part `stateLayer`:
- * `group-data-hovered/bottom-navigation-item:`,
+ * `group-hover/bottom-navigation-item:`,
  * `group-data-focus-visible/bottom-navigation-item:` and
  * `group-data-pressed/bottom-navigation-item:`.
  */
@@ -316,12 +316,6 @@ export function BottomNavigation({
   );
 }
 
-/** The states the styles read — common to React Aria `Link` and `Button`. */
-type DestinationRenderProps = Pick<
-  AriaButtonRenderProps,
-  "isHovered" | "isPressed" | "isFocusVisible"
->;
-
 function Destination({
   recipe,
   classNames,
@@ -340,11 +334,7 @@ function Destination({
   const name = destinationName(item);
   const { shown, leaving } = useLeaving(hasBadge(item.badge) ? item : undefined);
 
-  const content = ({
-    isHovered,
-    isPressed,
-    isFocusVisible,
-  }: DestinationRenderProps) => (
+  const content = (
     <>
       <span
         data-slot="bottom-navigation-indicator-box"
@@ -356,11 +346,8 @@ function Destination({
         />
         {/* The state layer belongs to the indicator, not the whole item:
             "a touch ripple passes through the indicator". */}
-        <StateLayer
-          color="on-surface"
-          isHovered={isHovered}
-          isPressed={isPressed}
-          isFocusVisible={isFocusVisible}
+        <span
+          data-slot="state-layer"
           className={s.stateLayer({ className: classNames?.stateLayer })}
         />
         <span

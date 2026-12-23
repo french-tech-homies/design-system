@@ -70,13 +70,30 @@ export async function expectRing(control: HTMLElement, { inside = false } = {}) 
 }
 
 /** With the pointer on `control`, its state layer stays unseen: the project
- *  left the hover out. Outside the test runner there is no real pointer. */
-export async function expectNoHover(control: HTMLElement, layer: HTMLElement) {
+ *  left the hover out. With `pressed`, the focus and a press under that same
+ *  pointer still show: only the hover was left out. Outside the test runner
+ *  there is no real pointer. */
+export async function expectNoHover(
+  control: HTMLElement,
+  layer: HTMLElement,
+  { pressed = false } = {},
+) {
   const pointer = await realPointer();
   if (!pointer) return;
   await pointer.hover(control);
   await waitFor(() => expect(control.matches(":hover")).toBe(true));
   await settled();
   await expect(style(layer).opacity).toBe("0");
+  if (pressed) {
+    const shown = (state: string) =>
+      String(parseFloat(style(layer).getPropertyValue(`--md-sys-state-${state}-state-layer-opacity`)) / 100);
+    await tabTo(control);
+    await settled();
+    await expect(style(layer).opacity).toBe(shown("focus"));
+    await pressing(control, async () => {
+      await settled();
+      await expect(style(layer).opacity).toBe(shown("pressed"));
+    });
+  }
   await pointer.unhover(control);
 }

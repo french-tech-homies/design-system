@@ -25,7 +25,7 @@ const recipes = {
   navigationDrawer: extendNavigationDrawerRecipe({
     slots: {
       destination: CUT,
-      stateLayer: "group-data-hovered/navigation-drawer-item:opacity-0",
+      stateLayer: "group-hover/navigation-drawer-item:opacity-0",
     },
     variants: {
       selection: {
@@ -62,7 +62,7 @@ export const OwnRowNoHover: Story = {
     await expect(style(partOf(home, "navigation-drawer-label")).color).toBe(
       colorOf(home, "on-tertiary-container"),
     );
-    await expectNoHover(item("Boards"), partOf(item("Boards"), "state-layer"));
+    await expectNoHover(home, partOf(home, "state-layer"), { pressed: true });
     await expectRing(home);
   },
 };

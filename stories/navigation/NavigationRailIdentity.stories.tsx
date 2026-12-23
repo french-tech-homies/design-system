@@ -25,7 +25,7 @@ const recipes = {
   navigationRail: extendNavigationRailRecipe({
     slots: {
       indicator: CUT,
-      stateLayer: "group-data-hovered/navigation-rail-item:opacity-0",
+      stateLayer: "group-hover/navigation-rail-item:opacity-0",
     },
     variants: {
       selection: {
@@ -72,8 +72,8 @@ export const OwnIndicatorInBothStates: Story = {
       await expect(style(indicator).backgroundColor).toBe(colorOf(home, "tertiary-container"));
       await expect(style(partOf(home, "navigation-rail-label")).color).toBe(colorOf(home, role));
     }
-    const boards = item("Collapsed", "Boards");
-    await expectNoHover(boards, partOf(boards, "state-layer"));
+    const collapsed = item("Collapsed", "Home");
+    await expectNoHover(collapsed, partOf(collapsed, "state-layer"), { pressed: true });
     await expectRing(item("Collapsed", "Home"));
   },
 };

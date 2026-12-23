@@ -25,7 +25,7 @@ const recipes = {
     slots: {
       indicator: CUT,
       fill: "bg-tertiary-container",
-      stateLayer: "group-data-hovered/bottom-navigation-item:opacity-0",
+      stateLayer: "group-hover/bottom-navigation-item:opacity-0",
     },
     variants: {
       selection: {
@@ -65,7 +65,7 @@ export const OwnIndicatorNoHover: Story = {
     const fill = (name: string) => partOf(item(name), "bottom-navigation-indicator");
     await expect(style(fill("Home")).opacity).toBe("1");
     await expect(style(fill("People")).opacity).toBe("0");
-    await expectNoHover(item("Boards"), partOf(item("Boards"), "state-layer"));
+    await expectNoHover(home, partOf(home, "state-layer"), { pressed: true });
     await expectRing(home);
   },
 };
