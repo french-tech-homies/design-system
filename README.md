@@ -1,6 +1,6 @@
 <div align="center">
   <h1>MD3 kit</h1>
-  <h3><em>Material Design 3 components for React, copied into your project and themed from one <code>DESIGN.md</code>.</em></h3>
+  <h3><em>React components in three layers: behaviour you keep, a design system's rules as the defaults, and a look that is yours.</em></h3>
 </div>
 
 <p align="center">
@@ -12,13 +12,19 @@
   <a href="#status"><img src="https://img.shields.io/badge/status-before_1.0-orange" alt="Status: before 1.0"/></a>
 </p>
 
-The components Material 3's specification describes, built on
-[React Aria Components](https://react-aria.adobe.com) for behaviour and
-accessibility and on Tailwind CSS 4 for style. shadcn's CLI copies them into
-your project from the kit's registry, so they are files in your tree, not a
-package. Their look comes from one `DESIGN.md`: the kit's generator turns it
-into both colour schemes, the type scale and the corners, and no update ever
-writes over it.
+<p align="center">
+  <img src="docs/three-layers.svg" width="880" alt="Three layers stacked. Identity, yours: your colours, type, shape and motion, from your DESIGN.md. Philosophy: a design system's specification as the defaults, Material Design 3 today. Behaviour, kept: accessibility, keyboard, focus and press, from React Aria Components.">
+</p>
+
+| Layer | What it decides | Today | How you change it |
+|---|---|---|---|
+| **Identity** | How it looks as *your* product | Colours, type and corners | Edit your `DESIGN.md` and generate, or ask your coding agent |
+| **Philosophy** | What the components are, and their defaults | [Material Design 3](https://m3.material.io) | Not swappable yet: see [Where it stands](#where-it-stands) |
+| **Behaviour** | Accessibility, keyboard, focus, press | [React Aria Components](https://react-aria.adobe.com) | You don't: it stays |
+
+shadcn's CLI copies the components into your project, so they are files in
+your tree, not a package. Your look lives in your own `DESIGN.md`, which no
+update ever writes over.
 
 <p align="center">
   <picture>
@@ -98,29 +104,34 @@ over them.
 
 ## Why this kit
 
-- **A copy you own, at a price said.** The files land in your tree, where
-  editing one is allowed, rarely needed, and priced: an update overwrites
-  every kit file that differs, and you put your edit back by hand. No npm
-  package, no runtime dependency on the kit, and no build output to keep in
-  sync with your bundler.
+- **A copy you own.** Files in your tree: no npm package, no runtime
+  dependency on the kit. An update overwrites a kit file you edited, and
+  says so first.
 - **Material 3, read from its spec.** Each component cites its page of
-  m3.material.io in its doc comment, and is reviewed against Material's
-  pages. The `ds-spec` skill reads the live spec, its Do's and Don'ts and its
-  tokens.
-- **React Aria's behaviour and accessibility.** Every component takes its
-  accessible behaviour from React Aria Components, and a fresh Vite app that
-  built a whole application shell from the kit has no Radix in its
-  dependency tree.
-- **The theme from one `DESIGN.md`**, in [Google Labs'
-  format](https://github.com/google-labs-code/design.md). The generator turns
-  it into both colour schemes, the type scale and the corners; components
-  name roles (`bg-primary`, `text-on-surface`), never values.
-- **Skills for coding agents.** `ds-theme`, `ds-build` and `ds-spec` land in
-  your project's `.claude/skills/`: theming from a brief, the rules for
-  building with the kit, and Material's spec.
-- **Every story is a test.** Each story of the catalog is rendered in
-  Chromium, played and checked by axe, under the Material theme and under a
-  deliberately un-Material preset, and compared to its committed screenshots.
+  m3.material.io and is reviewed against it.
+- **Accessible by construction.** Behaviour is React Aria's, in every
+  component; no Radix in the dependency tree.
+- **One `DESIGN.md` for the look**, in [Google Labs'
+  format](https://github.com/google-labs-code/design.md): both colour
+  schemes, the type scale and the corners are generated from it.
+- **Made for coding agents.** The install brings three skills (`ds-theme`,
+  `ds-build`, `ds-spec`): "make it look like cyberpunk" is a request your
+  agent can carry out.
+- **Every story is a test**: rendered in Chromium, played, checked by axe
+  and compared to its screenshot, under two themes.
+
+## Where it stands
+
+The three layers are the direction; this is how far each one goes today.
+
+- **Behaviour: done.** Every component is built on React Aria Components.
+- **Philosophy: one, built in.** Material 3 is the only one, and its words are
+  in the components' props (`variant="tonal"`). Choosing another design
+  system, or bringing your company's own, is the goal, not a feature.
+- **Identity: colour, type and corners.** They come from your `DESIGN.md`.
+  A shape that is not a rounded corner, what a press does to it, and motion
+  are still decided inside the components: changing them means editing a kit
+  file today. Opening them is the work in progress.
 
 ## Install
 
@@ -143,6 +154,12 @@ Tailwind scan, your linter), coming from `@md3`, and installing by copying
 the folder instead.
 
 ## Update
+
+Dry-run, read the changelog, overwrite. An update never touches your
+`DESIGN.md` or your theme.
+
+<details>
+<summary>The commands, and what a themed or edited project does besides</summary>
 
 From a clean working tree (commit first), in the folder that holds
 `components.json`:
@@ -190,6 +207,8 @@ file never needs it.
 The rest, and why it works this way, is in
 [Versioning and updates](docs/updating.md).
 
+</details>
+
 ## Components
 
 Each links to its page of the [catalog](https://french-tech-homies.github.io/design-system/),
@@ -210,6 +229,9 @@ where every variant is drawn, in light and dark.
 Seventeen the kit ships that Material 3 does not describe, each built on
 Material's foundations and saying so in its doc comment. How one joins the
 group is in [What this kit is](docs/what-this-kit-is.md).
+
+<details>
+<summary>The list</summary>
 
 <!-- own-components -->
 
@@ -240,6 +262,8 @@ group is in [What this kit is](docs/what-this-kit-is.md).
 
 <!-- /own-components -->
 
+</details>
+
 ### Blocks
 
 Parts that neither Material 3 nor React Aria describes, built from the kit's
@@ -247,6 +271,9 @@ components and handed to a project to edit. `npx shadcn add @ds/<name>` copies
 one into your own components, outside the kit's folder: it is yours from then
 on, and an update of the kit never replaces it. What a block is:
 [What this kit is](docs/what-this-kit-is.md).
+
+<details>
+<summary>The list</summary>
 
 - `pager-block`: the pages of a list or a table: the range shown, previous
   and next, a page-size menu.
@@ -327,6 +354,8 @@ on, and an update of the kit never replaces it. What a block is:
 [pressable]: https://french-tech-homies.github.io/design-system/?path=/story/md3-actions-pressable--around-an-avatar
 [meter]: https://french-tech-homies.github.io/design-system/?path=/story/md3-communication-meter--default
 [colorpicker]: https://french-tech-homies.github.io/design-system/?path=/story/md3-selection-color-picker--picker
+
+</details>
 
 ## Learn more
 

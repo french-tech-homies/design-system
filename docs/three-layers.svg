@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 372" width="880" height="372" role="img" aria-labelledby="t d">
+  <title id="t">The kit's three layers</title>
+  <desc id="d">Three layers stacked. At the top, identity: your colours, type, shape and motion, written in your DESIGN.md. In the middle, philosophy: a design system's specification as the defaults, Material Design 3 today. At the bottom, behaviour: accessibility, keyboard, focus and press, from React Aria Components. Each layer keeps what is below it.</desc>
+  <style>
+    .bg{fill:#fff}.ink{fill:#1b1c1f}.mute{fill:#5b5e66}.line{stroke:#c9ccd4}
+    .l1{fill:#fdf3d0;stroke:#d9a400}.l2{fill:#e9ecf7;stroke:#52607a}.l3{fill:#eef0f2;stroke:#8a8f99}
+    .tag{fill:#fff;stroke:#c9ccd4}
+    text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .h{font-size:20px;font-weight:650}.s{font-size:14px}.k{font-size:12px;font-weight:600;letter-spacing:.08em}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+    @media (prefers-color-scheme:dark){
+      .bg{fill:#0d1117}.ink{fill:#e9eaee}.mute{fill:#a3a7b0}.line{stroke:#3a3f4a}
+      .l1{fill:#3a2f08;stroke:#e0b020}.l2{fill:#1e2536;stroke:#8fa0c4}.l3{fill:#1c1f25;stroke:#6b7079}
+      .tag{fill:#0d1117;stroke:#3a3f4a}
+    }
+  </style>
+  <rect class="bg" width="880" height="372"/>
+
+  <!-- identity: cut corners, as a project's own shape -->
+  <path class="l1" stroke-width="1.5" d="M20 20h820l20 20v64H40L20 84z"/>
+  <text class="k mute" x="44" y="48">IDENTITY · YOURS</text>
+  <text class="h ink" x="44" y="76">Your colours, type, shape and motion</text>
+  <rect class="tag" x="560" y="42" width="276" height="40" rx="6"/>
+  <text class="m ink" x="576" y="67">DESIGN.md → your theme</text>
+
+  <!-- philosophy -->
+  <rect class="l2" stroke-width="1.5" x="20" y="132" width="840" height="84" rx="20"/>
+  <text class="k mute" x="44" y="160">PHILOSOPHY · A DESIGN SYSTEM'S SPEC AS THE DEFAULTS</text>
+  <text class="h ink" x="44" y="188">Components, sizes, states and spacing</text>
+  <rect class="tag" x="560" y="154" width="276" height="40" rx="6"/>
+  <text class="m ink" x="576" y="179">Material Design 3 · today</text>
+
+  <!-- behaviour -->
+  <rect class="l3" stroke-width="1.5" x="20" y="244" width="840" height="84" rx="4"/>
+  <text class="k mute" x="44" y="272">BEHAVIOUR · KEPT</text>
+  <text class="h ink" x="44" y="300">Accessibility, keyboard, focus, press</text>
+  <rect class="tag" x="560" y="266" width="276" height="40" rx="6"/>
+  <text class="m ink" x="576" y="291">React Aria Components</text>
+
+  <path class="line" stroke-width="1.5" fill="none" d="M440 216v28M440 104v28"/>
+  <text class="s mute" x="440" y="356" text-anchor="middle">Each layer keeps the ones below it: change the top, and the rest stays.</text>
+</svg>
