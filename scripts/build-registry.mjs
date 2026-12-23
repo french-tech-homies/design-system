@@ -755,9 +755,9 @@ const components = [
     name: "divider",
     title: "Divider",
     description:
-      "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default. Server-safe.",
+      "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default.",
     files: [file("components/Divider.tsx")],
-    deps: ["utils"],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "progress-indicator",

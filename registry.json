@@ -1662,9 +1662,11 @@
       "name": "divider",
       "type": "registry:ui",
       "title": "Divider",
-      "description": "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default. Server-safe.",
+      "description": "The 1dp outline-variant line: full-width, inset (16dp leading) and middle-inset, horizontal or vertical, decorative by default.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
