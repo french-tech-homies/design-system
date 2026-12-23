@@ -293,11 +293,49 @@ twice, in this order:
    person, and the next agent, read what the product looks like.
 2. **As a recipe, in a file of the project's**, outside the kit's folder and
    outside `theme/` (`identity.tsx`, beside the project's providers), with the
-   names declared in a `.d.ts` and the recipe given once at the root. How:
-   `<kit>/docs/theming.md`, "A component's recipe". Write whole class names
-   (Tailwind reads only those), colours as role utilities, and a state's
-   effect inside the value (`data-pressed:`, `data-selected:`,
-   `aria-expanded:`).
+   names declared in a `.d.ts` and the recipe given once at the root:
+
+   ```tsx
+   // kit.d.ts: the kit's Button, by the path the project imports it from
+   declare module "@/components/ui/ds/components/Button" {
+     interface ButtonShapes { cut: true }
+     interface ButtonVariants { quiet: true }
+   }
+
+   // identity.tsx
+   export const button = extendButtonRecipe({
+     variants: {
+       shape: {
+         cut: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel] data-pressed:rounded-tr-[6px] data-pressed:rounded-bl-[6px]",
+       },
+       variant: {
+         quiet: { base: "bg-surface-container-high text-on-surface", stateLayer: "bg-on-surface" },
+       },
+     },
+     compoundVariants: [
+       { variant: "quiet", color: "error", class: { base: "text-error", stateLayer: "bg-error" } },
+     ],
+     defaultVariants: { shape: "cut", press: "none" },
+   });
+
+   // the root, beside React Aria's providers
+   <ButtonRecipeContext.Provider value={button}>{children}</ButtonRecipeContext.Provider>
+   ```
+
+   The rules, which the comment on `extendButtonRecipe` in
+   `<kit>/components/Button.tsx` gives whole:
+   - A new name is added; a name the recipe has (`round`, `filled`) is
+     replaced whole.
+   - Write whole class names (Tailwind reads only those) and colours as role
+     utilities.
+   - A state's effect is inside the value (`data-pressed:`, `data-selected:`,
+     `aria-expanded:` while a menu the button opened is open). A shape with no
+     pressed corners keeps still.
+   - The dip under a press is the `press` axis: `dip` or `none`.
+   - Every default is the recipe's: `variant`, `size`, `shape`, `color`,
+     `press`.
+   - A variant of the project's needs a rule for `color="error"`, as above.
+   - A wrong name throws where the recipe is made.
 
 Then look at it: the component's stories under the project's theme, a press
 and the keyboard ring included, in both schemes. A shape made of
