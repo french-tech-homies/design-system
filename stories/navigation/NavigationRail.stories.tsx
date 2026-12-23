@@ -130,3 +130,38 @@ export const BothStates: Story = {
     </div>
   ),
 };
+
+function ExpandingRail(args: React.ComponentProps<typeof NavigationRail>) {
+  const [isExpanded, setExpanded] = React.useState(false);
+  return (
+    <NavigationRail
+      {...args}
+      isExpanded={isExpanded}
+      header={
+        <IconButton
+          variant="standard"
+          icon={MenuIcon}
+          aria-label={isExpanded ? "Collapse navigation" : "Expand navigation"}
+          onPress={() => setExpanded(!isExpanded)}
+        />
+      }
+    />
+  );
+}
+
+/**
+ * The menu button expands the rail and collapses it: the destinations glide
+ * with its width, and turn back with it when it is pressed again on the way.
+ */
+export const Expanding: Story = {
+  args: {
+    items: [
+      { id: "live", label: "Orders", icon: RadioTower, badge: 3 },
+      { id: "history", label: "History", icon: ShoppingBasket },
+      { id: "menus", label: "Menus", icon: Utensils, badge: true },
+      { id: "stats", label: "Analytics", icon: AreaChart, badge: 1200 },
+    ],
+    defaultSelectedKey: "live",
+  },
+  render: (args) => frame(<ExpandingRail {...args} />),
+};
