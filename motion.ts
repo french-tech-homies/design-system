@@ -1,14 +1,23 @@
 "use client";
 
-import { createElement, useLayoutEffect, useRef, useState } from "react";
+import {
+  createElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from "react";
 
 /**
  * How the kit's overlays come and go, and how its compact controls answer a
  * press. A dialog and a modal side sheet grow out of the control that opened
  * them and shrink back into it, a pop-up unrolls from the edge that touches
- * its trigger, and the other overlays slide or fade; a button, a chip or a
- * segment dips while it is pressed. The rule every part follows is
- * `DESIGN.md`, "Motion".
+ * its trigger, and the other overlays slide or fade; a bottom sheet and a
+ * modal navigation drawer also follow a swipe; a button, a chip or a segment
+ * dips while it is pressed. The rule every part follows is `DESIGN.md`,
+ * "Motion".
  *
  * What leaves animates out too: a closed snackbar and a cleared badge.
  *
@@ -19,7 +28,7 @@ import { createElement, useLayoutEffect, useRef, useState } from "react";
  *
  * What this file holds, in order: which control opened a dialog, the layer
  * and the measures of the morph, what stays on the page until it has left, the
- * classes the overlays share, and the press's.
+ * classes the overlays share, the press's, and the swipe.
  */
 
 const classes = (...parts: string[]) => parts.join(" ");
@@ -334,16 +343,26 @@ export const fadeMotion = classes(
   "motion-safe:data-entering:opacity-0 motion-safe:data-exiting:opacity-0",
 );
 
+// Where a swipe left the panel, and the time and curve it is let go with
+// (`useSwipe`). Unset, the panel rests in place and takes the written times.
+const swiped = classes(
+  "[translate:var(--swipe)]",
+  "motion-safe:transition-[translate]",
+  "motion-safe:duration-[var(--swipe-ms,var(--md3-duration-medium-2))]",
+  "motion-safe:ease-[var(--swipe-ease,var(--md-sys-motion-easing-emphasized-decelerate))]",
+  "motion-safe:data-entering:transition-none",
+  "motion-safe:data-exiting:duration-[var(--swipe-ms,var(--md3-duration-short-4))]",
+  "motion-safe:data-exiting:ease-[var(--swipe-ease,var(--md-sys-motion-easing-emphasized-accelerate))]",
+);
+
 /** An overlay that comes from an edge of the window. */
 export const slideMotion = {
   left: classes(
-    "motion-safe:transition-[translate]",
-    inAndOut,
+    swiped,
     "motion-safe:data-entering:-translate-x-full motion-safe:data-exiting:-translate-x-full",
   ),
   bottom: classes(
-    "motion-safe:transition-[translate]",
-    inAndOut,
+    swiped,
     "motion-safe:data-entering:translate-y-full motion-safe:data-exiting:translate-y-full",
   ),
 };
@@ -541,3 +560,312 @@ export const pressArea = {
       answers it (`target`), are a value of its recipe. */
   box,
 };
+
+/* ---- the swipe --------------------------------------------------------- */
+
+/** Movement under this, in px, is still a press, and stays the control's. */
+const SWIPE_SLOP = 8;
+/** px/ms from which letting go is a flick: Compose's drawer takes 400 dp/s. */
+const FLICK = 0.4;
+/** The speed is that of the last 100 ms: a finger that stops has none. */
+const SPEED_MS = 100;
+/** What answers a drag itself, or holds text a drag selects. */
+const DRAGS_ITSELF = "input,textarea,select,[contenteditable],[role=slider]";
+
+/** A slider's track says that it answers every touch by its `touch-action`. */
+function dragsItself(target: Element, panel: Element) {
+  if (target.closest(DRAGS_ITSELF)) return true;
+  for (let el: Element | null = target; el && el !== panel; el = el.parentElement)
+    if (getComputedStyle(el).touchAction === "none") return true;
+  return false;
+}
+
+/** Text of `panel` is selected: the drag is the selection's. */
+function holdsSelection(panel: Element) {
+  const selection = document.getSelection();
+  return (
+    !!selection && !selection.isCollapsed && panel.contains(selection.anchorNode)
+  );
+}
+
+const heightOf = (el: Element) => el.getBoundingClientRect().height;
+
+/** Holds the box at `height`, past its own maximum, or gives it back. */
+function holdHeight(box: HTMLElement | null | undefined, height: number | null) {
+  if (!box) return;
+  box.style.height = height === null ? "" : `${height}px`;
+  box.style.maxHeight = height === null ? "" : "none";
+}
+
+/**
+ * Writes the time and the curve of a panel let go `left` px from its end, at
+ * `speed` px/ms towards it.
+ *
+ * The curve is `cubic-bezier(1/3, y1, 2/3, y2)`, whose slope starts at
+ * 3 × y1: the finger's speed, as a share of the way a millisecond. A panel
+ * that leaves never slows down, one that settles ends still. A fast one takes
+ * less time rather than a steeper curve, so both y stay within 0 and 1 and
+ * nothing passes its end.
+ */
+function writePace(
+  el: HTMLElement,
+  left: number,
+  speed: number,
+  leaves: boolean,
+) {
+  const value = getComputedStyle(el)
+    .getPropertyValue(
+      leaves ? "--md3-duration-short-4" : "--md3-duration-medium-2",
+    )
+    .trim();
+  const longest = parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+  const steepest = leaves ? 1 : 3;
+  const towards = Math.max(speed, 0);
+  const ms =
+    towards > 0 ? Math.min(longest, (steepest * left) / towards) : longest;
+  const slope = left > 0 ? Math.min((towards * ms) / left, steepest) : 0;
+  el.style.setProperty("--swipe-ms", `${ms}ms`);
+  el.style.setProperty(
+    "--swipe-ease",
+    `cubic-bezier(0.3333, ${slope / 3}, 0.6667, ${leaves ? (1 + slope) / 3 : 1})`,
+  );
+}
+
+/**
+ * Lets a finger move an overlay of `slideMotion` off its edge, and lets it go
+ * at the finger's speed. Returns the handler to put in
+ * `onPointerDownCapture` of what a swipe may start on.
+ *
+ * - **The capture phase**, because React Aria's `usePress` stops
+ *   `pointerdown` from bubbling: a handler around one of its buttons never
+ *   hears it. It also gives back the capture a touch has by itself, so the
+ *   rest is heard on `document`.
+ * - **The panel takes the pointer** only once it moved `SWIPE_SLOP` the
+ *   panel's way. That cancels the press under it; a press that did not move,
+ *   or a scroll, is left alone.
+ * - **The place is a variable**, `--swipe`, that the panel's resting class
+ *   reads. When the component closes, the `data-exiting` class overrides it
+ *   and the browser goes from the finger's place to the edge. An inline
+ *   `translate` would win over that class, and React Aria, seeing no
+ *   transition, would remove the panel at once.
+ * - **Nothing touches a transition that takes the panel out.** React Aria
+ *   waits for that very one, and could wait for ever for one restarted.
+ *
+ * A panel its component keeps open goes back to its place, or to the place
+ * of its new height: `sized` is the box whose height a swipe may change. It
+ * grows when pulled past its place, is never squashed, and a box that becomes
+ * lower keeps its height until the rest has slid out of sight.
+ */
+export function useSwipe({
+  edge,
+  panel,
+  sized,
+  isOpen,
+  distance,
+  touchOnly = false,
+  onSwipe,
+}: {
+  edge: "bottom" | "left";
+  /** What moves: it carries `slideMotion`, or reads `--swipe` itself. */
+  panel: RefObject<HTMLElement | null>;
+  sized?: RefObject<HTMLElement | null>;
+  isOpen: boolean;
+  /** How far a slow drag goes before it counts, for a panel of this size. */
+  distance: (size: number) => number;
+  /** Leaves the mouse alone, and what in the panel answers a drag itself. */
+  touchOnly?: boolean;
+  /** A swipe that counts: `away` towards the edge, or `back` from it. */
+  onSwipe: (way: "away" | "back") => void;
+}) {
+  const latest = useRef({ isOpen, onSwipe });
+  useLayoutEffect(() => {
+    latest.current = { isOpen, onSwipe };
+  });
+  /** Stops listening; null while no finger is down. */
+  const stop = useRef<(() => void) | null>(null);
+  /** The gesture whose end is under way: a new one takes over from it. */
+  const gesture = useRef(0);
+  useEffect(() => () => stop.current?.(), []);
+
+  const sizeOf = (el: HTMLElement) =>
+    edge === "bottom" ? el.offsetHeight : el.offsetWidth;
+  const put = (el: HTMLElement, offset: number) =>
+    el.style.setProperty(
+      "--swipe",
+      edge === "bottom" ? `0 ${offset}px` : `${-offset}px 0`,
+    );
+  /** Stops the panel where it is drawn, and says how far off its place that
+      is. Its box is read, not its `translate`, which is a percentage for as
+      long as it comes in. */
+  const take = (el: HTMLElement) => {
+    const drawn = el.getBoundingClientRect();
+    el.style.transition = "none";
+    put(el, 0);
+    const rest = el.getBoundingClientRect();
+    return edge === "bottom" ? drawn.bottom - rest.bottom : rest.left - drawn.left;
+  };
+  const clear = (el: HTMLElement) => {
+    el.style.transition = "none";
+    for (const name of ["--swipe", "--swipe-ms", "--swipe-ease"])
+      el.style.removeProperty(name);
+    holdHeight(sized?.current, null);
+    void el.offsetHeight;
+    el.style.transition = "";
+  };
+  const clearOnceStill = async (el: HTMLElement, id: number) => {
+    for (;;) {
+      const moving = el
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition);
+      if (!moving.length) break;
+      await Promise.allSettled(moving.map((a) => a.finished));
+    }
+    if (gesture.current === id) clear(el);
+  };
+
+  /** From where the panel is to its place, at the finger's speed. */
+  const settle = (
+    el: HTMLElement,
+    offset: number,
+    drawn: number,
+    speed: number,
+  ) => {
+    const box = sized?.current;
+    let from = offset;
+    let to = 0;
+    if (box) {
+      holdHeight(box, null);
+      const rest = heightOf(box);
+      if (rest >= drawn) from = offset + rest - drawn;
+      else {
+        holdHeight(box, drawn);
+        to = drawn - rest;
+      }
+    }
+    el.style.transition = "none";
+    put(el, from);
+    void el.offsetHeight;
+    writePace(el, Math.abs(to - from), to > from ? speed : -speed, false);
+    el.style.transition = "";
+    put(el, to);
+  };
+
+  const letGo = (
+    el: HTMLElement,
+    offset: number,
+    way: "away" | "back" | null,
+    speed: number,
+  ) => {
+    const id = ++gesture.current;
+    const drawn = sized?.current ? heightOf(sized.current) : 0;
+    // Written before the component is told: its exit may start in this task.
+    writePace(el, sizeOf(el) - offset, speed, true);
+    el.style.transition = "";
+    if (way) latest.current.onSwipe(way);
+    // By the next frame React has drawn the component's answer, and nothing
+    // was painted meanwhile.
+    requestAnimationFrame(() => {
+      if (gesture.current !== id || !el.isConnected) return;
+      if (latest.current.isOpen) settle(el, offset, drawn, speed);
+      // Leaving, the exit's class has the place. One opened again on its way
+      // out comes back to its own.
+      else el.style.removeProperty("--swipe");
+      void clearOnceStill(el, id);
+    });
+  };
+
+  return (e: ReactPointerEvent<HTMLElement>) => {
+    const target = e.target as Element;
+    if (
+      stop.current ||
+      !isOpen ||
+      e.button !== 0 ||
+      !e.isPrimary ||
+      // React's events also come from what is drawn elsewhere, in a portal.
+      !e.currentTarget.contains(target) ||
+      (touchOnly &&
+        (e.pointerType === "mouse" || dragsItself(target, e.currentTarget)))
+    )
+      return;
+
+    const { pointerId, clientX, clientY } = e;
+    /** The panel as the finger took it; null until it did. */
+    let taken: { offset: number; height: number } | null = null;
+    /** How far off its place it was last put. */
+    let offset = 0;
+    let samples = [{ at: 0, time: e.timeStamp }];
+    const along = (m: PointerEvent) =>
+      edge === "bottom" ? m.clientY - clientY : clientX - m.clientX;
+    const across = (m: PointerEvent) =>
+      edge === "bottom" ? m.clientX - clientX : m.clientY - clientY;
+    const sample = (m: PointerEvent) => {
+      samples.push({ at: along(m), time: m.timeStamp });
+      samples = samples.filter((s) => m.timeStamp - s.time <= SPEED_MS);
+    };
+
+    const move = (m: PointerEvent) => {
+      const el = panel.current;
+      if (m.pointerId !== pointerId || !el || !latest.current.isOpen) return;
+      sample(m);
+      const by = along(m);
+      const box = sized?.current;
+      if (!taken) {
+        if (Math.hypot(by, across(m)) < SWIPE_SLOP) return;
+        if (
+          Math.abs(across(m)) > Math.abs(by) ||
+          (touchOnly && holdsSelection(el))
+        )
+          return stop.current?.();
+        gesture.current++;
+        taken = { offset: take(el), height: box ? heightOf(box) : 0 };
+        try {
+          el.setPointerCapture(pointerId);
+        } catch {
+          // The pointer is gone already: its end is heard all the same.
+        }
+      }
+      const at = taken.offset + by;
+      offset = Math.max(at, 0);
+      put(el, offset);
+      // Pulled past its place the box grows, up to what holds it. One caught
+      // on its way to another height keeps the height it is drawn at.
+      if (box && (at < 0 || box.style.height)) {
+        const room = (el.offsetParent ?? document.documentElement).clientHeight;
+        holdHeight(box, Math.min(taken.height + Math.max(-at, 0), room));
+      }
+    };
+
+    const end = (m: PointerEvent) => {
+      if (m.pointerId !== pointerId) return;
+      stop.current?.();
+      const el = panel.current;
+      if (!taken || !el) return;
+      sample(m);
+      const first = samples[0]!;
+      const last = samples.at(-1)!;
+      const cancelled = m.type === "pointercancel";
+      const speed =
+        cancelled || last.time === first.time
+          ? 0
+          : (last.at - first.at) / (last.time - first.time);
+      const by = along(m);
+      const counts =
+        !cancelled &&
+        latest.current.isOpen &&
+        (Math.abs(speed) >= FLICK
+          ? speed > 0 === by > 0
+          : Math.abs(by) >= distance(sizeOf(el)));
+      letGo(el, offset, counts ? (by > 0 ? "away" : "back") : null, speed);
+    };
+
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
+    stop.current = () => {
+      stop.current = null;
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", end);
+      document.removeEventListener("pointercancel", end);
+    };
+  };
+}

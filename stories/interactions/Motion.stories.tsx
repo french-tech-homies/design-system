@@ -80,7 +80,7 @@ import {
   TooltipTrigger,
 } from "@french-tech-homies/design-system/components/Tooltip";
 
-import { arrived, motionMisses } from "./motion-reading";
+import { arrived, hold, motionMisses, token } from "./motion-reading";
 
 /**
  * How the kit's parts move (`motion.ts`, and `Tabs.tsx` for its own): a dialog and a modal side
@@ -130,44 +130,6 @@ async function expectSameBox(actual: Box, wanted: Box) {
     (side) => Math.abs(actual[side] - wanted[side]) > 1,
   );
   await expect({ off, actual, wanted }).toEqual({ off: [], actual, wanted });
-}
-
-/** A named duration, as the theme drawn now writes it. */
-const token = (name: string) => {
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(`--md3-duration-${name}`)
-    .trim();
-  return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
-};
-
-/** Pauses each transition as it starts, until `release` lets them end. */
-function hold() {
-  // Kept: one put past its own end is no longer among the page's, and what
-  // waits for it to finish would wait for ever.
-  const paused = new Set<Animation>();
-  const pause = () => {
-    for (const animation of document.getAnimations()) {
-      if (animation.playState !== "paused") animation.pause();
-      paused.add(animation);
-    }
-  };
-  document.addEventListener("transitionrun", pause, true);
-  return {
-    /** Puts what is held at `time` ms, or at its last moment. */
-    at(time: number | "end") {
-      for (const animation of document.getAnimations())
-        animation.currentTime =
-          time === "end"
-            ? Number(animation.effect!.getComputedTiming().endTime) - 0.01
-            : time;
-    },
-    release() {
-      document.removeEventListener("transitionrun", pause, true);
-      for (const animation of new Set([...paused, ...document.getAnimations()]))
-        if (animation instanceof CSSTransition && animation.playState !== "idle")
-          animation.finish();
-    },
-  };
 }
 
 /** How long `el` itself moves, once it has started to. */

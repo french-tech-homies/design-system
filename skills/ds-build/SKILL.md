@@ -195,6 +195,11 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     nothing for it, and open the dialog from the press (`onPress`), since one
     opened more than 300 ms after it only fades in. Lay no entrance of your
     own over a kit overlay.
+  - **A swipe closes a bottom sheet and the modal navigation drawer**: the
+    sheet by its drag handle, the drawer by touch or pen, anywhere on it. Both
+    then call `onClose`. `modalProps={{ isDismissable: false }}` stops it on a
+    modal sheet, and a sheet with `showDragHandle={false}` has none. Add no
+    drag of your own to either.
   - **A pop-up unrolls from the edge that touches its control** (a menu, a
     popover, a select's options, a docked calendar, a preview card), in
     200 ms, and closes in 150; a context menu from the pointer. A closed one

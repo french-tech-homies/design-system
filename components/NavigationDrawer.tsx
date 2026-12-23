@@ -16,7 +16,7 @@ import {
   type NavigationItem,
 } from "./BottomNavigation";
 import { Divider } from "./Divider";
-import { scrimMotion, slideMotion, useLeaving } from "../motion";
+import { scrimMotion, slideMotion, useLeaving, useSwipe } from "../motion";
 import StateLayer from "../primitives/StateLayer";
 import { Label, Title } from "../primitives/Typography";
 import { cn, focusRing, tv } from "../utils";
@@ -50,7 +50,12 @@ const styles = tv({
     variant: {
       standard: { base: "bg-surface" },
       // `…modal.container.{color,elevation}`.
-      modal: { base: "bg-surface-container-low shadow-elevation-1" },
+      // The browser scrolls it up and down and leaves the sideways swipe. The
+      // list says so again: a box that scrolls allows every direction anew.
+      modal: {
+        base: "touch-pan-y touch-pinch-zoom bg-surface-container-low shadow-elevation-1",
+        inner: "touch-pan-y touch-pinch-zoom",
+      },
     },
     isActive: {
       true: {
@@ -99,7 +104,8 @@ export type NavigationDrawerProps = {
   variant?: "standard" | "modal";
   /** Modal only. */
   isOpen?: boolean;
-  /** Modal only: Escape, a click outside, or a destination being chosen. */
+  /** Modal only: Escape, a click outside, a swipe towards the edge, or a
+      destination being chosen. */
   onClose?: () => void;
   /** Pinned to the bottom — an account row, a theme toggle. */
   footer?: React.ReactNode;
@@ -128,7 +134,12 @@ export type NavigationDrawerProps = {
  *   `ModalOverlay` + `Modal` + `Dialog`. It slides in from the window's edge
  *   over 300 ms and back out over 200, whatever opened it, and is drawn at
  *   once under reduced motion: CSS transitions on `data-entering` and
- *   `data-exiting`, with no animation library.
+ *   `data-exiting`, with no animation library. By touch or pen it follows a
+ *   swipe towards the left edge, and closes on a flick, or on a slow drag
+ *   past half its width; let go earlier, it returns. It goes on at the
+ *   finger's speed, without a bounce (`useSwipe`, `motion.ts`). A mouse does
+ *   not move it, so its text can be selected, and neither does a drag on a
+ *   field or a slider in it.
  *
  * The measurements are the spec's: a 360dp container with 16dp rounded
  * trailing corners (`md.comp.navigation-drawer.container.{width,shape}`,
@@ -190,8 +201,21 @@ export function NavigationDrawer({
     if (variant === "modal") onClose?.();
   };
 
+  const modalRef = React.useRef<HTMLDivElement>(null);
+  const startSwipe = useSwipe({
+    edge: "left",
+    panel: modalRef,
+    isOpen,
+    distance: (width) => width / 2,
+    touchOnly: true,
+    onSwipe: (way) => {
+      if (way === "away") onClose?.();
+    },
+  });
+
   const body = (
     <nav
+      onPointerDownCapture={variant === "modal" ? startSwipe : undefined}
       data-slot="navigation-drawer"
       data-variant={variant}
       aria-label={ariaLabel}
@@ -261,6 +285,7 @@ export function NavigationDrawer({
       )}
     >
       <AriaModal
+        ref={modalRef}
         className={cn(
           "fixed top-0 left-0 h-full w-fit",
           slideMotion.left,

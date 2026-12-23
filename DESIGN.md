@@ -108,6 +108,10 @@ dialog fades and zooms in slightly, a full-screen one fades, and a side sheet
 slides from its edge. A bottom sheet, a navigation drawer and a search view
 keep their own slide or fade, over the same times. A tooltip takes 150 ms.
 
+A bottom sheet and a modal navigation drawer follow a swipe, and go on from
+where it let them go at the finger's speed, without a bounce: within 200 ms
+(`short-4`) to leave, and 300 ms (`medium-2`) to settle in their place.
+
 A pop-up, what opens beside its control (a menu, a select's options, a docked
 calendar, a preview card), fades and unrolls from the edge that touches the
 control, on whichever side it was placed. It opens in 200 ms (`short-4`,
