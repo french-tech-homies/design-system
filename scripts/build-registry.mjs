@@ -766,7 +766,7 @@ const components = [
       "Linear and circular progress indicators, each flat or wavy, determinate or indeterminate, on React Aria ProgressBar — primary active indicator, secondary-container track, a 4dp gap, and a stop indicator on the determinate linear bar. Carries its own keyframe; no animation library.",
     files: [file("components/ProgressIndicator.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "loading-indicator",
