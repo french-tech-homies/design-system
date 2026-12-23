@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * The baselines in `screenshots/` are the catalog's, one for one: every story
- * the story tests run has its four pictures (light and dark, under each
- * preset), and no picture is left behind by a story renamed or removed.
+ * that keeps a picture (`scripts/pictured.mjs`) has its one, in dark, and
+ * nothing else is there: no picture left behind by a story renamed or
+ * removed, none of a behaviour test, of another preset or in light.
  *
  *     node scripts/check-screenshots.mjs storybook-static/index.json
  *
@@ -10,25 +11,23 @@
  * the build. A missing picture also fails its story's comparison; a picture
  * left behind fails nowhere else.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PRESETS = ["material", "editorial"];
-export const THEMES = ["light", "dark"];
+import { isPictured, PICTURED_PRESET, PICTURED_THEME } from "./pictured.mjs";
 
 /** The ids of the stories whose pictures are compared. */
 export function comparedStories(index) {
   return Object.values(index.entries)
     .filter((e) => e.type === "story" && e.tags.includes("test") && !e.tags.includes("no-screenshot"))
+    .filter((e) => isPictured(e.id))
     .map((e) => e.id);
 }
 
 /** What is missing and what is left behind, as paths under `screenshots/`. */
 export function compare(ids, files) {
-  const expected = new Set(
-    ids.flatMap((id) => PRESETS.flatMap((p) => THEMES.map((t) => `${p}/${id}.${t}.png`))),
-  );
+  const expected = new Set(ids.map((id) => `${PICTURED_PRESET}/${id}.${PICTURED_THEME}.png`));
   const present = new Set(files);
   return {
     missing: [...expected].filter((f) => !present.has(f)).sort(),
@@ -36,10 +35,11 @@ export function compare(ids, files) {
   };
 }
 
-function listed(dir) {
-  return PRESETS.flatMap((p) =>
-    existsSync(join(dir, p)) ? readdirSync(join(dir, p)).map((f) => `${p}/${f}`) : [],
-  );
+/** Every file under `dir`, whatever its folder: a preset's that is gone too. */
+export function listed(dir) {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => relative(dir, join(e.parentPath, e.name)).split(sep).join("/"));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -52,7 +52,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ids = comparedStories(JSON.parse(readFileSync(indexPath, "utf8")));
   const { missing, orphaned } = compare(ids, listed(join(root, "screenshots")));
   for (const f of missing) console.error(`missing: screenshots/${f} (npm run screenshots:update)`);
-  for (const f of orphaned) console.error(`no story: screenshots/${f} (delete it)`);
+  for (const f of orphaned) console.error(`no story keeps it: screenshots/${f} (delete it)`);
   if (missing.length || orphaned.length) process.exit(1);
-  console.log(`${ids.length} stories, ${ids.length * PRESETS.length * THEMES.length} baselines, none left behind`);
+  console.log(`${ids.length} pictured stories, one baseline each, none left behind`);
 }

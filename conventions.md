@@ -58,7 +58,7 @@ wins over `colorRole` — which is named that way, and not `color`, because
 `color` is a real (deprecated) HTML attribute and these primitives are
 prop-forwarding targets. `stories/foundations/Typography.stories.tsx`'s
 `OnColoredContainers` renders every role on every colored container so axe
-keeps this honest under both presets.
+keeps this honest.
 
 Other scales, one utility family each:
 
@@ -180,12 +180,21 @@ is invited to touch only the first two:
   holds to the components, and in the `ds-identity` skill's `design-md.md`. One
   is added only when a project asks for it, as a general seam whose default
   is Material's, never one app's look.
-- **style modules** — `components/<x>-styles.ts` exporting a `tv` object named
-  `<x>Styles`. `components/field-styles.ts` → `fieldStyles` is the precedent
+- **style modules** — `components/<x>-styles.ts` exporting a recipe (below)
+  that more than one component renders from, named `<x>Recipe`.
+  `components/field-styles.ts` → `fieldRecipe` is the precedent
   and the naming contract. These are the only component-level files whose
   names an update keeps for an app that edited them, so their **slot and
   variant names are API**: renaming or
   removing one is a breaking change, changing what a slot contains is not.
+  The module holds no React, since a server component may import it: what a
+  project extends it with (`extend<X>Recipe`, its context, its provider key)
+  and the hook its components read it by are its client half,
+  `components/<x>-recipe.ts` (`field-recipe.ts`, `picker-dialog-recipe.ts`),
+  or the component's own file where one file alone draws from it
+  (`DatePicker.tsx`). One component differs from the shared recipe by a rule
+  of it (`{ component: "select", class }`), which wins; what a component draws
+  alone has a recipe of its own, under its own key.
 - **recipes** — a component whose look a project changes exports its `tv` as
   `<name>Recipe` from its own file, with `extend<Name>Recipe` (over
   `extendRecipe`, `recipe.ts`), a `<Name>RecipeContext`, and its key added to
@@ -200,7 +209,12 @@ is invited to touch only the first two:
   shape's corners at rest, pressed and selected), so a project's value of the
   same name replaces Material's whole. A replaced value takes the recipe's
   `compoundVariants` for that name with it, except a size's, which hold what
-  must outlive it (the 48dp target).
+  must outlive it (the 48dp target). What must hold under any look (a field's
+  padding, its label's float) is keyed by an axis only a rule may name
+  (`kind`), left out of what `extend<Name>Recipe` is typed to take, and reads
+  the measures a look sets as CSS variables (`--field-inset`), each with a
+  fallback. A recipe with no look to name has `slots` alone: no axis is made
+  up for it.
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
   `motion.ts`, `glide.tsx`, `glide-features.ts`, `recipe.ts`,
   `recipes-provider.tsx`, `icons.tsx`. An update
@@ -216,9 +230,9 @@ function. Otherwise keep it as `const styles = tv({…})` in the component file,
 until the component is given a recipe (above): then that `tv` is the recipe,
 exported.
 A component that shares an anatomy with an existing module must render from
-that module — add a variant to it rather than a second copy (`fieldStyles`'
+that module — add a variant to it rather than a second copy (`fieldRecipe`'
 `kind` variant is how one container serves typed, composite, segmented and
-trigger fields; `pickerDialogStyles` is the one dialog shell of the date and
+trigger fields; `pickerDialogRecipe` is the one dialog shell of the date and
 time pickers). Whatever the layer, `npm run registry:build` must keep generating it:
 no hand-maintained registry items, ever.
 
@@ -319,7 +333,7 @@ MD3 dictate anatomy, tokens and behaviour on top.
     npm run build-storybook    # what CI runs
     npm run theme:resolve      # refresh tokens/resolved.json
     npm run test-storybook   # every story, rendered + axe
-    npm run screenshots      # the same, with each story's screenshots compared (Docker)
+    npm run screenshots      # the same, with each pictured story's screenshot compared (Docker)
 
 Stories live in `stories/`, grouped by Material's taxonomy —
 Foundations, Actions, Communication, Containment, Navigation, Selection. Each
@@ -355,8 +369,9 @@ of them:
    control that only works with a mouse is broken. Portalled surfaces
    (popovers, menus, modals) are not inside `canvasElement` — reach them with
    `screen`, not `within(canvasElement)`.
-3. **axe clean.** Every story is checked, under both presets. A violation
-   fails the build.
+3. **axe clean.** Every story is checked, under Material, the kit's own
+   default. A violation fails the build. A project answers for the contrast
+   of its own colours, with the generator's warning.
 4. **Any exception written down where it is made.** An accepted violation is a
    per-story `parameters.a11y.config.rules` entry with a comment saying why —
    either that the rule is wrong here (MD3's disabled content is
@@ -369,23 +384,23 @@ of them:
    list) needs a test in `stories/interactions/Focus.stories.tsx` that opens
    it by the keyboard and calls `expectVisibleFocus` on it. See
    `docs/catalog-and-tests.md`, "Focus".
-6. **Its screenshots.** Every story is compared to its committed pictures,
-   light and dark under both presets (`screenshots/`). A new story, or one
-   changed on purpose, is baselined with
-   `npm run screenshots:update -- <story file>`, and the pictures are
+6. **Its screenshots.** Every catalog and identity story is compared to its
+   one committed picture, in dark (`screenshots/`); a behaviour test has none.
+   A new story, or one changed on purpose, is baselined with
+   `npm run screenshots:update -- <story file>`, and the picture is
    committed with it. See `docs/catalog-and-tests.md`, "Screenshots".
 
-Both projects run from one Vitest config (`vitest.config.ts`): `material` uses
-the shipped tokens, `editorial` injects `__MD3_PRESET__` so the whole catalog
-renders under `tokens/preset-editorial.css`. Run one with
-`npm run test-storybook -- --project=editorial`.
+The kit is tested once, under Material, on what it adds itself: Material's
+defaults on React Aria's states, and a project's look over those defaults (the
+`Project identity` stories). `tokens/preset-editorial.css` is an example of
+another identity, in the catalog's toolbar, and is not tested.
 
 ## Not in the kit (yet)
 
 Nothing: every component Material 3 describes is in the kit.
 When adding one: follow the anatomy above, name variants after Material, cite
 its page in the doc comment, clear the
-quality bar (story, interaction test, axe under both presets), and keep
+quality bar (story, interaction test, axe), and keep
 `README.md`'s component table, "Components", current. A component Material 3
 does not describe is not on this list: it joins the kit only through the
 group in `README.md`, "The kit's own".

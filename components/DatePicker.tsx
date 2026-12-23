@@ -2,6 +2,7 @@
 
 import {
   Component,
+  createContext,
   createRef,
   useContext,
   useEffect,
@@ -63,14 +64,93 @@ import {
   XIcon,
 } from "../icons";
 import { transitionsEnd } from "../motion";
+import { extendRecipe, type RecipeExtension } from "../recipe";
+import { useRecipe } from "../recipes-provider";
 import { composeTailwindRenderProps } from "../render-props";
 import { Button } from "./Button";
-import { datePickerStyles } from "./date-picker-styles";
-import { fieldStyles, type FieldVariantProps } from "./field-styles";
+import { datePickerRecipe } from "./date-picker-styles";
+import {
+  type FieldClassNames,
+  type FieldLook,
+  type FieldStyles,
+  useFieldStyles,
+} from "./field-recipe";
 import IconButton from "./IconButton";
 import Modal from "./Modal";
-import { pickerDialogStyles } from "./picker-dialog-styles";
+import { type PickerDialogRecipe, usePickerDialogRecipe } from "./picker-dialog-recipe";
 
+/** The type of a calendar's recipe: Material's (`datePickerRecipe`,
+    `./date-picker-styles.ts`), or a project's extension of it. */
+export type DatePickerRecipe = typeof datePickerRecipe;
+
+type CalendarStyles = ReturnType<DatePickerRecipe>;
+type CalendarLayout = "docked" | "modal" | "range";
+
+/** What a project adds to the pickers' calendar: classes on a part (`slots`),
+ *  and rules for one calendar (`compoundVariants`). Its axes say which
+ *  calendar is drawn, so they take no value of a project's. */
+export type DatePickerRecipeExtension = RecipeExtension<
+  keyof CalendarStyles,
+  Record<never, never>,
+  {
+    layout?: CalendarLayout | CalendarLayout[];
+    outsideMonth?: "shown" | "hidden";
+    range?: boolean;
+  }
+>;
+
+declare module "../recipes-provider" {
+  interface Recipes {
+    /** The calendar of the date pickers. Their box is `field`'s, and their
+        dialog `pickerDialog`'s. */
+    datePicker: DatePickerRecipe;
+  }
+}
+
+/**
+ * A project's calendar: a recipe (Material's unless another is given) with the
+ * project's classes after the kit's. Given to `RecipesProvider` as
+ * `datePicker`, beside `field` (the box) and `pickerDialog` (the dialog).
+ *
+ *   const datePicker = extendDatePickerRecipe({
+ *     slots: { popover: "rounded-none", day: "rounded-none", year: "rounded-none" },
+ *     compoundVariants: [
+ *       // A chosen date; a range's ends and band are `range: true`.
+ *       {
+ *         range: false,
+ *         class: {
+ *           day: "group-data-selected/dpi:bg-tertiary group-data-selected/dpi:text-on-tertiary group-data-today/dpi:group-data-selected/dpi:text-on-tertiary",
+ *           dayStateLayer: "group-data-selected/dpi:bg-on-tertiary group-data-today/dpi:group-data-selected/dpi:bg-on-tertiary",
+ *         },
+ *       },
+ *     ],
+ *   });
+ *
+ * The parts are listed in `date-picker-styles.ts`, with the marks a class may
+ * read. A state layer and the ring follow the corners of the part they are on.
+ * What a chosen date looks like is a rule, since it differs in a range.
+ */
+export function extendDatePickerRecipe(
+  extension: DatePickerRecipeExtension,
+  from: DatePickerRecipe = datePickerRecipe,
+): DatePickerRecipe {
+  return extendRecipe("DatePicker", from, extension);
+}
+
+/** A recipe for the calendars under it alone. It wins over
+    `RecipesProvider`; empty where none is given. */
+export const DatePickerRecipeContext = createContext<DatePickerRecipe | null>(null);
+
+/** A calendar's parts, asked with one look, which its header, its menus and
+    its days are then handed. */
+function useCalendarStyles(layout: CalendarLayout) {
+  const recipe = useRecipe("datePicker", DatePickerRecipeContext, datePickerRecipe);
+  return recipe({
+    layout,
+    outsideMonth: layout === "docked" ? "shown" : "hidden",
+    range: layout === "range",
+  });
+}
 
 /** The words the pickers draw or announce, English by default. */
 export type DatePickerLabels = {
@@ -130,13 +210,19 @@ const defaultLabels: DatePickerLabels = {
   invalidRange: "The end date is before the start date",
 };
 
-type FieldProps = Pick<FieldVariantProps, "variant"> & {
+type FieldProps = FieldLook & {
   label?: string;
   /** Helper text under the field. Default: the date's format, "MM/DD/YYYY". */
   supportingText?: ReactNode;
   errorMessage?: string | ((validation: ValidationResult) => string);
   labels?: Partial<DatePickerLabels>;
   className?: string;
+  /** Classes for the field's named parts. The calendar and the dialog are
+   *  reached by their recipes. */
+  classNames?: Omit<
+    FieldClassNames,
+    "leadingIcon" | "affix" | "prefix" | "suffix" | "supportingText" | "counter"
+  > & { segment?: string };
 };
 
 export type DatePickerProps<T extends DateValue> = Omit<
@@ -218,6 +304,20 @@ type Mode = "calendar" | "input";
  * calendar opens. For the `short-2` both are there, the old one is a copy that
  * is inert and hidden from a screen reader.
  *
+ * A project's look, in three recipes given to `RecipesProvider`: the box, as
+ * every field's, is `field` (`extendFieldRecipe`, `./field-recipe.ts`), the
+ * calendar `datePicker` (`extendDatePickerRecipe`) and the dialog
+ * `pickerDialog` (`extendPickerDialogRecipe`, `./picker-dialog-recipe.ts`).
+ * `layout` is not a recipe's: it chooses what opens.
+ *
+ * Parts of the field, each with its `data-slot` and its key in `classNames`:
+ * `container` (`date-picker-field`), `input` (`date-picker-value`), `segment`
+ * (`date-picker-segment`), `label`, `trailingIcon` (the calendar button's
+ * icon), `stateLayer` (`state-layer`), `indicator` (`active-indicator`) and
+ * `supporting` (`supporting-text`). The root is `data-slot="date-picker"`, or
+ * `date-range-picker`, with `data-variant` and `data-shape`, and takes
+ * `className`. While the calendar is open the root is `data-open`.
+ *
  * Strings: `labels`, in English by default, for every word the pickers
  * draw or announce that React Aria does not translate itself.
  *
@@ -248,14 +348,20 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
     supportingText,
     errorMessage,
     labels: labelsProp,
-    variant = "outlined",
+    variant,
+    shape,
     layout = "docked",
     defaultMode = "calendar",
     className,
+    classNames,
     ...pickerProps
   } = props;
   const labels = { ...defaultLabels, ...labelsProp };
-  const s = fieldStyles({ variant, kind: "segmented" });
+  const s = useFieldStyles(
+    "datePicker",
+    { variant, shape, kind: "segmented", hasTrailingIcon: true },
+    classNames,
+  );
   const constraints: Constraints = {
     minValue: pickerProps.minValue,
     maxValue: pickerProps.maxValue,
@@ -264,6 +370,7 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
     defaultFocusedValue: pickerProps.placeholderValue,
   };
 
+  const calendar = useCalendarStyles("docked");
   // The docked popover opens under the whole picker, its helper text
   // included, so it neither cuts that row in half nor hides it.
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -272,7 +379,7 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
     <AriaDatePicker
       ref={pickerRef}
       data-slot="date-picker"
-      data-variant={variant}
+      {...s.dataProps}
       data-layout={layout}
       {...pickerProps}
       className={composeTailwindRenderProps(className, s.base())}
@@ -288,7 +395,7 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
           data-slot="date-picker-popover"
           triggerRef={pickerRef}
           placement="bottom start"
-          className={datePickerStyles().popover()}
+          className={calendar.popover()}
         >
           <Dialog className="outline-none">
             <SingleSurface
@@ -334,13 +441,19 @@ export function DateRangePicker<T extends DateValue>(
     supportingText,
     errorMessage,
     labels: labelsProp,
-    variant = "outlined",
+    variant,
+    shape,
     defaultMode = "calendar",
     className,
+    classNames,
     ...pickerProps
   } = props;
   const labels = { ...defaultLabels, ...labelsProp };
-  const s = fieldStyles({ variant, kind: "segmented" });
+  const s = useFieldStyles(
+    "datePicker",
+    { variant, shape, kind: "segmented", hasTrailingIcon: true },
+    classNames,
+  );
   const constraints: Constraints = {
     minValue: pickerProps.minValue,
     maxValue: pickerProps.maxValue,
@@ -356,7 +469,7 @@ export function DateRangePicker<T extends DateValue>(
   return (
     <AriaDateRangePicker
       data-slot="date-range-picker"
-      data-variant={variant}
+      {...s.dataProps}
       {...pickerProps}
       className={composeTailwindRenderProps(className, s.base())}
     >
@@ -380,8 +493,6 @@ export function DateRangePicker<T extends DateValue>(
 
 /* ---- the field ---------------------------------------------------------- */
 
-type FieldStyles = ReturnType<typeof fieldStyles>;
-
 function SegmentedField({
   styles: s,
   label,
@@ -395,13 +506,19 @@ function SegmentedField({
 }) {
   const segments = (slot?: "start" | "end") => (
     <DateInput slot={slot} className="flex">
-      {(segment) => <DateSegment segment={segment} className={s.segment()} />}
+      {(segment) => (
+        <DateSegment
+          data-slot="date-picker-segment"
+          segment={segment}
+          className={s.segment()}
+        />
+      )}
     </DateInput>
   );
 
   return (
     <Group data-slot="date-picker-field" className={s.container()}>
-      <span className={s.input()}>
+      <span data-slot="date-picker-value" className={s.input()}>
         {range ? (
           <>
             {segments("start")}
@@ -498,6 +615,7 @@ function SingleSurface({
   constraints: Constraints;
 }) {
   const state = useContext(DatePickerStateContext)!;
+  const dialog = usePickerDialogRecipe();
   const { locale } = useLocale();
   const [draft, setDraft] = useState<DateValue | null>(state.value);
   const [mode, setMode] = useState<Mode>(defaultMode);
@@ -522,7 +640,7 @@ function SingleSurface({
           constraints={constraints}
         />
         <Actions
-          className={pickerDialogStyles().actions({ class: "px-3 pb-3 pt-2" })}
+          className={dialog({ kind: "docked" }).actions()}
           labels={labels}
           onCancel={cancel}
           onConfirm={commit}
@@ -533,7 +651,7 @@ function SingleSurface({
   }
 
   const fullscreen = layout === "fullscreen" && mode === "calendar";
-  const p = pickerDialogStyles({
+  const p = dialog({
     kind: mode === "input" ? "input" : "date",
     layout: fullscreen ? "fullscreen" : "dialog",
   });
@@ -556,16 +674,16 @@ function SingleSurface({
         />
       )}
       <div data-slot="date-picker-header" className={p.header()}>
-        <span className={p.supporting()}>{labels.selectDate}</span>
-        <div className={p.headlineRow()}>
+        <span data-slot="date-picker-supporting" className={p.supporting()}>{labels.selectDate}</span>
+        <div data-slot="date-picker-headline-row" className={p.headlineRow()}>
           <span data-slot="date-picker-headline" className={p.headline()}>
             {headline}
           </span>
           <ModeToggle mode={mode} setMode={setMode} labels={labels} />
         </div>
       </div>
-      <div className={p.divider()} />
-      <div className={p.body()}>
+      <div data-slot="date-picker-divider" className={p.divider()} />
+      <div data-slot="date-picker-body" className={p.body()}>
         {mode === "calendar" ? (
           <ModalCalendar
             value={draft}
@@ -609,6 +727,7 @@ function RangeSurface({
   constraints: Constraints;
 }) {
   const state = useContext(DateRangePickerStateContext)!;
+  const dialog = usePickerDialogRecipe();
   const { locale } = useLocale();
   const initial =
     state.value?.start && state.value?.end
@@ -662,7 +781,7 @@ function RangeSurface({
     shown.end ? fmt.format(shown.end.toDate("UTC")) : labels.endDate
   }`;
   const fullscreen = mode === "calendar";
-  const p = pickerDialogStyles({
+  const p = dialog({
     kind: mode === "input" ? "input" : "date",
     layout: fullscreen ? "fullscreen" : "dialog",
   });
@@ -679,10 +798,10 @@ function RangeSurface({
         />
       )}
       <div data-slot="date-picker-header" className={p.header()}>
-        <span className={p.supporting()}>
+        <span data-slot="date-picker-supporting" className={p.supporting()}>
           {mode === "input" ? labels.enterRange : labels.selectRange}
         </span>
-        <div className={p.headlineRow()}>
+        <div data-slot="date-picker-headline-row" className={p.headlineRow()}>
           <span
             data-slot="date-picker-headline"
             className={p.headline()}
@@ -692,8 +811,8 @@ function RangeSurface({
           <ModeToggle mode={mode} setMode={switchMode} labels={labels} />
         </div>
       </div>
-      <div className={p.divider()} />
-      <div className={p.body()}>
+      <div data-slot="date-picker-divider" className={p.divider()} />
+      <div data-slot="date-picker-body" className={p.body()}>
         {mode === "calendar" ? (
           <MonthList
             value={draft}
@@ -738,7 +857,7 @@ function RangeSurface({
   );
 }
 
-type DialogStyles = ReturnType<typeof pickerDialogStyles>;
+type DialogStyles = ReturnType<PickerDialogRecipe>;
 
 function TopBar({
   labels,
@@ -832,7 +951,7 @@ function DockedCalendar({ value, onChange, labels, constraints }: CalendarProps)
   const [view, setView] = useState<View>("day");
   const monthRef = useRef<HTMLButtonElement>(null);
   const yearRef = useRef<HTMLButtonElement>(null);
-  const d = datePickerStyles({ outsideMonth: "shown" });
+  const d = useCalendarStyles("docked");
 
   return (
     <div
@@ -854,6 +973,7 @@ function DockedCalendar({ value, onChange, labels, constraints }: CalendarProps)
       className={d.calendar()}
     >
       <DockedHeader
+        styles={d}
         view={view}
         setView={setView}
         labels={labels}
@@ -863,10 +983,10 @@ function DockedCalendar({ value, onChange, labels, constraints }: CalendarProps)
       <Stage view={view} styles={d}>
         {view === "day" && <DayGrid styles={d} />}
         {view === "month" && (
-          <MonthMenu labels={labels} onDone={() => setView("day")} />
+          <MonthMenu styles={d} labels={labels} onDone={() => setView("day")} />
         )}
         {view === "year" && (
-          <YearMenu labels={labels} onDone={() => setView("day")} />
+          <YearMenu styles={d} labels={labels} onDone={() => setView("day")} />
         )}
       </Stage>
     </Calendar>
@@ -875,12 +995,14 @@ function DockedCalendar({ value, onChange, labels, constraints }: CalendarProps)
 }
 
 function DockedHeader({
+  styles: d,
   view,
   setView,
   labels,
   monthRef,
   yearRef,
 }: {
+  styles: CalendarStyles;
   view: View;
   setView: (view: View) => void;
   labels: DatePickerLabels;
@@ -889,7 +1011,6 @@ function DockedHeader({
 }) {
   const state = useContext(CalendarStateContext)!;
   const { locale } = useLocale();
-  const d = datePickerStyles();
   const focused = state.focusedDate;
   const asDate = focused.toDate("UTC");
   const prevYear = focused.subtract({ years: 1 }).set({ month: 12, day: 31 });
@@ -898,10 +1019,11 @@ function DockedHeader({
   const arrows = day ? "" : "invisible";
 
   return (
-    <div data-slot="date-picker-calendar-header" className={d.header({ class: "h-16 justify-between px-1" })}>
+    <div data-slot="date-picker-calendar-header" className={d.header()}>
       <div className="flex items-center">
         <IconButton slot="previous" variant="standard" icon={ChevronLeftIcon} aria-label={labels.previousMonth} className={arrows} classNames={mirrored} />
         <MenuButton
+          styles={d}
           ref={monthRef}
           label={`${labels.chooseMonth}, ${formatter(locale, { month: "long" }).format(asDate)}`}
           isOpen={view === "month"}
@@ -924,6 +1046,7 @@ function DockedHeader({
           classNames={mirrored}
         />
         <MenuButton
+          styles={d}
           ref={yearRef}
           label={`${labels.chooseYear}, ${focused.year}`}
           isOpen={view === "year"}
@@ -948,6 +1071,7 @@ function DockedHeader({
 }
 
 function MenuButton({
+  styles: d,
   ref,
   label,
   isOpen,
@@ -955,6 +1079,7 @@ function MenuButton({
   onPress,
   children,
 }: {
+  styles: CalendarStyles;
   ref?: Ref<HTMLButtonElement>;
   label: string;
   isOpen: boolean;
@@ -962,7 +1087,6 @@ function MenuButton({
   onPress: () => void;
   children: ReactNode;
 }) {
-  const d = datePickerStyles();
   return (
     <AriaButton
       ref={ref}
@@ -975,9 +1099,13 @@ function MenuButton({
       onPress={onPress}
       className={d.menuButton()}
     >
-      <span className={d.stateLayer()} />
+      <span data-slot="state-layer" className={d.stateLayer()} />
       <span className="relative">{children}</span>
-      <ChevronDownIcon size={18} className={`relative ${d.menuIcon()}`} />
+      <ChevronDownIcon
+        size={18}
+        data-slot="date-picker-menu-icon"
+        className={`relative ${d.menuIcon()}`}
+      />
     </AriaButton>
   );
 }
@@ -986,7 +1114,7 @@ function DayGrid({
   styles: d,
   offset,
 }: {
-  styles: ReturnType<typeof datePickerStyles>;
+  styles: CalendarStyles;
   offset?: { months: number };
 }) {
   return (
@@ -994,11 +1122,13 @@ function DayGrid({
       data-slot="date-picker-grid"
       weekdayStyle="narrow"
       offset={offset}
-      className={d.grid({ class: "mx-auto" })}
+      className={d.grid()}
     >
       <CalendarGridHeader>
         {(day) => (
-          <CalendarHeaderCell className={d.weekday()}>{day}</CalendarHeaderCell>
+          <CalendarHeaderCell data-slot="date-picker-weekday" className={d.weekday()}>
+            {day}
+          </CalendarHeaderCell>
         )}
       </CalendarGridHeader>
       <CalendarGridBody data-slot="date-picker-days" className={d.days()}>
@@ -1010,9 +1140,9 @@ function DayGrid({
           >
             {({ formattedDate }) => (
               <>
-                <span className={d.band()} />
-                <span className={d.day()}>
-                  <span className={d.dayStateLayer()} />
+                <span data-slot="date-picker-band" className={d.band()} />
+                <span data-slot="date-picker-day-box" className={d.day()}>
+                  <span data-slot="state-layer" className={d.dayStateLayer()} />
                   <span className="relative">{formattedDate}</span>
                 </span>
               </>
@@ -1054,7 +1184,7 @@ type Left = {
  */
 class Turn extends Component<
   Shown & {
-    styles: ReturnType<typeof datePickerStyles>;
+    styles: CalendarStyles;
     children: ReactNode;
   }
 > {
@@ -1161,7 +1291,7 @@ function Stage({
   children,
 }: {
   view: View;
-  styles: ReturnType<typeof datePickerStyles>;
+  styles: CalendarStyles;
   children: ReactNode;
 }) {
   const { visibleRange } = useContext(CalendarStateContext)!;
@@ -1174,9 +1304,11 @@ function Stage({
 
 /** The docked month menu: twelve list items, the shown one checked. */
 function MonthMenu({
+  styles: d,
   labels,
   onDone,
 }: {
+  styles: CalendarStyles;
   labels: DatePickerLabels;
   onDone: () => void;
 }) {
@@ -1195,6 +1327,7 @@ function MonthMenu({
   });
   return (
     <MenuList
+      styles={d}
       label={labels.months}
       items={months}
       selected={focused.month}
@@ -1209,9 +1342,11 @@ function MonthMenu({
 
 /** The docked year menu: the years min to max, or a century each way. */
 function YearMenu({
+  styles: d,
   labels,
   onDone,
 }: {
+  styles: CalendarStyles;
   labels: DatePickerLabels;
   onDone: () => void;
 }) {
@@ -1220,6 +1355,7 @@ function YearMenu({
   const years = yearsAround(state.focusedDate.year, state.minValue, state.maxValue);
   return (
     <MenuList
+      styles={d}
       label={labels.years}
       items={years.map((y) => ({ id: y, name: String(y), disabled: false }))}
       selected={focused.year}
@@ -1233,17 +1369,18 @@ function YearMenu({
 }
 
 function MenuList({
+  styles: d,
   label,
   items,
   selected,
   onSelect,
 }: {
+  styles: CalendarStyles;
   label: string;
   items: { id: number; name: string; disabled: boolean }[];
   selected: number;
   onSelect: (id: number) => void;
 }) {
-  const d = datePickerStyles();
   return (
     <ListBox
       data-slot="date-picker-menu"
@@ -1258,18 +1395,19 @@ function MenuList({
         onSelect(key ?? selected);
       }}
       autoFocus
-      className={d.list({ class: "h-84" })}
+      className={d.list()}
     >
       {(item) => (
         <ListBoxItem
+          data-slot="date-picker-menu-item"
           id={item.id}
           textValue={item.name}
           className={d.listItem()}
         >
           {({ isSelected }) => (
             <>
-              <span className={d.stateLayer({ class: "bg-on-surface" })} />
-              <span className={d.listIcon()}>
+              <span data-slot="state-layer" className={d.listStateLayer()} />
+              <span data-slot="date-picker-menu-check" className={d.listIcon()}>
                 {isSelected && <CheckIcon size={24} />}
               </span>
               <span className="relative">{item.name}</span>
@@ -1284,7 +1422,7 @@ function MenuList({
 /** The modal calendar: a "June 2026" menu button opening the year grid. */
 function ModalCalendar({ value, onChange, labels, constraints }: CalendarProps) {
   const [view, setView] = useState<"day" | "year">("day");
-  const d = datePickerStyles({ outsideMonth: "hidden" });
+  const d = useCalendarStyles("modal");
 
   return (
     <Calendar<DateValue>
@@ -1294,14 +1432,14 @@ function ModalCalendar({ value, onChange, labels, constraints }: CalendarProps) 
       onChange={onChange}
       {...constraints}
       autoFocus
-      className={d.calendar({ class: "pb-2" })}
+      className={d.calendar()}
     >
-      <ModalHeader view={view} setView={setView} labels={labels} />
+      <ModalHeader styles={d} view={view} setView={setView} labels={labels} />
       <Stage view={view} styles={d}>
         {view === "day" ? (
           <DayGrid styles={d} />
         ) : (
-          <YearGrid labels={labels} onDone={() => setView("day")} />
+          <YearGrid styles={d} labels={labels} onDone={() => setView("day")} />
         )}
       </Stage>
     </Calendar>
@@ -1309,24 +1447,26 @@ function ModalCalendar({ value, onChange, labels, constraints }: CalendarProps) 
 }
 
 function ModalHeader({
+  styles: d,
   view,
   setView,
   labels,
 }: {
+  styles: CalendarStyles;
   view: "day" | "year";
   setView: (view: "day" | "year") => void;
   labels: DatePickerLabels;
 }) {
   const state = useContext(CalendarStateContext)!;
   const { locale } = useLocale();
-  const d = datePickerStyles();
   const shown = formatter(locale, { month: "long", year: "numeric" }).format(
     state.focusedDate.toDate("UTC"),
   );
   const arrows = view === "day" ? "" : "invisible";
   return (
-    <div data-slot="date-picker-calendar-header" className={d.header({ class: "h-14 justify-between pl-4 pr-3" })}>
+    <div data-slot="date-picker-calendar-header" className={d.header()}>
       <MenuButton
+        styles={d}
         label={`${labels.chooseYear}, ${shown}`}
         isOpen={view === "year"}
         onPress={() => setView(view === "year" ? "day" : "year")}
@@ -1343,14 +1483,15 @@ function ModalHeader({
 
 /** The modal year grid: 72 by 36 years, three to a row. */
 function YearGrid({
+  styles: d,
   labels,
   onDone,
 }: {
+  styles: CalendarStyles;
   labels: DatePickerLabels;
   onDone: () => void;
 }) {
   const state = useContext(CalendarStateContext)!;
-  const d = datePickerStyles();
   const focused = state.focusedDate;
   const years = yearsAround(focused.year, state.minValue, state.maxValue);
   const pick = (year: number) => {
@@ -1371,15 +1512,16 @@ function YearGrid({
         pick(key ?? focused.year);
       }}
       autoFocus
-      className={d.yearGrid({ class: "h-84" })}
+      className={d.yearGrid()}
     >
       {(item) => (
         <ListBoxItem
+          data-slot="date-picker-year"
           id={item.id}
           textValue={String(item.id)}
           className={d.year()}
         >
-          <span className={d.stateLayer()} />
+          <span data-slot="state-layer" className={d.stateLayer()} />
           <span className="relative">{item.id}</span>
         </ListBoxItem>
       )}
@@ -1415,7 +1557,7 @@ function MonthList({
   onAnchor: (date: DateValue | null) => void;
   constraints: Constraints;
 }) {
-  const d = datePickerStyles({ range: true, outsideMonth: "hidden" });
+  const d = useCalendarStyles("range");
 
   return (
     <RangeCalendar<DateValue>
@@ -1428,7 +1570,7 @@ function MonthList({
       pageBehavior="single"
       selectionAlignment="center"
       autoFocus
-      className={d.calendar({ class: "min-h-0 flex-1" })}
+      className={d.calendar()}
     >
       <AnchorWatch onAnchor={onAnchor} />
       <WeekdayRow styles={d} />
@@ -1446,7 +1588,7 @@ type Slice = { from: number; to: number };
 function MonthScroll({
   styles: d,
 }: {
-  styles: ReturnType<typeof datePickerStyles>;
+  styles: CalendarStyles;
 }) {
   const state = useContext(RangeCalendarStateContext)!;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -1551,7 +1693,7 @@ function RangeMonth({
   styles: d,
 }: {
   offset: number;
-  styles: ReturnType<typeof datePickerStyles>;
+  styles: CalendarStyles;
 }) {
   const state = useContext(RangeCalendarStateContext)!;
   const { locale } = useLocale();
@@ -1561,7 +1703,7 @@ function RangeMonth({
       data-month={`${month.year}-${month.month}`}
       className="mx-auto w-fit"
     >
-      <h3 className={d.monthHeading({ class: "px-3" })}>
+      <h3 data-slot="date-picker-month-heading" className={d.monthHeading()}>
         {formatter(locale, { month: "long", year: "numeric" }).format(month.toDate("UTC"))}
       </h3>
       <CalendarGrid
@@ -1582,9 +1724,9 @@ function RangeMonth({
             >
               {({ formattedDate }) => (
                 <>
-                  <span className={d.band()} />
-                  <span className={d.day()}>
-                    <span className={d.dayStateLayer()} />
+                  <span data-slot="date-picker-band" className={d.band()} />
+                  <span data-slot="date-picker-day-box" className={d.day()}>
+                    <span data-slot="state-layer" className={d.dayStateLayer()} />
                     <span className="relative">{formattedDate}</span>
                   </span>
                 </>
@@ -1599,7 +1741,7 @@ function RangeMonth({
 
 /** The one weekday row over the range's scroll; each grid keeps its own
     headers for assistive technology. */
-function WeekdayRow({ styles: d }: { styles: ReturnType<typeof datePickerStyles> }) {
+function WeekdayRow({ styles: d }: { styles: CalendarStyles }) {
   const state = useContext(RangeCalendarStateContext)!;
   const { locale } = useLocale();
   const fmt = formatter(locale, { weekday: "narrow" });
@@ -1609,7 +1751,7 @@ function WeekdayRow({ styles: d }: { styles: ReturnType<typeof datePickerStyles>
   return (
     <div aria-hidden="true" className="mx-auto flex w-fit shrink-0">
       {days.map((day, i) => (
-        <span key={i} className={d.weekday({ class: "flex items-center justify-center" })}>
+        <span key={i} data-slot="date-picker-weekday" className={d.weekday()}>
           {day}
         </span>
       ))}
@@ -1644,11 +1786,13 @@ function InputField({
   error?: string;
   autoFocus?: boolean;
 }) {
-  const s = fieldStyles({ variant: "outlined", kind: "segmented" });
+  // Material's date input is outlined, whatever the picker's own field is.
+  const s = useFieldStyles("datePicker", { variant: "outlined", kind: "segmented" });
   const { locale } = useLocale();
   return (
     <DateField
       data-slot="date-picker-input"
+      {...s.dataProps}
       value={value}
       onChange={onChange}
       minValue={constraints.minValue}
@@ -1663,18 +1807,25 @@ function InputField({
         class: "[--md3-field-notch:var(--md-sys-color-surface-container-high)]",
       })}
     >
-      <div className={s.container({ class: "pr-4" })}>
-        <span className={s.input()}>
+      <div
+        data-slot="date-picker-field"
+        className={s.container({ className: "pr-[var(--field-inset,1rem)]" })}
+      >
+        <span data-slot="date-picker-value" className={s.input()}>
           <DateInput className="flex">
             {(segment) => (
-              <DateSegment segment={segment} className={s.segment()} />
+              <DateSegment
+                data-slot="date-picker-segment"
+                segment={segment}
+                className={s.segment()}
+              />
             )}
           </DateInput>
         </span>
-        <Label className={s.label()}>{label}</Label>
-        <span className={s.indicator()} />
+        <Label data-slot="label" className={s.label()}>{label}</Label>
+        <span data-slot="active-indicator" className={s.indicator()} />
       </div>
-      <div className={s.supporting()}>
+      <div data-slot="supporting-text" className={s.supporting()}>
         <FieldError />
         <Text slot="description" className="group-data-invalid/tf:hidden">
           {datePattern(locale)}

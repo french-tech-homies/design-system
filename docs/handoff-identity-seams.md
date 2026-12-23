@@ -9,8 +9,8 @@ to do the next component. Read `components/Button.tsx` and
 
 Status: `Button` (pull request 112) is the pattern. `IconButton` follows it,
 with the provider that gives all recipes at once (`recipes-provider.tsx`) and
-the code the components share (`recipe.ts`). Every other component is still to
-do, in the order section 4 gives.
+the code the components share (`recipe.ts`). The fields follow it: they share
+one recipe. Every other component is still to do, in the order section 4 gives.
 
 ## 1. What the kit is for
 
@@ -163,7 +163,7 @@ with a cut shape, a project's `quiet` variant, the cut shape as the default
 with one button keeping `round`, the focus ring, the outlined variant's line
 and the elevation following the cut, a press moving 12 px to 6 px for `cut`
 and staying at 12 px for `still`. Each point above has a story with its test
-in `stories/actions/ButtonShape.stories.tsx`, under both presets, and
+in `stories/actions/ButtonShape.stories.tsx`, and
 Material's own Button pictures are unchanged.
 
 The keyboard's ring on a project's shape is asked of every tab stop of those
@@ -188,6 +188,37 @@ every combination of props and compare the sets of classes. For `IconButton`,
 720 combinations, and the only differences are classes added with no effect on
 what is drawn (the group's name, `shadow-none` on a disabled button, the
 invisible `::before` of a larger button in a standard group).
+
+### And to the fields
+
+`TextField`, `NumberField`, `PhoneField`, `Select`, `ComboBox`, `DatePicker`,
+`DateRangePicker` and `TimePicker` draw one box, so they have one recipe for
+it, under the key `field`; `ImageField`, `DropZone` and `Search` have their own.
+
+| Before | After |
+|---|---|
+| `fieldStyles`, `datePickerStyles`, `pickerDialogStyles`, exported to be edited | `fieldRecipe`, `datePickerRecipe`, `pickerDialogRecipe`, in the same files, extended by a project |
+| Padding, the label's float and the focus lines in rules keyed by `variant` and `kind` | Padding and float are the `kind`'s, which only a rule names, and read measures the variant sets (`--field-inset`, …); the focus lines stay the variant's |
+| Corners in each variant | A `shape` axis; `filled` squares the bottom of `round` by a measure |
+| The filled indicator a bar over the bottom edge | The bottom border of a layer with the box's corners, so it follows any shape |
+| PhoneField's offsets in its own file | A rule of the shared recipe, `component: "phoneField"`, the first of its kind |
+| Steppers, country picker, menus, chips, dial: private | A recipe each, under the component's key, with no axis where the component has none |
+| Class strings chosen in JSX (the calendar's sizes, the dial's modes) | Axes only a rule may name: `layout`, `mode` |
+
+**A recipe several components share** is keyed by what they share, and one of
+them differs by a rule that names it, which comes last and wins. The other way,
+a whole recipe per component made from the shared one, was refused: a project
+that changes a select's menu alone, under the select's key, would lose its
+field's shape there.
+
+**Structure is not look.** `extendRecipe` drops every rule that names a
+replaced value, and a new value never had one. What must hold under any look is
+therefore keyed by an axis a project does not replace, and reads measures.
+
+The proof without pictures: for the box, whose rules moved, the old and the new
+recipe drawn side by side and their computed styles compared in every
+combination of variant, kind, icon, affix and state; for the others, whose
+strings only moved, the sets of classes.
 
 Not done: every other component.
 
@@ -225,8 +256,7 @@ files have `classNames`, against about 40 with several slots; 174 of 258 inner
 React Aria parts take no props from the caller; no file reads a React Aria
 context. Suggested order: the rest of the Button family (`Chip`,
 `SegmentedButton`, `SplitButton`, `ButtonGroup`, whose corner tables are in
-`ButtonGroup.tsx` and `motion.ts`), then `Tag`, the fields (`field-styles.ts`
-is already an exported style module), `Select`, `Link`, `Card`, then the rest.
+`ButtonGroup.tsx` and `motion.ts`), then `Tag`, `Link`, `Card`, then the rest.
 
 ## 5. Traps
 
@@ -248,9 +278,8 @@ is already an exported style module), `Select`, `Link`, `Card`, then the rest.
   (rule 4). Check it with a story that redefines a Material name and reads
   the computed style, under a press too. Classes given through `className`
   are merged after the recipe's and win by `tailwind-merge`.
-- **Both presets.** Every story runs under Material and Editorial, whose
-  corners are 2 px: assert a corner against the variable or a value the story
-  wrote, never against Material's number.
+- **A project's corners are its own.** Assert a corner against the variable or
+  a value the story wrote, never against Material's number.
 - **A component in a group** keeps the group's corners (`shape: "none"`) and
   its widening (`press: "none"`), whatever the project's defaults: opening
   the group's own recipe is that component's turn.
@@ -306,8 +335,8 @@ like this:
 | `CutButton`, `CutPress` | 64 files | Nothing more: `Button` and `IconButton` have the pattern |
 | `TextLink` | 59 files | `Link` recipe |
 | `CutTag`, `MeaningTag`, `OutcomeTag` | 40 files | `Tag` recipe, a project colour |
-| `CutTextField`, `CutTextArea`, `CutField` | 22 files | field recipes (`field-styles.ts`) |
-| `CutSelect`, `CutComboBox`, `CutSearch` | 11 files | `Select`, `ComboBox`, `Search` recipes |
+| `CutTextField`, `CutTextArea`, `CutField` | 22 files | Nothing more: the `field` recipe |
+| `CutSelect`, `CutComboBox`, `CutSearch` | 11 files | Nothing more: `field`, with `select`, `comboBox` and the search's three |
 | `Pager` | 2 files | the kit's pager block |
 
 Until then the board changes nothing: a kit update without this pattern
