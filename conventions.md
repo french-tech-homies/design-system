@@ -110,15 +110,17 @@ Other scales, one utility family each:
   class, and does not clip. A button's whole transition is `bounceMotion`,
   with `pressMotion.dip` for its dip. The story tests read this from every story
   (`docs/catalog-and-tests.md`, "Motion").
-- What changes place in the layout, or leaves a list, is the one thing CSS
-  cannot move: it takes `GlideSet`, `GlideChildren` and `useGliding` from
-  `glide.tsx`, and its times as `motion-safe:` classes on the set's box, as
+- What goes to a place only the layout knows, or leaves a list, is the one
+  thing CSS cannot move: it takes `GlideSet`, `GlideChildren` and `useGliding`
+  from `glide.tsx`, and its times as `motion-safe:` classes on the set's box, as
   `glideBounce` does. The rows of a React Aria collection take `GlideRows` (with
   the keys of the rows in order) and `GlideRow` as the elements of their
   `render`, and `glideRows` as their times: only another order or an opened or
-  closed level moves them. Everything else is CSS. No other file imports `motion`
-  (lint refuses it), and each such move has a test of its frames, since the
-  check of every story cannot see it (`stories/interactions/motion-moves.ts`).
+  closed level moves them. Everything else is CSS, a part whose two places are
+  both fixed lengths included (`NavigationRail`'s destinations, on the time and
+  curve of its width). No other file imports `motion` (lint refuses it), and
+  each move made with it has a test of its frames, since the check of every
+  story cannot see it (`stories/interactions/motion-moves.ts`).
 - State: `state-opacity-{hover,focus,pressed,dragged}` (8/10/10/16 %, read from
   `--md-sys-state-*`); `opacity-38` disabled content, `/12` disabled
   containers. Never Tailwind's numeric `opacity-8` for a state layer — it
