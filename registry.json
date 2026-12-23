@@ -1447,9 +1447,11 @@
       "name": "top-app-bar",
       "type": "registry:ui",
       "title": "Top app bar",
-      "description": "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. Server-safe. No on-scroll collapse — documented in the doc comment.",
+      "description": "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. No on-scroll collapse — documented in the doc comment.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/typography",
         "@ds/license"
       ],

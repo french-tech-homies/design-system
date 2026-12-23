@@ -278,8 +278,8 @@
       "loose": "354c60f768acb29848fa494da48375af59c7fe0130db7f99d6299451f211f736"
     },
     "components/TopAppBar.tsx": {
-      "exact": "db292ed3bafccf83eb1480f7e6cd419d851b261a9dfb407d447fb2aa68b8d177",
-      "loose": "ce4804956a7c32b9e0f4a084736fcde5a4e6527c8b498d93b4ba8a058d5a2d59"
+      "exact": "780acad2b865bfbf3102f0b32ad0387cf7b3bec0045df7daf407e1602e867577",
+      "loose": "c2516d318f29b8256a81382bc693be2f87e05b2ee196b417f95ce0529a36c0c1"
     },
     "components/Tree.tsx": {
       "exact": "04204d6b8cec2d73f77257be34172d46ef3e0732be7671040f9a907891e5fd21",

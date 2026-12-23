@@ -672,9 +672,9 @@ const components = [
     name: "top-app-bar",
     title: "Top app bar",
     description:
-      "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. Server-safe. No on-scroll collapse — documented in the doc comment.",
+      "Material top app bar in the spec's four baseline types (small, center-aligned, medium, large) with a leading action, a heading title, an optional subtitle and trailing actions. No on-scroll collapse — documented in the doc comment.",
     files: [file("components/TopAppBar.tsx")],
-    deps: ["utils", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "typography"],
   }),
   item({
     name: "toolbar",
