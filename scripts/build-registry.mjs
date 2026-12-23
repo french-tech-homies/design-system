@@ -683,7 +683,7 @@ const components = [
       "Material toolbar on React Aria Toolbar: docked (64dp, full width, square) or floating (64dp pill at elevation 3, horizontal or vertical), standard or vibrant colours painted onto the kit's icon buttons, and an optional FAB beside a floating one.",
     files: [file("components/Toolbar.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "search",
