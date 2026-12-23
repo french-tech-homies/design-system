@@ -483,6 +483,17 @@ twice, in this order:
      inside it.
    - A component whose axis is `selection` has the values `unselected` and
      `selected`: a `selected` of the project's says every part's colour.
+   - The shape behind a selected destination is the part `indicator` of
+     `bottomNavigation` and `navigationRail`, and `destination` of
+     `navigationDrawer`. Give all three the same constant.
+   - A modal sheet or a floating toolbar has its corners from its form, which
+     wins over a slot. Change them with a rule:
+     `extendBottomSheetRecipe({ compoundVariants: [{ variant: "modal", class: { base: cut } }] })`.
+   - `Dialog` is drawn by `modal` and `dialogContent`, `ContextMenu` by `menu`
+     and `menuItem`: neither has a key.
+   - Where your classes clip a part (`overflow-hidden`), put
+     `-outline-offset-3` on what takes the focus in it, or the keyboard's ring
+     is cut off.
    - For one part of a page, the component's own context
      (`ButtonRecipeContext`, `<Name>RecipeContext`) gives another recipe, and
      wins over the provider.
@@ -491,7 +502,7 @@ twice, in this order:
      an error in the console. Read the console after writing a recipe.
 
 The components that have a recipe, by the key `RecipesProvider` takes, beside
-`field` and the others of the fields (above), and `loadingIndicator` (below).
+`field` and the others of the fields (above).
 Each is extended with `extend<Name>Recipe`, whose comment, in the component's
 file or in the `<Name>View.tsx` beside it, has an example and what its values
 may read; `base` is the root. Import it, and declare its names, from the
@@ -525,6 +536,28 @@ component's own file.
 | `menuItem` | `MenuItem.tsx` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
 | `dialogContent` | `DialogContent.tsx` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
 | `topAppBar` | `TopAppBar.tsx` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (no new name) |
+| `avatar` | `Avatar.tsx` | `image`, `fallback` | none |
+| `meter` | `Meter.tsx` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator` | `color` |
+| `progressIndicator` | `ProgressIndicator.tsx` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator`, `circle`, `activeStroke`, `remainingStroke` | none; the default of `shape` (`flat`, `wavy`) |
+| `tooltip` | `Tooltip.tsx` | `content`, `headline`, `supportingText`, `arrow` | `variant` |
+| `previewCard` | `PreviewTrigger.tsx` | none | none |
+| `snackbar` | `Snackbar.tsx` | `region`, `content`, `text`, `action`, `actionStateLayer`, `close`, `closeStateLayer` | none |
+| `modal` | `Modal.tsx` | `overlay` | none |
+| `popover` | `Popover.tsx` | `content` | none |
+| `bottomSheet` | `BottomSheet.tsx` | `dragHandle`, `dragHandlePill`, `header`, `content`, `scrim`, `panel` | none |
+| `sideSheet` | `SideSheet.tsx` | `header`, `content`, `footer`, `scrim`, `panel`, `track` | none |
+| `carousel` | `Carousel.tsx` | `scroller`, `frame`, `track`, `spacer`, `layer`, `item`, `container`, `content`, `stateLayer` | none |
+| `disclosure` | `Disclosure.tsx` | `group`, `header`, `trigger`, `stateLayer`, `leadingIcon`, `label`, `indicator`, `panel`, `panelContent` | `variant` |
+| `gridList` | `GridList.tsx` | `item` | none |
+| `table` | `Table.tsx` | `container`, `header`, `column`, `columnContent`, `columnResizable`, `columnLabel`, `resizer`, `sortIcon`, `body`, `row`, `cell`, `cellText`, `footer` | `density` |
+| `tree` | `Tree.tsx` | `item`, `row`, `stateLayer`, `chevron`, `chevronIcon`, `spacer`, `icon`, `title`, `trailing` | `density` |
+| `tabs` | `Tabs.tsx` | `list`, `tab`, `stateLayer`, `content`, `labelRow`, `iconBox`, `icon`, `label`, `indicator`, `panel` | `variant`, `selection` |
+| `bottomNavigation` | `BottomNavigation.tsx` | `list`, `item`, `destination`, `indicator`, `fill`, `stateLayer`, `iconBox`, `icon`, `label` | `selection` |
+| `navigationRail` | `NavigationRail.tsx` | `header`, `headerSpace`, `footer`, `list`, `item`, `destination`, `indicator`, `stateLayer`, `iconBox`, `icon`, `text`, `labelBox`, `labelPlace`, `label`, `badgePlace` | `selection` |
+| `navigationDrawer` | `NavigationDrawer.tsx` | `inner`, `header`, `footer`, `divider`, `headline`, `list`, `destination`, `stateLayer`, `icon`, `label`, `trailing`, `scrim`, `panel` | `selection` |
+| `toolbar` | `Toolbar.tsx` | `group`, `fab` | `color` |
+| `menu` | `Menu.tsx` | `header`, `divider` | none |
+| `loadingIndicator` | `LoadingIndicator.tsx` | `svg`, `container`, `activeIndicator` | `variant` (no new name), and `shapes`, below |
 
 **The loading indicator's shapes** are chosen the same way. Material's
 indicator morphs through seven shapes; a project may keep one, or a few in its

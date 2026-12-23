@@ -11,8 +11,9 @@ Status: `Button` (pull request 112) is the pattern. `IconButton` follows it,
 with the provider that gives all recipes at once (`recipes-provider.tsx`) and
 the code the components share (`recipe.ts`). The actions, the selection
 controls and the fields follow it too (section 3); the fields share one recipe.
-So do Tag, Card and the other parts that were drawn on the server (section 3).
-Every other component is still to do (section 4).
+So do Tag, Card and the other parts that were drawn on the server, and the
+surfaces, the feedback and the navigation (section 3). `FabMenu` alone is still
+to do (section 4).
 
 ## 1. What the kit is for
 
@@ -222,12 +223,11 @@ in one page and their computed styles compared under each state's attribute.
 
 ### And to `LoadingIndicator`
 
-Its recipe is data, `{ shapes }`, and not a `tv`: what a project changes is
-which outlines are drawn, and that is not a class. So `extendRecipe` does not
-serve it, and `extendLoadingIndicatorRecipe` checks the names itself; the
-context, the key and `useRecipe` are as for the others. The names are a closed
-type, since a new name would have no outline to draw. Its `tv` stays private:
-no project has asked to restyle it.
+Its recipe is data, `{ shapes, look }`: which outlines are drawn is not a class,
+so `extendLoadingIndicatorRecipe` checks those names itself, and `look` is the
+`tv` of its parts, which it extends through `extendRecipe`. The context, the
+key and `useRecipe` are as for the others. The names of the shapes are a closed
+type, since a new name would have no outline to draw.
 
 ### And to the fields
 
@@ -284,7 +284,32 @@ classes of each element compared, then CI's pictures. A markup test sees
 nothing of the server: once, a server page of a Next app passed each of the
 five an icon or a function, and answered.
 
-Not done: every other component.
+### And to the surfaces, the feedback and the navigation
+
+`Avatar`, `LoadingIndicator` (its classes), `Meter`, `PreviewTrigger`,
+`ProgressIndicator`, `Snackbar`, `Tooltip`, `BottomSheet`, `SideSheet`,
+`Carousel`, `Modal`, `Disclosure`, `GridList`, `Popover`, `Table`, `Tabs`,
+`Tree`, `BottomNavigation`, `NavigationRail`, `NavigationDrawer`, `Toolbar` and
+`Menu`. `Dialog` is drawn by `modal` and `dialogContent`, `ContextMenu` by
+`menu` and `menuItem`: neither has a key.
+
+| Before | After |
+|---|---|
+| `menuStyles`, exported and imported by `ContextMenu` | `menuRecipe`, read by both with `useMenu` |
+| The indicator behind a selected destination drawn by nested boxes, each with its corners | One part gives the shape (`indicator`; the drawer's `destination`), and the fill, the state layer and the focus inherit it |
+| A sheet's, a carousel's or a toolbar's form an axis like another | A state: a rule alone names it, since its geometry and motion hang on it |
+| `isSelected` a boolean axis in the navigation and the tabs | `selection`: `unselected`, `selected` |
+| How the bottom bar's fill grows and fades part of the selected look | A closed state, `isActive`, so that it outlives a project's `selected` |
+| A table cell's alignment left out when not asked | A closed value, `inherit` |
+| A disabled tab's 38 % lost to its variant's colour | The last rule of the recipe |
+
+**Motion stays the kit's.** `motion.ts` and `glide.tsx` were not edited: a
+part takes its opening and closing from them, whatever its recipe.
+
+The proof: old and new drawn in Chromium over every combination of props, the
+classes and attributes of each element compared.
+
+Not done: `FabMenu`.
 
 ## 4. Doing the next component
 
@@ -319,7 +344,7 @@ type `className` as a string where React Aria takes a function of state; 11
 files have `classNames`, against about 40 with several slots; 174 of 258 inner
 React Aria parts take no props from the caller; no file reads a React Aria
 context. The order first suggested (the Button family, `Link`, `Tag`, `Card`) is
-done; none is set for the rest.
+done; `FabMenu` is what is left.
 
 ## 5. Traps
 
@@ -362,6 +387,14 @@ done; none is set for the rest.
   button only through that one's recipe. A component another one draws through
   (`SplitButton` through `Button`) cannot be read by it, or the two files
   import each other: it hands its classes down.
+- **The root's part is named `base`**, whatever its `data-slot` says, and
+  `base` is what a project's plain string (`variant: { quiet: "…" }`) styles.
+- **A layer inherits only from its parent.** React Aria puts a
+  `role="gridcell"` box, `display: contents`, between a tree's or a grid's row
+  and what it holds: `rounded-[inherit]` past it reads that box, so the box is
+  given `inherit` too (`Tree.tsx`, the part `item`).
+- **A part that clips draws the ring inside** (`-outline-offset-3`), or the
+  keyboard's focus is cut off with the corners.
 - **A slot's class loses to a value's.** What a project will want to change
   with `slots` (a gap, a corner) is written in the slot, and a value or a
   state holds only what differs.

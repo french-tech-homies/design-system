@@ -221,7 +221,8 @@ is invited to touch only the first two:
   up for it.
   Where the look is not a class, the recipe holds data instead of a `tv`, by
   the same door and the same names (`components/LoadingIndicator.tsx`: which
-  shapes are drawn, in order).
+  shapes are drawn, in order). Such a recipe may hold a `tv` beside its data,
+  as `look`, for the classes of its parts.
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
   `motion.ts`, `glide.tsx`, `glide-features.ts`, `recipe.ts`,
   `recipes-provider.tsx`, `icons.tsx`. An update

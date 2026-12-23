@@ -375,8 +375,10 @@ list, since each release opens more. A shape, a variant or a colour of the
 project's, another default, a pressed shape or none, the dip under a press, and
 a class on one of its parts are values the project adds with it, in a file of
 its own, all given once at the root by `RecipesProvider`
-(`<kit>/recipes-provider.tsx`). For `LoadingIndicator`, the value is which of
-Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`). Never copy
+(`<kit>/recipes-provider.tsx`). `LoadingIndicator`'s says also which of
+Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`). A `Dialog`
+is restyled by `modal` and `dialogContent`, a `ContextMenu` by `menu` and
+`menuItem`. Never copy
 the component for its look, and never write the same classes on every instance.
 Use the names the project's recipe has (read its file, and its `## Shapes and
 variants` in `DESIGN.md`); a name it lacks is an error in the console. How a

@@ -53,7 +53,7 @@ export const OneLookForBoth: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    fireEvent.contextMenu(canvas.getByText("November.pdf"), { button: 2, clientX: 40, clientY: 40 });
+    await fireEvent.contextMenu(canvas.getByText("November.pdf"), { button: 2, clientX: 40, clientY: 40 });
     await expectOwn();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
