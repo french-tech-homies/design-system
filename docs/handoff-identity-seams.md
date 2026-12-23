@@ -221,12 +221,22 @@ in one page and their computed styles compared under each state's attribute.
 
 ### And to `LoadingIndicator`
 
-Its recipe is data, `{ shapes }`, and not a `tv`: what a project changes is
+Its recipe is data, `{ shapes, draw }`, and not a `tv`: what a project changes is
 which outlines are drawn, and that is not a class. So `extendRecipe` does not
 serve it, and `extendLoadingIndicatorRecipe` checks the names itself; the
 context, the key and `useRecipe` are as for the others. The names are a closed
 type, since a new name would have no outline to draw. Its `tv` stays private:
 no project has asked to restyle it.
+
+A loading `Button` draws the same choice, and must not carry the outlines of a
+project that made none. So the recipe carries its own drawing: `draw`, which
+`extendLoadingIndicatorRecipe` makes, returns the shapes as a bare svg with no
+role and no least size. What a button needs to ask for it (the types, the
+context, the key and `useChosenLoadingIndicator`) is
+`components/loading-indicator-recipe.ts`, which holds no outline, and the
+linter refuses `Button` an import of `LoadingIndicator.tsx`. It costs a button
+151 bytes minified. `draw` is a function and not a component: a recipe made
+again at each render would otherwise start the motion again each time.
 
 ### And to the fields
 

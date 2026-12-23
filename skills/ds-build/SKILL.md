@@ -292,6 +292,8 @@ opacity follows the state.
   `shape="wavy"` is the expressive form; a very small circle stays flat.
 - A button whose action runs takes `isLoading`: it takes no second press
   and says "Loading" to a screen reader, or its `loadingLabel` ("Saving").
+  It draws a round arc, or the shapes the project's `loadingIndicator` recipe
+  names: never place a `LoadingIndicator` in a button by hand.
   What comes of the action is the page's to say: a snackbar, or a
   `role="status"` line.
 - A dialog that holds a form or a list is still a `ModalDialog` with
@@ -366,7 +368,8 @@ project's, another default, a pressed shape or none, the dip under a press,
 and a class on one of its parts are values the project adds with it, in a file
 of its own, all given once at the root by `RecipesProvider`
 (`<kit>/recipes-provider.tsx`). For `LoadingIndicator`, it is which of
-Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`). Never copy the component for its look, and never
+Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`), in a
+loading `Button` too. Never copy the component for its look, and never
 write the same classes on every instance. Use the names the project's recipe
 has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
 it lacks is an error in the console. How a recipe is written: the `ds-identity`
