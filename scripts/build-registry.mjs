@@ -903,7 +903,7 @@ const components = [
       "Exposed dropdown menu: text-field-shaped trigger with floating label opening a menu of options.",
     files: [file("components/Select.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props", "field-styles", "menu-item"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "field-styles", "menu-item"],
   }),
   item({
     name: "date-picker-styles",
@@ -967,7 +967,7 @@ const components = [
       'Autocomplete text field with a menu; selectionMode="multiple" renders the selection as input chips inline with the caret.',
     files: [file("components/ComboBox.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props", "field-styles", "select"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "field-styles", "select"],
   }),
   item({
     name: "react-hook-form-adapter",

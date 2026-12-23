@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 import { expect } from "storybook/test";
+import { ComboBox, ComboBoxItem } from "@french-tech-homies/design-system/components/ComboBox";
 import { extendFieldRecipe } from "@french-tech-homies/design-system/components/field-recipe";
 import { NumberField } from "@french-tech-homies/design-system/components/NumberField";
 import { PhoneField } from "@french-tech-homies/design-system/components/PhoneField";
+import { Select, SelectItem } from "@french-tech-homies/design-system/components/Select";
 import { TextField } from "@french-tech-homies/design-system/components/TextField";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
@@ -38,11 +40,26 @@ const cut = extendFieldRecipe({
 
 const everyField = { field: cut };
 
+const courses = [
+  { id: "starters", name: "Starters" },
+  { id: "mains", name: "Mains" },
+];
+
 /** Every field of the kit, by the `data-slot` of its box. */
 const fields: Record<string, React.ReactNode> = {
   "text-field-container": <TextField label="Name" defaultValue="Ada" />,
   "number-field-container": <NumberField label="Tables" steppers defaultValue={12} />,
   "phone-field-container": <PhoneField label="Phone" defaultValue="+33612345678" />,
+  "select-trigger": (
+    <Select label="Course" items={courses} defaultValue="mains">
+      {(item) => <SelectItem id={item.id} label={item.name} />}
+    </Select>
+  ),
+  "combo-box-container": (
+    <ComboBox label="Courses" selectionMode="multiple" items={courses} defaultValue={["mains"]}>
+      {(item) => <ComboBoxItem id={item.id} label={item.name} />}
+    </ComboBox>
+  ),
 };
 
 const Grid = ({ children }: { children: React.ReactNode }) => (
