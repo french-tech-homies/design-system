@@ -613,7 +613,7 @@ const components = [
     description: "Standard (inline) or modal side sheet.",
     files: [file("components/SideSheet.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "icon-button", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "icon-button", "typography"],
   }),
   item({
     name: "bottom-sheet",
