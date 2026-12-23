@@ -5,7 +5,7 @@ project, under your `ui` folder as `ds/`, and they are yours from then on.
 
 - **You need:** React 19, Tailwind CSS 4.1 or later, and an `@/*` path alias.
 - **You get:** every component, the default theme, the theme generator and
-  three skills for your coding agent.
+  four skills for your coding agent.
 - **Already installed?** See [Update](../README.md#update).
 
 ## Install from the registry
@@ -88,7 +88,7 @@ On another router, write the same few lines against React Aria's
 
 ### 6. Give it your own look
 
-Ask your coding agent ("make it look like cyberpunk"): the `ds-theme` skill
+Ask your coding agent ("make it look like cyberpunk"): the `ds-identity` skill
 does the steps below. By hand:
 
 ```bash
@@ -107,7 +107,7 @@ kit's default back over them.
 | Every component and primitive, and the barrel `index.ts` | `<ui>/ds/` |
 | The default theme: `theme.css`, `theme.v4.css`, `bridge-shadcn.css`, and the `DESIGN.md` they come from | `<ui>/ds/tokens/`, `<ui>/ds/DESIGN.md` |
 | The theme generator | `<ui>/ds/tokens/` |
-| Three skills: `ds-theme` (the look), `ds-build` (building with the kit), `ds-spec` (Material 3's spec) | `.claude/skills/` |
+| Four skills: `ds-identity` (the look), `ds-build` (building with the kit), `ds-spec` (Material 3's spec), `ds-update` (taking a release) | `.claude/skills/` |
 | The update check and the release record it reads | `<ui>/ds/changed.mjs`, `<ui>/ds/RELEASE.json` |
 | The MIT notice | `<ui>/ds/LICENSE` |
 
@@ -131,7 +131,7 @@ beside `components.json` (`apps/web/.claude/skills/` when the app is
 say it in the root's `CLAUDE.md` or `AGENTS.md`, with your own paths:
 
 ```md
-This project has a design system: Material 3 components copied into `apps/web/src/components/ui/ds/`. Before writing or reviewing any UI, load the `ds-build` skill (`apps/web/.claude/skills/ds-build/SKILL.md`); to change a colour, the type or anything in `DESIGN.md`, `ds-theme`; for what Material 3 says of a component, `ds-spec`.
+This project has a design system: Material 3 components copied into `apps/web/src/components/ui/ds/`. Before writing or reviewing any UI, load the `ds-build` skill (`apps/web/.claude/skills/ds-build/SKILL.md`); to change a colour, the type or anything in `DESIGN.md`, `ds-identity`; for what Material 3 says of a component, `ds-spec`.
 ```
 
 **2. Keep Tailwind from scanning the copy's non-component files.** They hold

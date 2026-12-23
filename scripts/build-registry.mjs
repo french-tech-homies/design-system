@@ -1010,12 +1010,20 @@ const skills = [
     deps: [],
   }),
   skill({
-    name: "theme-skill",
-    folder: "ds-theme",
-    title: "ds-theme skill",
+    name: "identity-skill",
+    folder: "ds-identity",
+    title: "ds-identity skill",
     description:
-      "Claude Code skill: give the project a look of its own. Write its DESIGN.md from a brief, generate the theme with the kit's generator, read the warnings, wire the entry CSS, and take a kit update without losing the theme. Carries the DESIGN.md contract the kit reads.",
+      "Claude Code skill: give the project an identity of its own. Write its DESIGN.md from a brief, generate the theme with the kit's generator, write the recipes for what tokens cannot say, read the warnings and wire the entry CSS. Carries the DESIGN.md contract the kit reads.",
     deps: ["design-md"],
+  }),
+  skill({
+    name: "update-skill",
+    folder: "ds-update",
+    title: "ds-update skill",
+    description:
+      "Claude Code skill: take a new release of the kit. The three commands, the check that names the kit files the project edited before they are overwritten, and what to put back and generate again.",
+    deps: ["changed"],
   }),
   skill({
     name: "build-skill",
@@ -1028,7 +1036,7 @@ const skills = [
 ];
 
 // The one install: the components, the theme files, the DESIGN.md
-// generator, the three skills, the update check and the release record the
+// generator, the four skills, the update check and the release record the
 // check reads. It is also what every update asks for, so it carries no
 // `cssVars` and no `css`: the CLI writes those into the project's entry CSS
 // each time the item is added (seen on two installs of 0.3.0: the bridge a
@@ -1042,7 +1050,7 @@ const everything = {
     type: "registry:style",
     title: "MD3 kit (everything)",
     description:
-      "The one install: every component and primitive with the kit's barrel index, the theme files and the kit's DESIGN.md, the DESIGN.md generator, the ds-theme, ds-build and ds-spec skills for Claude Code, and the update check with the record of this release. Writes nothing into your CSS: the theme, and the shadcn bridge, are files your entry CSS imports.",
+      "The one install: every component and primitive with the kit's barrel index, the theme files and the kit's DESIGN.md, the DESIGN.md generator, the ds-identity, ds-build and ds-spec skills for Claude Code, and the update check with the record of this release. Writes nothing into your CSS: the theme, and the shadcn bridge, are files your entry CSS imports.",
     files: [file("index.ts", "registry:lib"), file(RECORD, "registry:file")],
     deps: [
       ...components
@@ -1078,7 +1086,7 @@ const everything = {
     "",
     '  @import "./components/ui/ds/tokens/bridge-shadcn.css";',
     "",
-    "For a look of your own, open your agent and ask for one: the ds-theme skill (.claude/skills/ds-theme) writes your DESIGN.md, generates your theme into theme/ and imports that instead.",
+    "For a look of your own, open your agent and ask for one: the ds-identity skill (.claude/skills/ds-identity) writes your DESIGN.md, generates your theme into theme/ and imports that instead.",
   ].join("\n"),
   ...stamp,
 };

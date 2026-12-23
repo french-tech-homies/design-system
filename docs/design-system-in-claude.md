@@ -74,7 +74,7 @@ The flow, in order:
 3. **Explore a look** with Claude, on a canvas drawn with your real
    components.
 4. **Write the look you keep into `DESIGN.md`** and generate the theme. The
-   `ds-theme` skill does this with your agent. `DESIGN.md` stays the one
+   `ds-identity` skill does this with your agent. `DESIGN.md` stays the one
    source: a look that lives only in Claude is lost at the next generation.
 5. **Update the design system** from your repository, as the same page says,
    so that it draws what your project now ships. Do the same after you take
