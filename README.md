@@ -409,7 +409,7 @@ project flagged. Before you rely on it:
   one: read which release it is before you install.
 - **Some of Material is not built**: the ripple (the state layer stands in
   for it), the directly actionable card, the rich tooltip's buttons and the
-  persistent tooltip, and the icon button's square shape, shape morphs and
+  persistent tooltip, and the icon button's square shape and
   narrow and wide widths. A component Material adds before the kit has it is
   written in your own tree, beside the kit.
 - **A theme on the system dark setting** is served by `theme.css` and

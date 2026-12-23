@@ -23,13 +23,17 @@ const styles = tv({
     ],
     // Handle wrapper = 40px state-layer target, slides across the track.
     target:
-      "absolute top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-shape-full transition-[left] motion-reduce:transition-none duration-short-4 ease-standard",
+      "absolute top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-shape-full transition-[left] motion-reduce:transition-none duration-medium-3 ease-expressive-fast-spatial",
     stateLayer: [
       "absolute inset-0 rounded-shape-full opacity-0 transition-opacity motion-reduce:transition-none",
       "group-hover/sw:state-opacity-hover group-data-focus-visible/sw:state-opacity-focus group-data-pressed/sw:state-opacity-pressed",
     ],
-    handle:
-      "relative flex items-center justify-center rounded-shape-full transition-all motion-reduce:transition-none duration-short-4 ease-standard",
+    // Its size bounces, as its position does above; its colour does not.
+    handle: [
+      "relative flex items-center justify-center rounded-shape-full transition-[width,height,background-color] motion-reduce:transition-none",
+      "duration-[var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-short-4)]",
+      "ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard)]",
+    ],
     icon: "",
   },
   variants: {
@@ -85,7 +89,8 @@ export type SwitchProps = Omit<AriaSwitchProps, "className" | "children"> & {
 /**
  * MD3 switch: a 52×32dp track whose handle grows from 16dp (off) to 24dp
  * (on) and 28dp while pressed, with a 40dp state layer inside a 48dp touch
- * target. `icons` shows a check on the handle when on and a cross when off;
+ * target. The handle bounces as it moves and as it changes size (`DESIGN.md`,
+ * "Motion"). `icons` shows a check on the handle when on and a cross when off;
  * `icons="selected"` is the spec's "icon on selected switch" configuration.
  *
  *   <Switch labelPosition="start" supportingText="A sound for each message">

@@ -89,8 +89,10 @@ import { arrived, hold, motionMisses, token } from "./motion-reading";
  * the time their classes name; one indicator glides to the selected tab, whose
  * content slides the way the person went; a calendar's months slide the same
  * way, and its other views fade in; a compact control dips while it is
- * pressed; a closed snackbar and a cleared badge leave rather than vanish; and
- * a FAB menu and the navigation bar's indicator grow, and bounce.
+ * pressed, and the corners, widths and handle of a button and a switch pass
+ * their end and come back; a closed snackbar and a cleared badge leave rather
+ * than vanish; and a FAB menu and the navigation bar's indicator grow, and
+ * bounce.
  *
  * A moment is held rather than caught: every transition is paused as it
  * starts and put at the time asked for, so a test reads the first frame and
@@ -1081,8 +1083,8 @@ function tabsIn(root: HTMLElement, dir: Dir, variant: string) {
   };
 }
 
-/** The transition of one property of `el`, by its delay and its time. */
-async function timingOf(el: Element, property: string) {
+/** The transition of one property of `el`, once it runs. */
+async function runningOf(el: Element, property: string) {
   const running = () =>
     el
       .getAnimations()
@@ -1091,7 +1093,12 @@ async function timingOf(el: Element, property: string) {
     if (!running())
       throw new Error(`${property} does not move: ${el.outerHTML.slice(0, 200)}`);
   });
-  const { delay, duration } = running()!.effect!.getComputedTiming();
+  return running()!.effect!.getComputedTiming();
+}
+
+/** The transition of one property of `el`, by its delay and its time. */
+async function timingOf(el: Element, property: string) {
+  const { delay, duration } = await runningOf(el, property);
   return { delay, duration: Number(duration) };
 }
 
@@ -1946,19 +1953,187 @@ export const PressAddsNoScrollbar: Story = {
   },
 };
 
+/* ---- the bounce -------------------------------------------------------- */
+
+/** Material's corners, curve and time, whatever the preset: Editorial's
+    corners are nearly equal and its curve is flat, so nothing would show.
+    The curve is a hair off Material's, so that a part which writes the curve
+    itself, and not the theme's token, is told apart. */
+const MATERIAL = {
+  "--md-sys-shape-corner-extra-small": "4px",
+  "--md-sys-shape-corner-small": "8px",
+  "--md-sys-shape-corner-medium": "12px",
+  "--md-sys-shape-corner-large": "16px",
+  "--md-sys-shape-corner-large-increased": "20px",
+  "--md-sys-shape-corner-extra-large": "28px",
+  "--md-sys-shape-corner-full": "9999px",
+  "--md-sys-motion-easing-expressive-fast-spatial":
+    "cubic-bezier(0.42, 1.66, 0.21, 0.9)",
+  "--md3-duration-medium-3": "350ms",
+} as React.CSSProperties;
+
+const InMaterial = ({ children }: { children: ReactNode }) => (
+  <div style={MATERIAL} className="flex flex-col items-start gap-6">
+    {children}
+  </div>
+);
+
+/** When the bounce is furthest past its end, by about 9 % of the way. */
+const PEAK_MS = 135;
+const px = (el: Element, property: string) =>
+  parseFloat(getComputedStyle(el).getPropertyValue(property));
+/** Once `el` moves no more. */
+const still = (el: Element) =>
+  waitFor(() => expect(el.getAnimations()).toHaveLength(0));
+
+/** `act` moves `property` of `el` to `to` in 350 ms, on the theme's bounce
+    curve, and past it on the way.
+    `atPeak` looks at the page while it is past. */
+async function expectBounce(
+  el: Element,
+  property: string,
+  to: number,
+  act: () => Promise<unknown>,
+  atPeak?: () => Promise<unknown>,
+) {
+  await still(el);
+  const from = px(el, property);
+  const held = hold();
+  try {
+    await act();
+    const { delay, duration, easing } = await runningOf(el, property);
+    await expect(delay! + Number(duration)).toBe(350);
+    await expect(easing).toBe(
+      getComputedStyle(el)
+        .getPropertyValue("--md-sys-motion-easing-expressive-fast-spatial")
+        .trim(),
+    );
+    held.at(0);
+    await expect(px(el, property)).toBeCloseTo(from, 1);
+    held.at(PEAK_MS);
+    const peak = px(el, property);
+    const past = (peak - to) / (to - from);
+    const said = { property, from, to, peak };
+    await expect({ ...said, bounces: past > 0.05 && past < 0.12 }).toEqual({
+      ...said,
+      bounces: true,
+    });
+    // A radius below 0 is drawn as a square.
+    if (property.includes("radius")) await expect(peak).toBeGreaterThan(0);
+    await atPeak?.();
+    held.at("end");
+    await expect(px(el, property)).toBeCloseTo(to, 1);
+  } finally {
+    held.release();
+  }
+}
+
+const CORNER = "border-top-left-radius";
+const INNER_END = "border-top-right-radius";
+
+/** Presses `control`, asks what `property` does, and lets go. */
+async function expectPressBounces(
+  control: HTMLElement,
+  property: string,
+  to: number,
+  atPeak?: () => Promise<unknown>,
+) {
+  const { down, up } = mouse();
+  const centre = centreOf(boxOf(control));
+  await expectBounce(control, property, to, () => down(control, centre), atPeak);
+  await up(control, centre);
+  await still(control);
+}
+
+function CornersThatBounce() {
+  const [isSelected, setSelected] = useState(false);
+  return (
+    <InMaterial>
+      <button type="button" onClick={() => setSelected(true)}>Select all</button>
+      {(["small", "large"] as const).map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-4">
+          <Button size={size}>{`Button, ${size}`}</Button>
+          <IconButton size={size} icon={Plus} aria-label={`Icon, ${size}`} />
+          <Button isToggle isSelected={isSelected} size={size}>{`Toggle, ${size}`}</Button>
+          <IconButton isToggle isSelected={isSelected} size={size} icon={Plus} aria-label={`Icon toggle, ${size}`} />
+        </div>
+      ))}
+    </InMaterial>
+  );
+}
+
+/** A round button's corners pass the pressed ones and the selected ones, and
+    come back. A full corner is written near the button's height: from 9999px
+    the whole move would be out of sight, and its bounce below 0. */
+export const ButtonCornersBounce: Story = {
+  render: () => <CornersThatBounce />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const button = (name: string) => canvas.getByRole("button", { name });
+    for (const [size, pressed] of [["small", 8], ["large", 16]] as const)
+      for (const kind of ["Button", "Icon"])
+        await step(`${kind}, ${size}, pressed`, () =>
+          expectPressBounces(button(`${kind}, ${size}`), CORNER, pressed));
+    await step("selected", async () => {
+      const toggle = button("Toggle, small");
+      await expectBounce(toggle, CORNER, 12, () =>
+        userEvent.click(button("Select all")), async () => {
+        for (const [name, to] of [
+          ["Icon toggle, small", 12],
+          ["Toggle, large", 28],
+          ["Icon toggle, large", 28],
+        ] as const) {
+          const peak = px(button(name), CORNER);
+          await expect(peak).toBeGreaterThan(0);
+          await expect(peak).toBeLessThan(to - 1);
+        }
+      });
+    });
+  },
+};
+
+/** A full corner is still a pill on a button drawn taller than its size, and
+    is the theme's where the theme's is smaller. */
+export const FullCornersStayFull: Story = {
+  render: () => (
+    <InMaterial>
+      <Button className="h-14">Taller</Button>
+      <div
+        className="flex gap-4"
+        style={{ "--md-sys-shape-corner-full": "2px" } as React.CSSProperties}
+      >
+        <Button>Nearly square</Button>
+        <IconButton icon={Plus} aria-label="Nearly square, icon" />
+      </div>
+    </InMaterial>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const taller = canvas.getByRole("button", { name: "Taller" });
+    await expect(taller.offsetHeight).toBe(56);
+    await expect(px(taller, CORNER)).toBeGreaterThanOrEqual(28);
+    for (const button of canvas.getAllByRole("button", { name: /^Nearly/ }))
+      await expect(px(button, CORNER)).toBe(2);
+  },
+};
+
 /** A standard group already answers by its width: Material widens the button
-    that is pressed, and it does not dip as well. */
+    that is pressed, and it does not dip as well. The width bounces, and the
+    next button is pushed along with it. */
 export const StandardGroupWidensAndDoesNotDip: Story = {
   render: () => (
-    <ButtonGroup aria-label="Format">
-      <Button>Reply</Button>
-      <IconButton icon={Plus} aria-label="Add" />
-    </ButtonGroup>
+    <InMaterial>
+      <ButtonGroup aria-label="Format">
+        <Button>Reply</Button>
+        <IconButton icon={Plus} aria-label="Add" />
+      </ButtonGroup>
+    </InMaterial>
   ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const { down, up } = mouse();
-    for (const button of within(canvasElement).getAllByRole("button")) {
+    const buttons = within(canvasElement).getAllByRole("button");
+    for (const button of buttons) {
       const { width } = boxOf(button);
       const held = hold();
       try {
@@ -1972,8 +2147,133 @@ export const StandardGroupWidensAndDoesNotDip: Story = {
         held.release();
       }
     }
+    const [reply, add] = buttons as [HTMLElement, HTMLElement];
+    await still(reply);
+    const pushed = boxOf(add).x + 6;
+    await expectPressBounces(reply, "padding-left", 19, () =>
+      expect(boxOf(add).x).toBeGreaterThan(pushed + 0.3));
+    await expectPressBounces(add, "width", 46);
   },
 };
+
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"] as const;
+
+/** The corners of a half are drawn as they are written: the two of a side fit
+    its height, or the browser would shrink all four, the inner ones to a
+    square. */
+async function expectCornersFit(el: HTMLElement, inner: string, wanted: number) {
+  for (const side of ["left", "right"])
+    await expect(
+      px(el, `border-top-${side}-radius`) + px(el, `border-bottom-${side}-radius`),
+    ).toBeLessThanOrEqual(el.offsetHeight);
+  await expect(px(el, inner)).toBe(wanted);
+}
+
+/** In a connected group the inner corners bounce, and are seen at rest. */
+export const ConnectedCornersBounce: Story = {
+  render: () => (
+    <InMaterial>
+      {SIZES.map((size) => (
+        <ButtonGroup key={size} variant="connected" selectionMode="single" size={size} aria-label={size}>
+          <Button isToggle id="a">First</Button>
+          <IconButton isToggle id="b" icon={Plus} aria-label="Last" />
+        </ButtonGroup>
+      ))}
+    </InMaterial>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const rest = { xsmall: 8, small: 8, medium: 8, large: 16, xlarge: 20 };
+    const pressed = { xsmall: 4, small: 4, medium: 4, large: 12, xlarge: 16 };
+    for (const size of SIZES)
+      await step(size, async () => {
+        const group = within(
+          within(canvasElement).getByRole("radiogroup", { name: size }),
+        );
+        const first = group.getByRole("radio", { name: "First" });
+        const last = group.getByRole("radio", { name: "Last" });
+        await expectCornersFit(first, INNER_END, rest[size]);
+        await expectCornersFit(last, CORNER, rest[size]);
+        await expectPressBounces(first, INNER_END, pressed[size]);
+        await expectPressBounces(last, CORNER, pressed[size]);
+      });
+  },
+};
+
+/** A split button's inner corners bounce under a press, and the trailing
+    one's as its menu opens. */
+export const SplitCornersBounce: Story = {
+  render: () => (
+    <InMaterial>
+      {SIZES.map((size) => (
+        <SplitButton key={size} size={size} menuLabel={`More, ${size}`} items={menuItems(noop)}>
+          {`Watch, ${size}`}
+        </SplitButton>
+      ))}
+    </InMaterial>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const rest = { xsmall: 4, small: 4, medium: 4, large: 8, xlarge: 12 };
+    const pressed = { xsmall: 8, small: 12, medium: 12, large: 20, xlarge: 20 };
+    const button = (name: string) =>
+      within(canvasElement).getByRole("button", { name });
+    for (const size of SIZES)
+      await step(size, async () => {
+        const leading = button(`Watch, ${size}`);
+        const trailing = button(`More, ${size}`);
+        await expectCornersFit(leading, INNER_END, rest[size]);
+        await expectCornersFit(trailing, CORNER, rest[size]);
+        await expectPressBounces(leading, INNER_END, pressed[size]);
+        await expectBounce(trailing, CORNER, trailing.offsetHeight / 2, () =>
+          userEvent.click(trailing));
+        await userEvent.keyboard("{Escape}");
+        await popUpGone();
+      });
+  },
+};
+
+/** The switch's handle bounces as it grows under a press and as it lands, on
+    either side, and stays in its track, but by a hair in one case. */
+export const SwitchHandleBounces: Story = {
+  render: () => (
+    <InMaterial>
+      <Switch>Plain</Switch>
+      <Switch icons>With icons</Switch>
+    </InMaterial>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const { down, up } = mouse();
+    for (const name of ["Plain", "With icons"])
+      await step(name, async () => {
+        const root = within(canvasElement)
+          .getByRole("switch", { name })
+          .closest<HTMLElement>('[data-slot="switch"]')!;
+        const part = (slot: string) =>
+          root.querySelector<HTMLElement>(`[data-slot="switch-${slot}"]`)!;
+        const inTheTrack = async (pastTheEnd = 0) => {
+          const [handle, track] = [boxOf(part("handle")), boxOf(part("track"))];
+          await expect(handle.x).toBeGreaterThanOrEqual(track.x);
+          await expect(handle.x + handle.width).toBeLessThanOrEqual(track.x + track.width + pastTheEnd);
+          await expect(handle.y).toBeGreaterThanOrEqual(track.y);
+          await expect(handle.y + handle.height).toBeLessThanOrEqual(track.y + track.height);
+        };
+        const centre = centreOf(boxOf(part("track")));
+        for (const lands of [16, -4]) {
+          // Pressed while on, the 28px handle rests against the track's end,
+          // with no room to bounce: it passes it by 0.17px at the peak, too
+          // little to see. A quarter of a pixel is allowed there, on that
+          // side, and nowhere else.
+          const isOn = lands === -4;
+          await expectBounce(part("handle"), "width", 28, () => down(root, centre), () =>
+            inTheTrack(isOn ? 0.25 : 0));
+          await expectBounce(part("target"), "left", lands, () => up(root, centre), () =>
+            inTheTrack());
+          await still(part("handle"));
+        }
+      });
+  },
+};
+
+/* ---- the press, and what it opens -------------------------------------- */
 
 /** A dialog's first frame is its button's resting box, not the dipped one the
     press leaves. */
@@ -2568,7 +2868,7 @@ function pastTheEnd(el: Element, read: () => number) {
 }
 
 /** By about 9 % where the theme's curve bounces, and never where it is flat. */
-async function expectBounce(past: number, what: string) {
+async function expectPastTheEnd(past: number, what: string) {
   if (themeBounces()) {
     await expect(past, what).toBeGreaterThan(0.05);
     await expect(past, what).toBeLessThan(0.12);
@@ -2737,7 +3037,7 @@ export const FabMenuGrowsAndBounces: Story = {
           held.at(0);
           await expectClosed();
           for (const item of items())
-            await expectBounce(
+            await expectPastTheEnd(
               pastTheEnd(item, () => loweredBy(item)),
               "an item's place",
             );
@@ -2745,7 +3045,7 @@ export const FabMenuGrowsAndBounces: Story = {
             const [from, to] =
               what === "borderTopLeftRadius" ? [cornerOf(corner), full] : [size, 56];
             if (from !== to)
-              await expectBounce(
+              await expectPastTheEnd(
                 pastTheEnd(fab, () => lengthOf(fab, what)),
                 `the FAB's ${what}`,
               );
@@ -2946,7 +3246,7 @@ export const NavigationIndicatorGrows: Story = {
         moved.add(JSON.stringify([boxOf(icon), boxOf(badge)]));
         return boxOf(fresh).width;
       });
-      await expectBounce(past, "the indicator's width");
+      await expectPastTheEnd(past, "the indicator's width");
       await expect([...heights]).toEqual([32]);
       await expect([...moved]).toEqual([JSON.stringify([iconBox, badgeBox])]);
 

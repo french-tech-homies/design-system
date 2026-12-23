@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, forwardRef, useContext } from "react";
-import { pressArea, pressMotion, useLeaving } from "../motion";
+import { bounceMotion, pressArea, pressMotion, useLeaving } from "../motion";
 import { configOf, extendRecipe, type RecipeExtension, sayUnknownNames } from "../recipe";
 import { useRecipe } from "../recipes-provider";
 import { focusRing, tv } from "../utils";
@@ -37,7 +37,8 @@ export const iconButtonRecipe = tv({
       focusRing(),
       // The root does not clip, so that the target of the two smaller sizes
       // may reach beyond it: the state layer takes the rounding itself.
-      "group/icon-button relative inline-flex shrink-0 items-center justify-center transition-all motion-reduce:transition-none duration-short-4 ease-standard p-0",
+      "group/icon-button relative inline-flex shrink-0 items-center justify-center p-0",
+      bounceMotion,
     ],
     // Tinted by each value with the content colour it is drawn under: a
     // primary-coloured layer over a `bg-primary` button would be invisible.
@@ -83,10 +84,12 @@ export const iconButtonRecipe = tv({
       large: { base: "w-24 h-24" },
       xlarge: { base: "w-34 h-34" },
     },
-    // The corners, by name, whole: at rest and in each state. `none` is a
+    // The corners, by name, whole: at rest, pressed and selected, from the
+    // size's corner measures (the rules below). `none` is a
     // button whose corners are its connected group's.
     shape: {
-      round: "rounded-shape-full",
+      round:
+        "rounded-(--button-corner-full) data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-(--button-corner-square)",
       none: {},
     },
     // What a press does to the whole button. `dip` is the kit's 97 %
@@ -95,7 +98,7 @@ export const iconButtonRecipe = tv({
     // of the `::before` that keeps the press under the pointer (`motion.ts`,
     // `pressArea`): a dip at another depth writes its own.
     press: {
-      dip: `${pressMotion.all} ${pressArea.target}`,
+      dip: `${pressMotion.dip} ${pressArea.target}`,
       none: {},
     },
     // The prop `isContained`: `own` where it is left out (the variant's own
@@ -130,6 +133,13 @@ export const iconButtonRecipe = tv({
       class: { base: "before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']" },
     },
     { size: ["medium", "large", "xlarge"], class: { base: pressArea.box } },
+    // And what it gives a shape: Button's three corner measures. Full stops at
+    // three quarters of the height, so that its bounce is seen (`Button.tsx`).
+    { size: "xsmall", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(6))] [--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)]" } },
+    { size: "small", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(7.5))] [--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)]" } },
+    { size: "medium", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(10.5))] [--button-corner-square:var(--md-sys-shape-corner-large)] [--button-corner-pressed:var(--md-sys-shape-corner-medium)]" } },
+    { size: "large", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(18))] [--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" } },
+    { size: "xlarge", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(25.5))] [--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" } },
     // The outline's width follows the size.
     { variant: "outlined", size: "large", class: { base: "border-2 [--press-outline:2px]" } },
     { variant: "outlined", size: "xlarge", class: { base: "border-3 [--press-outline:3px]" } },
@@ -323,8 +333,8 @@ declare module "../recipes-provider" {
  *     interface IconButtonVariants { quiet: true }
  *   }
  *
- * What a value may read is the button's state as React Aria marks it, as in
- * `extendButtonRecipe` (`Button.tsx`).
+ * What a value may read is the button's state as React Aria marks it, and the
+ * size's three corner measures, as in `extendButtonRecipe` (`Button.tsx`).
  *
  * A variant of the project's, new or in the place of one of Material's, says
  * itself, with a rule each, what it is where Material's differ:
@@ -333,8 +343,8 @@ declare module "../recipes-provider" {
  * nothing), and `isDisabled: true` where the grey container of a disabled
  * button is not wanted. Nothing warns of one left out.
  *
- * A size of the project's own (`variants.size.small`) keeps the 48dp target,
- * which is a rule of the recipe. The icon's size is not the recipe's.
+ * A size of the project's own (`variants.size.small`) keeps the 48dp target
+ * and the size's corner measures, which are rules of the recipe. The icon's size is not the recipe's.
  */
 export function extendIconButtonRecipe(
   extension: IconButtonRecipeExtension,
@@ -451,6 +461,11 @@ type IconButtonProps = StandardIconButtonProps | ToggleIconButtonProps;
  * In a `ButtonGroup` it takes the group's size where it sets none, and the
  * group's corners (connected) or pressed width (standard).
  *
+ * Corners, which bounce from one to the next (`DESIGN.md`, "Motion"): full at
+ * rest, 8/8/12/16/16dp pressed, and 12/12/16/28/28dp selected. A `className`
+ * that gives other corners gives the `data-pressed:` and `data-selected:`
+ * ones too.
+ *
  * **Badge.** `badge` draws the kit's `Badge` on the icon's top trailing
  * corner, and its words follow the label in the button's name ("Notifications,
  * 3"; "Notifications, New notification" for `badge` true), as Material's
@@ -463,9 +478,8 @@ type IconButtonProps = StandardIconButtonProps | ToggleIconButtonProps;
  * and takes `className`.
  *
  * Gaps against Material's pages, by name:
- * - **Square shape**: Material's is not built; every button here is round,
- *   unless the project's recipe names a shape.
- * - **Shape morphs** when pressed and when selected.
+ * - **Square shape**: Material's is not built; every button here is round
+ *   at rest, unless the project's recipe names a shape.
  * - **Narrow and wide widths**: every size is square, Material's default
  *   width.
  * - **Tooltip on hover**: Material's web button shows its label in a tooltip.

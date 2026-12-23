@@ -161,10 +161,21 @@ layout renders `<Identity>`.
 - **A wrong name throws** where the recipe is made, naming the ones there
   are. A button given a name its recipe lacks says so as an error in the
   console, and does not take the page down.
-- **A size of your own keeps the 48dp target** and, for `Button`, the corner
-  measures the shapes read (`--button-corner-square`,
+- **A size of your own keeps the 48dp target** and the corner measures the
+  shapes read (`--button-corner-full`, `--button-corner-square`,
   `--button-corner-pressed`): they are rules of the recipe, not part of the
-  size's value. The icon's size is not in the recipe.
+  size's value. `--button-corner-full` is three quarters of Material's height
+  for the size, or the theme's `full` where that is smaller, so that the
+  corners are seen to bounce. A size more than 1.5 times Material's height
+  sets it by a rule of its own in `compoundVariants`, or is no longer a pill:
+  `{ size: "small", class: "[--button-corner-full:3rem]" }`. The icon's size is not
+  in the recipe.
+- **A full corner that changes under a press or a selection is written
+  `rounded-(--button-corner-full)`**, never `rounded-shape-full`, in a shape
+  of your own and in a `className` alike. The corners bounce: from 9999px to
+  a small corner the bounce passes far below 0, and the button flashes square.
+  An `IconButton` given `rounded-shape-full` by `className` is such a one,
+  since the kit's pressed corner stays; it needs no class to be round.
 - **A dip of your own writes its own press area.** The kit's `dip` grows the
   button's `::before` as the button shrinks, so a press at the edge is kept
   (`motion.ts`, `pressArea`); another depth needs another growth.
