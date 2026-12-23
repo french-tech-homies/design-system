@@ -31,7 +31,7 @@
     comes or goes, starts nothing.
   - **Up to 50 rows.** Measuring takes time before the first frame. On a
     production build with the processor slowed four times, a sort of a table is
-    drawn after 184 ms without the glide and 226 ms with it at 50 rows, 260 and
+    drawn after 182 ms without the glide and 232 ms with it at 50 rows, 260 and
     337 ms at 75, 335 and 404 ms at 100 (medians of 30). Above 50 rows shown,
     where the glide adds more than 50 ms, a change is drawn at once.
   - **A gliding table row carries its line.** The browser draws the lines of a
