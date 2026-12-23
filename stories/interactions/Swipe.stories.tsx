@@ -1,7 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { expect, fn, screen, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fn,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 
 import BottomSheet, {
   type BottomSheetProps,
@@ -436,6 +443,30 @@ export const SheetKeptOpenReturns: Story = {
   },
 };
 
+/** Closed by Escape on its way back from a drag: the exit takes over from the
+    return, and the sheet leaves the page. React Aria never removes a panel
+    whose exit was cancelled. */
+export const SheetClosedOnItsWayBackLeaves: Story = {
+  tags: ["no-screenshot"],
+  beforeEach,
+  render: () => <Sheet />,
+  play: async () => {
+    const { panel, handle } = await sheetParts();
+    const held = hold();
+    try {
+      drag(finger(handle, panel, "bottom"), 40);
+      await release(panel);
+      held.at(50);
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(panel).toHaveAttribute("data-exiting"));
+    } finally {
+      held.release();
+    }
+    await gone();
+    await expect(closed).toHaveBeenCalledTimes(1);
+  },
+};
+
 /** The faster the finger, the shorter the way out, never the steeper. */
 export const SheetNeverPassesItsEnd: Story = {
   tags: ["no-screenshot"],
@@ -530,6 +561,25 @@ export const DrawerReturns: Story = {
     await expectBack(panel, "left", rest);
 
     await expect(closed).not.toHaveBeenCalled();
+    await expect(chosen).not.toHaveBeenCalled();
+  },
+};
+
+/** Closed by Escape while the finger still holds it: it leaves the page, and
+    what the finger does next closes nothing more. */
+export const DrawerClosedUnderTheFingerLeaves: Story = {
+  tags: ["no-screenshot"],
+  beforeEach,
+  render: () => <Drawer />,
+  play: async () => {
+    const { panel, destination } = await drawerParts();
+    const on = finger(destination, panel, "left");
+    on.move(60, 200);
+    await userEvent.keyboard("{Escape}");
+    on.move(90, 20);
+    on.lift();
+    await gone();
+    await expect(closed).toHaveBeenCalledTimes(1);
     await expect(chosen).not.toHaveBeenCalled();
   },
 };
