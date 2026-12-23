@@ -499,7 +499,7 @@ const components = [
       "An area files are dropped onto, on React Aria DropZone (a dashed outlined box, or bare over an area with its own look), and FileTrigger, which opens the file chooser from a kit button.",
     files: [file("components/DropZone.tsx"), file("components/FileTrigger.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "popover",
@@ -868,7 +868,7 @@ const components = [
       'Image upload: drop zone + tonal "Choose image" (React Aria DropZone + FileTrigger), preview with remove icon button and replace, size / type rejection. Value is a data URL.',
     files: [file("components/ImageField.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "button", "icon-button", "card"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "button", "icon-button", "card"],
   }),
   item({
     name: "checkbox",

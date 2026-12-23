@@ -863,6 +863,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
@@ -1997,6 +1999,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/button",
         "@ds/icon-button",
