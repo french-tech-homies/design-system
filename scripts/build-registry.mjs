@@ -312,11 +312,28 @@ const components = [
     deps: ["utils"],
   }),
   item({
+    name: "recipe",
+    type: "registry:lib",
+    title: "Recipe helpers",
+    description:
+      "How a project's extension of a component's recipe is made and checked: a new value added, one of the same name replaced whole, a wrong name refused (server-safe).",
+    files: [file("recipe.ts", "registry:lib")],
+    deps: ["utils"],
+  }),
+  item({
+    name: "recipes-provider",
+    type: "registry:lib",
+    title: "Recipes provider",
+    description:
+      "RecipesProvider: gives a project's recipes to every component under it at once, by component, and imports none of them (client-only).",
+    files: [file("recipes-provider.tsx", "registry:lib")],
+  }),
+  item({
     name: "motion",
     type: "registry:lib",
     title: "Overlay and press motion",
     description:
-      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a closed snackbar and a cleared badge animate out; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
+      "How the overlays come and go: a dialog and a modal side sheet grow out of the control that opened them, a pop-up unrolls from the edge that touches its trigger, the others slide or fade; a bottom sheet and a modal navigation drawer follow a swipe; a closed snackbar and a cleared badge animate out; a compact control dips while it is pressed; and nothing moves under reduced motion (client-only).",
     files: [file("motion.ts", "registry:lib")],
   }),
   item({
@@ -350,7 +367,7 @@ const components = [
       "Filled, tonal, outlined, text, elevated and FAB variants, in Material's five sizes and two shapes, optionally toggleable.",
     files: [file("components/Button.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "button-group"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "button-group"],
   }),
   item({
     name: "button-group",
@@ -392,7 +409,7 @@ const components = [
       "Standard, filled, tonal and outlined icon buttons in Material's five sizes, optionally toggleable.",
     files: [file("components/IconButton.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "state-layer", "icons", "button-group", "badge"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "button-group", "badge"],
   }),
   item({
     name: "chip",
@@ -589,7 +606,7 @@ const components = [
     name: "bottom-sheet",
     title: "Bottom sheet",
     description:
-      "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or drag, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
+      "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or swipe, a swipe down that closes it, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
     files: [file("components/BottomSheet.tsx")],
     dependencies: [RAC],
     deps: ["utils", "motion", "icons", "icon-button", "typography"],
@@ -677,7 +694,7 @@ const components = [
     name: "navigation-drawer",
     title: "Navigation drawer",
     description:
-      "The full-height destination list, standard (inline, elevation 0) and modal (scrim, focus trap, Escape, on React Aria Modal + Dialog). 360dp with 16dp trailing corners, 56dp full-pill active indicators, optional headlines and Divider-separated sections.",
+      "The full-height destination list, standard (inline, elevation 0) and modal (scrim, focus trap, Escape, a swipe towards its edge, on React Aria Modal + Dialog). 360dp with 16dp trailing corners, 56dp full-pill active indicators, optional headlines and Divider-separated sections.",
     files: [file("components/NavigationDrawer.tsx")],
     dependencies: [RAC],
     deps: [

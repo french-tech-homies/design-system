@@ -80,7 +80,7 @@ import {
   TooltipTrigger,
 } from "@french-tech-homies/design-system/components/Tooltip";
 
-import { arrived, motionMisses } from "./motion-reading";
+import { arrived, hold, motionMisses, token } from "./motion-reading";
 
 /**
  * How the kit's parts move (`motion.ts`, and `Tabs.tsx` and `DatePicker.tsx` for their own): a dialog and a modal side
@@ -133,44 +133,6 @@ async function expectSameBox(actual: Box, wanted: Box) {
   await expect({ off, actual, wanted }).toEqual({ off: [], actual, wanted });
 }
 
-/** A named duration, as the theme drawn now writes it. */
-const token = (name: string) => {
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(`--md3-duration-${name}`)
-    .trim();
-  return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
-};
-
-/** Pauses each transition as it starts, until `release` lets them end. */
-function hold() {
-  // Kept: one put past its own end is no longer among the page's, and what
-  // waits for it to finish would wait for ever.
-  const paused = new Set<Animation>();
-  const pause = () => {
-    for (const animation of document.getAnimations()) {
-      if (animation.playState !== "paused") animation.pause();
-      paused.add(animation);
-    }
-  };
-  document.addEventListener("transitionrun", pause, true);
-  return {
-    /** Puts what is held at `time` ms, or at its last moment. */
-    at(time: number | "end") {
-      for (const animation of document.getAnimations())
-        animation.currentTime =
-          time === "end"
-            ? Number(animation.effect!.getComputedTiming().endTime) - 0.01
-            : time;
-    },
-    release() {
-      document.removeEventListener("transitionrun", pause, true);
-      for (const animation of new Set([...paused, ...document.getAnimations()]))
-        if (animation instanceof CSSTransition && animation.playState !== "idle")
-          animation.finish();
-    },
-  };
-}
-
 /** How long `el` itself moves, once it has started to. */
 async function timeOf(el: Element) {
   await waitFor(() => {
@@ -195,6 +157,12 @@ const find = async (selector: string) => {
 const sheetPanel = async () =>
   (await find('[data-slot="side-sheet"][role="dialog"]')).parentElement!;
 const dialogPanel = () => find(PANEL);
+/** The dialog has the focus, and so the next key: React Aria gives it at once
+    after a key or the pointer, and a frame later after a click that has
+    neither, which is what the browser makes of Space on a switch and of Enter
+    in a field. */
+const focusIsIn = (panel: HTMLElement) =>
+  waitFor(() => expect(panel).toContainElement(document.activeElement as HTMLElement));
 const gone = () =>
   waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
@@ -218,6 +186,7 @@ async function expectGrowsFrom(
     await expectSameBox(boxOf(panel), from);
     held.release();
     await waitFor(() => expect(boxOf(panel).height).toBe(panel.offsetHeight));
+    await focusIsIn(panel);
 
     held = hold();
     await userEvent.keyboard("{Escape}");
@@ -247,6 +216,7 @@ async function expectPlain(open: () => Promise<unknown>) {
   } finally {
     held.release();
   }
+  await focusIsIn(await dialogPanel());
   await userEvent.keyboard("{Escape}");
   await gone();
 }

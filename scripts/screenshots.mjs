@@ -36,6 +36,24 @@ export function imageFor(pkg) {
   return `mcr.microsoft.com/playwright:v${version}-noble`;
 }
 
+/**
+ * Docker's `--user`, so what the container writes into the checkout is the
+ * caller's. Not under rootless Docker: there the container's root is already
+ * the caller, and any other user of its own cannot write to the mounted
+ * folder. Nor where the system has no user ids (Windows).
+ */
+export function userFor(securityOptions, uid, gid) {
+  if (uid === undefined || securityOptions.includes("name=rootless")) return [];
+  return ["--user", `${uid}:${gid}`];
+}
+
+/** What `docker info` lists; nothing when it cannot say, and `docker run` then reports why. */
+function securityOptions() {
+  const info = spawnSync("docker", ["info", "--format", "{{json .SecurityOptions}}"], { encoding: "utf8" });
+  if (info.status !== 0) return [];
+  return JSON.parse(info.stdout) ?? [];
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   run(imageFor(JSON.parse(readFileSync(join(root, "package.json"), "utf8"))), process.argv.slice(2));
 }
@@ -44,7 +62,7 @@ function run(image, args) {
   const modules = join(root, "node_modules", ".cache", "md3-screenshots", "node_modules");
   mkdirSync(modules, { recursive: true });
 
-  const user = process.getuid ? ["--user", `${process.getuid()}:${process.getgid()}`] : [];
+  const user = userFor(securityOptions(), process.getuid?.(), process.getgid?.());
   const inside = [
     "set -e",
     // Installed again only when the lockfile moved since the last install.

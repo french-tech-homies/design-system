@@ -157,6 +157,10 @@ stopped every transition would otherwise pass every story.
   of `MD3/Interactions/Motion`, which hold the first and the last. A press at
   the edge of each kind of control is read there half-way
   too.
+- **What a swipe does** to a bottom sheet and a navigation drawer is asked by
+  `MD3/Interactions/Swipe`. Its pointer events are synthetic and carry
+  written times, so a speed is exact. They cannot show the browser giving up
+  a scroll to the swipe: work that by hand, with real touch.
 
 The check is `.storybook/motion.setup.ts`, and its reader
 `stories/interactions/motion-reading.ts`.

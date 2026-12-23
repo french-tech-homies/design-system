@@ -15,8 +15,9 @@
  *
  * Used two ways: `.storybook/motion.setup.ts` asks it of every story, and a
  * `play` function asks it of what it opened (`motionMisses`). A `play` that
- * reads an overlay at rest waits for its entrance with `arrived`, and one that
- * ends by closing something waits for it to leave with `departed`.
+ * reads an overlay at rest waits for its entrance with `arrived`, one that
+ * reads it as it moves holds the moment with `hold`, and one that ends by
+ * closing something waits for it to leave with `departed`.
  */
 import { expect, waitFor } from "storybook/test";
 
@@ -233,6 +234,44 @@ export async function arrived<T extends Element>(found: Promise<T>) {
     if (!moving.length && !el.closest("[data-entering]")) return el;
     await Promise.allSettled(moving.map((a) => a.finished));
   }
+}
+
+/** A named duration, as the theme drawn now writes it. */
+export const token = (name: string) => {
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(`--md3-duration-${name}`)
+    .trim();
+  return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+};
+
+/** Pauses each transition as it starts, until `release` lets them end. */
+export function hold() {
+  // Kept: one put past its own end is no longer among the page's, and what
+  // waits for it to finish would wait for ever.
+  const paused = new Set<Animation>();
+  const pause = () => {
+    for (const animation of document.getAnimations()) {
+      if (animation.playState !== "paused") animation.pause();
+      paused.add(animation);
+    }
+  };
+  document.addEventListener("transitionrun", pause, true);
+  return {
+    /** Puts what is held at `time` ms, or at its last moment. */
+    at(time: number | "end") {
+      for (const animation of document.getAnimations())
+        animation.currentTime =
+          time === "end"
+            ? Number(animation.effect!.getComputedTiming().endTime) - 0.01
+            : time;
+    },
+    release() {
+      document.removeEventListener("transitionrun", pause, true);
+      for (const animation of new Set([...paused, ...document.getAnimations()]))
+        if (animation instanceof CSSTransition && animation.playState !== "idle")
+          animation.finish();
+    },
+  };
 }
 
 /**

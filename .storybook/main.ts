@@ -39,8 +39,8 @@ const config: StorybookConfig = {
     },
     build: {
       ...config.build,
-      rollupOptions: {
-        ...config.build?.rollupOptions,
+      rolldownOptions: {
+        ...config.build?.rolldownOptions,
         // "use client" directives are for Next; Vite has nothing to do with them.
         onwarn(warning, warn) {
           if (warning.code === "MODULE_LEVEL_DIRECTIVE") return;
