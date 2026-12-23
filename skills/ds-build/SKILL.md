@@ -282,9 +282,12 @@ opacity follows the state.
   classes.
 - Every kit root carries `data-slot="<component>"`. Target a part by its slot,
   never by a class name.
-- Anything backed by React Aria is a client component. `Card`, `ListItem`,
-  `MenuItem`, `Tag`, `Badge`, `Divider`, `TopAppBar`, `EmptyState`,
-  `Skeleton`, `DialogContent` and the type primitives render on the server.
+- Every component is a client component, and a server page may draw it. The
+  type primitives and `StateLayer` run on the server alone. From a server
+  page, an icon component may be passed to `EmptyState`, `MenuItem` and
+  `DialogContent`, and a `renderImage` to `CardContent`; to any other
+  component, pass elements and text, or draw it in a client file. A handler
+  (`onPress`) always needs a client file.
 - Content that is loading and whose shape is known: `Skeleton`, in a
   `SkeletonGroup` that says "Loading" once. Its size is a `className`, and
   so is another corner (`rounded-shape-full` for what stands for a button).
@@ -361,11 +364,10 @@ departure that `## Where we differ from Material` does not name.
 
 **A component with a recipe is restyled through it.** A component that
 exports `extend<Name>Recipe` has one: look for it in the component's file,
-never in a list, since each release opens more. Today `Button` and
-`IconButton` have one: a shape or a variant of the project's, another default,
-a pressed shape or none, and the dip under a press are values the project adds
-with `extendButtonRecipe` and `extendIconButtonRecipe` in a file of its own,
-all given once at the root by `RecipesProvider`
+never in a list, since each release opens more. A shape, a variant or a
+colour of the project's, another default, a pressed shape or none, the dip
+under a press, and a class on one of its parts are values the project adds with
+it, in a file of its own, all given once at the root by `RecipesProvider`
 (`<kit>/recipes-provider.tsx`). Never copy the component for its look, and never
 write the same classes on every instance. Use the names the project's recipe
 has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
@@ -388,7 +390,8 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   `className` on the component, a class on one of its
   named parts through `classNames` (on a component whose doc comment lists
   its parts: `Tooltip`, `Card`, `Carousel` and `CarouselItem`, `Table`'s
-  `Column` and `Cell`, `IconButton`;
+  `Column` and `Cell`, `IconButton`, `Tag`, `Badge`, `EmptyState`, `ListItem`,
+  `MenuItem`, `DialogContent`, `TopAppBar`;
   a part's name is a prop, and a release that renames one lists it as a
   break), a wrapper component in the project, a new component beside the
   kit. Edit a kit file last, and write

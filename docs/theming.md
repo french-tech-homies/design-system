@@ -71,9 +71,9 @@ spec gives `primary`) until its own fix card.
 ### A component's recipe: shapes, variants and defaults of your own
 
 A token changes a value. A **recipe** changes what a name means: it is the
-table of classes a component is drawn from, by part and by prop. `Button` and
-`IconButton` each export their own (`buttonRecipe`, `iconButtonRecipe`,
-Material's) and are drawn with the project's where `RecipesProvider` gives
+table of classes a component is drawn from, by part and by prop. A component
+that has one exports it (`buttonRecipe`, Material's; the table below lists
+them) and is drawn with the project's where `RecipesProvider` gives
 one, so a project changes the look without copying a component or editing a
 kit file:
 
@@ -186,8 +186,62 @@ layout renders `<Identity>`.
 - **A button in a connected or split group keeps the group's corners**, and
   one in a standard group widens under a press instead of dipping.
 
-What an update promises: a recipe's part names (`base`, `stateLayer`, `icon`,
-and `Button`'s `content` and `label`), its axes, Material's value names,
+#### The components that have a recipe
+
+Each is given to `RecipesProvider` by its key, and extended with
+`extend<Name>Recipe`, from the component's file. `base` is the root. What only
+a rule may name (`isDisabled`, …) is in the comment on each
+`extend<Name>Recipe`.
+
+| Key | Parts beside `base` | Axes (**default**) |
+| --- | --- | --- |
+| `button` | `stateLayer`, `content`, `icon`, `label` | `variant` (**filled**), `size` (**small**), `shape` (**round**), `color` (**primary**), `press` (**dip**) |
+| `iconButton` | `stateLayer`, `icon` | `variant` (**filled**), `size` (**small**), `shape` (**round**), `press` (**dip**), `container` |
+| `tag` | `label` | `variant` (**tonal**), `color` (**secondary**) |
+| `card` (its `CardContent` too) | `stateLayer`, `content`, `media`, `header`, `headline`, `supportingText`, `actions` | `variant` (**filled**) |
+| `badge` | `text` | `color` (**error**) |
+| `divider` | none | `variant` (**full-width**) |
+| `emptyState` | `content`, `mediaContainer`, `media`, `textContainer`, `title`, `description`, `actionsContainer` | `size` (**md**) |
+| `skeleton` | none | `shape` (**text**) |
+| `listItem` | `stateLayer`, `leadingElement`, `content`, `headline`, `supportingText`, `trailingElement` | `selection` |
+| `menuItem` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
+| `dialogContent` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
+| `topAppBar` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (**small**; its four names alone) |
+
+`selection` is `unselected` or `selected`. A component is changed through its
+parts too, by `slots`: a class added to a part wins over the kit's of the same
+property, and loses to one a value sets.
+
+**A tag's colour is one entry**, which works in every variant: it sets the
+measures the variants read. The two of the outline may be left out.
+
+```tsx
+// kit.d.ts
+declare module "@/components/ui/ds/components/Tag" {
+  interface TagColors { waiting: true }
+}
+
+// identity.tsx, in `recipes` as `tag`
+const tag = extendTagRecipe({
+  variants: {
+    color: {
+      waiting:
+        "[--tag-tonal:#ffe08a] [--tag-on-tonal:#3d2e00] [--tag-filled:#7a5c00] [--tag-on-filled:#ffffff] [--tag-outline:#7a5c00] [--tag-on-outline:#7a5c00]",
+    },
+  },
+});
+
+// anywhere
+<Tag color="waiting">Waiting</Tag>
+<Tag color="waiting" variant="outlined">Waiting</Tag>
+```
+
+These ten are drawn by the browser too, as the buttons are, so that the
+provider reaches them: 29.0 KB more script, gzipped, on a page with nothing
+else that runs there, and 2.6 KB beside a kit `Button`. A server page draws
+them as before (`docs/design-decisions.md`, "Server components").
+
+What an update promises: a recipe's part names, its axes, Material's value names,
 `RecipesProvider` and its keys are kept, and a release that renames one lists
 it as a break. What a value contains
 may change. The project's recipe, its names and its provider are its own
@@ -195,8 +249,8 @@ files: no update writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
-"What tokens cannot say"). `Button` and `IconButton` have a recipe;
-`docs/handoff-identity-seams.md` is how the others get theirs.
+"What tokens cannot say"). `docs/handoff-identity-seams.md` is how the
+components with no recipe yet get theirs.
 
 ### Every scale is a variable
 

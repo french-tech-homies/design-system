@@ -9,8 +9,9 @@ to do the next component. Read `components/Button.tsx` and
 
 Status: `Button` (pull request 112) is the pattern. `IconButton` follows it,
 with the provider that gives all recipes at once (`recipes-provider.tsx`) and
-the code the components share (`recipe.ts`). Every other component is still to
-do, in the order section 4 gives.
+the code the components share (`recipe.ts`). Tag, Card and the other parts that
+were drawn on the server follow it too (section 3). Every other component is
+still to do, in the order section 4 gives.
 
 ## 1. What the kit is for
 
@@ -189,6 +190,30 @@ every combination of props and compare the sets of classes. For `IconButton`,
 what is drawn (the group's name, `shadow-none` on a disabled button, the
 invisible `::before` of a larger button in a standard group).
 
+### And to the parts that were drawn on the server
+
+`Tag`, `Card`, `Badge`, `Divider`, `EmptyState`, `Skeleton`, `ListItem`,
+`MenuItem`, `DialogContent` and `TopAppBar`.
+
+| Before | After |
+|---|---|
+| Drawn on the server | A client part, since a recipe reaches it through a context. `Card`, `Badge`, `EmptyState`, `MenuItem` and `DialogContent` keep a server-safe file in front (section 5) |
+| `Tag`'s ten rules keyed by variant and colour | Five colours that set measures, and three variants that read them: a project's colour is one entry |
+| `Card`'s elevations a value each | Rules of `elevated`, so that a project's own has none of Material's shadow |
+| `CardContent` asked the recipe for nothing | It asks with the look of the card around it, handed down in a private context of `CardView.tsx` |
+| `isSelected` a boolean axis in `ListItem` and `MenuItem` | `selection`: `unselected`, `selected` |
+| `EmptyState`'s size a class on the drawing | The size of a box, which the drawing fills |
+| `TopAppBar`'s type roles in two tables | In each variant's `title` and `subtitle` |
+
+What a component is asked and does not choose (`isDisabled`, `hasMedia`, a
+badge's `size`, a divider's `orientation`) is a state: a rule may name it, and
+`extend<Name>Recipe` is not typed to give it a value.
+
+The proof: old and new rendered to HTML over every combination of props, the
+classes of each element compared, then CI's pictures. A markup test sees
+nothing of the server: once, a server page of a Next app passed each of the
+five an icon or a function, and answered.
+
 Not done: every other component.
 
 ## 4. Doing the next component
@@ -225,8 +250,8 @@ files have `classNames`, against about 40 with several slots; 174 of 258 inner
 React Aria parts take no props from the caller; no file reads a React Aria
 context. Suggested order: the rest of the Button family (`Chip`,
 `SegmentedButton`, `SplitButton`, `ButtonGroup`, whose corner tables are in
-`ButtonGroup.tsx` and `motion.ts`), then `Tag`, the fields (`field-styles.ts`
-is already an exported style module), `Select`, `Link`, `Card`, then the rest.
+`ButtonGroup.tsx` and `motion.ts`), then the fields (`field-styles.ts`
+is already an exported style module), `Select`, `Link`, then the rest.
 
 ## 5. Traps
 
@@ -236,6 +261,18 @@ is already an exported style module), `Select`, `Link`, `Card`, then the rest.
 - **`"use client"`.** A recipe context is created in the component's file,
   which is a client file, and the provider's in `recipes-provider.tsx`. Do not
   create contexts in `utils.ts` or `recipe.ts`: server components import them.
+- **A server page.** The rule, in one sentence: a component with a recipe is
+  drawn by a client part; where it takes a component or a function, inspects
+  its children, or exports a function, its own file stays server-safe and
+  hands the client part (`<Name>View.tsx`) plain nodes; the primitives have no
+  recipe and stay on the server. With `"use client"` on such a file instead, a
+  server page that passes it an icon answers 500, and no story shows it:
+  Storybook draws in the browser. The front's name goes on the list in
+  `scripts/check-components.mjs`. The open name types stay in the front, the
+  path a project augments; the client part imports them as types.
+- **A part a second component draws** (`CardContent` in a `Card`) does not know
+  the first one's variant, and a project's value for that part is lost, in
+  silence, unless the first hands its look down.
 - **`corner-shape` is not inherited** as a radius is. It is in Chromium, and
   listed for Safari 27.3; Firefox has it in preview only. Elsewhere a bevel
   falls back to a rounded corner of the same radius.
@@ -305,7 +342,7 @@ like this:
 |---|---|---|
 | `CutButton`, `CutPress` | 64 files | Nothing more: `Button` and `IconButton` have the pattern |
 | `TextLink` | 59 files | `Link` recipe |
-| `CutTag`, `MeaningTag`, `OutcomeTag` | 40 files | `Tag` recipe, a project colour |
+| `CutTag`, `MeaningTag`, `OutcomeTag` | 40 files | Nothing more: `Tag` has the pattern, and a project's colour is one entry |
 | `CutTextField`, `CutTextArea`, `CutField` | 22 files | field recipes (`field-styles.ts`) |
 | `CutSelect`, `CutComboBox`, `CutSearch` | 11 files | `Select`, `ComboBox`, `Search` recipes |
 | `Pager` | 2 files | the kit's pager block |
