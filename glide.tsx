@@ -4,8 +4,9 @@
  * How the kit uses Motion, and the only file that imports it.
  *
  * CSS animates what an element looks like, not a change of its place in the
- * layout: when a chip is removed, the others jump. What makes room glides
- * with Motion instead, by three parts used together:
+ * layout: when a chip is removed, the others jump. What changes place glides
+ * with Motion instead, in one of two kinds of set. In a **set whose children
+ * make room** (chips), any change of a child's place glides:
  *
  *   <GlideSet className={glideBounce}>        the set's box
  *     <GlideChildren>{children}</GlideChildren>   a removed child leaves
@@ -14,13 +15,21 @@
  * and in each child, `useGliding` (a React Aria component's `render`) or
  * `<GlidePart>`. Outside a set both draw the plain element.
  *
+ * In a **set of rows** (a list, a table, a tree), only another order of the
+ * same rows glides, or a level that opens or closes:
+ *
+ *   <GlideRows tag="div" rows={keys} expanded={open} className={glideRows}>
+ *
+ * with `<GlideRow>` in each row, and `GlideChildren` around the rows of a set
+ * where a closed level's leave. A chip in a row stays its own set's.
+ *
  * - **Loading.** Motion's light form (`m`) comes with the page and its
  *   features after it (`glide-features.ts`). Until they are there, or if they
  *   never are, a child is at its place and one that is removed goes at once.
  * - **Timing.** It is the theme's, never a number here: four variables on the
  *   set's box (`--glide-time`, `--glide-ease`, `--leave-time`,
  *   `--leave-ease`), read as each move starts. A set brings its own as
- *   classes, like `glideBounce`. A Motion spring would not follow a theme that
+ *   classes, like `glideBounce` or `glideRows`. A Motion spring would not follow a theme that
  *   writes a flat curve.
  * - **Reduced motion.** Those classes are under `motion-safe:`. With reduced
  *   motion the variables have no value, and no value is drawn at once: fades
@@ -43,7 +52,9 @@ import {
   isValidElement,
   type JSX,
   type ReactNode,
+  type SyntheticEvent,
   useContext,
+  useMemo,
   useState,
 } from "react";
 
@@ -54,6 +65,20 @@ export const glideBounce = [
   "motion-safe:[--leave-time:var(--md3-duration-short-4)]",
   "motion-safe:[--leave-ease:var(--md-sys-motion-easing-emphasized-accelerate)]",
 ].join(" ");
+
+/** A set of rows: they glide without a bounce, and a closed level's fade.
+    `data-glides` is on the box only from a change that may move its rows to
+    the next that may not, so every other change is drawn at once. */
+export const glideRows = [
+  "motion-safe:data-glides:[--glide-time:var(--md3-duration-medium-2)]",
+  "motion-safe:data-glides:[--glide-ease:var(--md-sys-motion-easing-emphasized-decelerate)]",
+  "motion-safe:data-glides:[--leave-time:var(--md3-duration-short-4)]",
+  "motion-safe:data-glides:[--leave-ease:var(--md-sys-motion-easing-emphasized-accelerate)]",
+].join(" ");
+
+/** Above this many rows, before or after, a change is drawn at once:
+    measuring them all would hold the page up (docs/design-decisions.md). */
+const MOST_ROWS = 100;
 
 const loadFeatures = () => import("./glide-features").then((f) => f.default);
 
@@ -98,7 +123,7 @@ function newTiming() {
   let box: Element | null = null;
   const boxOf = () => box;
   return {
-    ref: (el: HTMLDivElement | null) => void (box = el),
+    ref: (el: Element | null) => void (box = el),
     glide: timing(boxOf, "glide"),
     leave: timing(boxOf, "leave"),
   };
@@ -106,17 +131,36 @@ function newTiming() {
 
 const SetTiming = createContext<Timing | null>(null);
 
+/** The set of rows around a row. `change` is new at each change that may move
+    the rows, and they are measured then only. It comes by context because
+    React Aria keeps the rows it has drawn, and renders none again when their
+    order alone changes. */
+const RowsTiming = createContext<(Timing & { change: number }) | null>(null);
+
 /** DOM events whose names Motion takes for its own: heard in the capture
     phase instead, they still reach whoever asked for them. */
 const TAKEN = ["onAnimationStart", "onDrag", "onDragStart", "onDragEnd"] as const;
 
-function domProps<Tag extends "div" | "button" | "a" | "span">(
+type Handler = (event: SyntheticEvent) => void;
+
+function domProps<
+  Tag extends "div" | "button" | "a" | "span" | "table" | "tr",
+>(
   props: JSX.IntrinsicElements[Tag],
 ) {
   const own: Record<string, unknown> = { ...props };
   for (const name of TAKEN) {
-    if (!own[name]) continue;
-    own[`${name}Capture`] ??= own[name];
+    const heard = own[name] as Handler | undefined;
+    if (!heard) continue;
+    // One that is there already is heard first, as it would be: React Aria
+    // gives a row that is dragged both.
+    const first = own[`${name}Capture`] as Handler | undefined;
+    own[`${name}Capture`] = first
+      ? (event: SyntheticEvent) => {
+          first(event);
+          heard(event);
+        }
+      : heard;
     delete own[name];
   }
   return own as HTMLMotionProps<Tag>;
@@ -153,10 +197,12 @@ export function GlideSet({ ref, ...props }: ComponentProps<"div">) {
     ref it lifts the child's outermost Motion element. */
 const Kept = ({ children }: { children?: ReactNode }) => <>{children}</>;
 
-/** A set's children: one that is removed stays until it has faded, inert and
-    out of the flow. Only a direct child can leave. */
+/** A set's children, of either kind: one that is removed stays until it has
+    faded, inert and out of the flow. Only a direct child can leave. */
 export function GlideChildren({ children }: { children?: ReactNode }) {
-  if (!useContext(SetTiming)) return children;
+  const inChips = useContext(SetTiming) !== null;
+  const inRows = useContext(RowsTiming) !== null;
+  if (!inChips && !inRows) return children;
   return (
     <AnimatePresence initial={false} mode="popLayout">
       {Children.toArray(children).map((child, i) => (
@@ -206,5 +252,101 @@ export function useGliding<Tag extends PartTag, Render = undefined>(
   if (own || !inSet) return own;
   return (props: JSX.IntrinsicElements[Tag]) => (
     <GlidePart {...props} tag={tag} />
+  );
+}
+
+type RowKey = string | number;
+
+const sameOrder = (a: readonly RowKey[], b: readonly RowKey[]) =>
+  a.length === b.length && a.every((key, i) => key === b[i]);
+
+/** Whether the rows may glide from what the set last drew to this, and how
+    many times they could. Worked out as the set renders, since Motion measures
+    the rows' old places in the commit that moves them. */
+function useChange(rows: readonly RowKey[], expanded: string) {
+  const [last, setLast] = useState({
+    rows,
+    expanded,
+    change: 0,
+    glides: false,
+  });
+  const opens = last.expanded !== expanded;
+  const moves = !sameOrder(last.rows, rows);
+  if (!opens && !moves) return last;
+  const before = new Set(last.rows);
+  const reordered =
+    rows.length === last.rows.length && rows.every((key) => before.has(key));
+  const glides =
+    (opens || reordered) && Math.max(rows.length, last.rows.length) <= MOST_ROWS;
+  const next = { rows, expanded, change: last.change + (glides ? 1 : 0), glides };
+  setLast(next);
+  return next;
+}
+
+const boxes = { div: m.div, table: m.table };
+
+/**
+ * The box of a set of rows, the collection's own element. `rows` is the keys
+ * of the rows it draws, in order, and `expanded` says which levels are open,
+ * the same string for the same levels. It is positioned where rows leave.
+ */
+export function GlideRows<Tag extends keyof typeof boxes>({
+  tag,
+  rows,
+  expanded = "",
+  ref,
+  ...props
+}: {
+  tag: Tag;
+  rows: readonly RowKey[];
+  expanded?: string;
+} & JSX.IntrinsicElements[Tag]) {
+  const [timing] = useState(newTiming);
+  const { change, glides } = useChange(rows, expanded);
+  const set = useMemo(() => ({ ...timing, change }), [timing, change]);
+  const composed = useComposedRefs<HTMLDivElement>(
+    timing.ref,
+    (ref ?? null),
+  );
+  const Box = boxes[tag] as typeof m.div;
+  return (
+    <LazyMotion features={loadFeatures} strict>
+      <RowsTiming.Provider value={set}>
+        <Box
+          {...domProps<"div">(props)}
+          ref={composed}
+          data-glides={glides ? "" : undefined}
+          layout="position"
+          layoutScroll
+          layoutDependency={change}
+          transition={{ type: false }}
+        />
+      </RowsTiming.Provider>
+    </LazyMotion>
+  );
+}
+
+const rowParts = { div: m.div, tr: m.tr };
+
+/** A row's element, which glides in the set of rows around it. */
+export function GlideRow<Tag extends keyof typeof rowParts>({
+  tag,
+  ...props
+}: { tag: Tag } & JSX.IntrinsicElements[Tag]) {
+  const set = useContext(RowsTiming);
+  const dom = props as JSX.IntrinsicElements["div"];
+  if (!set) {
+    const Plain = tag as "div";
+    return <Plain {...dom} />;
+  }
+  const Part = rowParts[tag] as typeof m.div;
+  return (
+    <Part
+      {...domProps<"div">(dom)}
+      layout="position"
+      layoutDependency={set.change}
+      transition={{ layout: set.glide, default: set.leave }}
+      exit={{ opacity: 0, transition: set.leave }}
+    />
   );
 }

@@ -28,6 +28,7 @@ import {
 
 import {
   createContext,
+  type JSX,
   type ReactNode,
   type Ref,
   useCallback,
@@ -39,13 +40,17 @@ import {
 
 import { Checkbox } from "./Checkbox";
 import { Tooltip } from "./Tooltip";
+import { GlideRow, GlideRows, glideRows } from "../glide";
 import { ChevronDownIcon } from "../icons";
 import { composeTailwindRenderProps } from "../render-props";
 import { cn, focusRing, tv } from "../utils";
 
 const styles = tv({
   slots: {
-    table: "w-full border-collapse overflow-clip text-on-surface",
+    table: [
+      "w-full border-collapse overflow-clip text-on-surface",
+      glideRows,
+    ],
     header: "",
     column: [
       focusRing(),
@@ -78,7 +83,18 @@ const styles = tv({
       "data-[interactive]:hover:bg-on-surface/8 data-[interactive]:data-pressed:bg-on-surface/10 data-[interactive]:data-focus-visible:bg-on-surface/10",
       "data-disabled:text-on-surface/38",
     ],
-    cell: [focusRing(), "px-4 align-middle -outline-offset-2"],
+    cell: [
+      focusRing(),
+      "px-4 align-middle -outline-offset-2",
+      // The browser draws a collapsed table's lines on the table, and they
+      // stay behind when a row glides. So in a table whose rows do, a row
+      // carries the line above it, across it from its first cell: its own
+      // line's width and colour, where the table draws the row before's. Not
+      // from the row, where a pseudo-element counts as one more column. The
+      // cell hands the row's line on, under any border of a cell's own.
+      "[:where([data-glides]_&)]:[border-bottom:inherit]",
+      "in-data-glides:first:after:pointer-events-none in-data-glides:first:after:absolute in-data-glides:first:after:inset-x-0 in-data-glides:first:after:top-0 in-data-glides:first:after:content-[''] in-data-glides:first:after:[border-bottom:inherit]",
+    ],
     cellText: "block truncate",
     footer: "text-label-large font-label-large text-on-surface",
   },
@@ -180,6 +196,11 @@ export type TableProps = Omit<AriaTableProps, "className"> & {
  * row of the body. The line between the body and a footer stays, since it
  * separates the total from the data, and so does the header's.
  *
+ * **Order.** The rows glide to their new place when the table is sorted: give
+ * each a stable `id`. A row that comes or goes changes the table at once, and
+ * so does a table of more than 100 rows, one in React Aria's `Virtualizer`,
+ * and one given a `render` of its own.
+ *
  * **Cut cells.** `<Cell truncate>` cuts its text to one line. When the text is
  * really cut, the whole of it shows in a rich `Tooltip` while the pointer
  * rests on the cell (300 ms) or the keyboard is on it (arrow keys). It stays
@@ -208,12 +229,25 @@ export function Table({
   ...props
 }: TableProps) {
   const s = styles();
+  const { isVirtualized } = useContext(CollectionRendererContext);
   return (
     <TableDensityContext.Provider value={density}>
       <TableLastRowDividerContext.Provider value={showLastRowDivider}>
         <AriaTable
           data-slot="table"
           data-density={density}
+          render={
+            isVirtualized
+              ? undefined
+              : (dom, { state }) => (
+                  <GlideRows
+                    {...(dom as JSX.IntrinsicElements["table"])}
+                    tag="table"
+                    // Not its `getKeys()`, whose order does not follow a sort.
+                    rows={state.collection.rows.map((row) => row.key)}
+                  />
+                )
+          }
           {...props}
           className={composeTailwindRenderProps(className, s.table())}
         />
@@ -465,6 +499,9 @@ export function Row<T extends object>({
     <AriaRow
       data-slot="table-row"
       data-interactive={isInteractive || undefined}
+      render={(dom) => (
+        <RowElement {...(dom as JSX.IntrinsicElements["tr"])} />
+      )}
       {...props}
       className={composeTailwindRenderProps(className, s.row())}
     >
@@ -475,6 +512,17 @@ export function Row<T extends object>({
       )}
       <Collection items={columns}>{children}</Collection>
     </AriaRow>
+  );
+}
+
+/** The row's element. `Row` itself runs where React Aria builds its
+    collection; this is drawn in the table, and knows what is around it. */
+function RowElement(props: JSX.IntrinsicElements["tr"]) {
+  const { isVirtualized } = useContext(CollectionRendererContext);
+  return isVirtualized ? (
+    <div {...(props)} />
+  ) : (
+    <GlideRow {...props} tag="tr" />
   );
 }
 

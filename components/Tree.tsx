@@ -1,8 +1,18 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import {
+  Children,
+  createContext,
+  Fragment,
+  isValidElement,
+  useContext,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import {
   Button as AriaButton,
+  CollectionRendererContext,
+  DefaultCollectionRenderer,
   Tree as AriaTree,
   TreeItem as AriaTreeItem,
   TreeItemContent as AriaTreeItemContent,
@@ -10,6 +20,7 @@ import {
   type TreeProps as AriaTreeProps,
 } from "react-aria-components";
 
+import { GlideChildren, GlideRow, GlideRows, glideRows } from "../glide";
 import { ChevronRightIcon, renderIcon, type IconProp } from "../icons";
 import { composeTailwindRenderProps } from "../render-props";
 import { focusRing, tv } from "../utils";
@@ -29,6 +40,7 @@ const styles = tv({
       "relative flex flex-col overflow-auto outline-none",
       dropLine,
       droppedOnto,
+      glideRows,
     ],
     item: [
       focusRing(),
@@ -67,6 +79,30 @@ const styles = tv({
   },
 });
 
+type RowsProps = ComponentProps<
+  typeof DefaultCollectionRenderer.CollectionRoot
+>;
+
+const isDrawn = (child: ReactNode) =>
+  !isValidElement<{ children?: ReactNode }>(child) ||
+  child.type !== Fragment ||
+  child.props.children !== undefined;
+
+/** The tree's rows as React Aria draws them, and a closed level's until they
+    have faded: its collection still knows those. Called and not rendered, since
+    `GlideChildren` keeps what is its own child. What React Aria gives for a
+    row's content, which the row draws itself, is an empty fragment. */
+function TreeRows(props: RowsProps) {
+  const rows = (
+    DefaultCollectionRenderer.CollectionRoot as (props: RowsProps) => ReactNode
+  )(props);
+  return (
+    <GlideChildren>{Children.toArray(rows).filter(isDrawn)}</GlideChildren>
+  );
+}
+
+const treeRenderer = { ...DefaultCollectionRenderer, CollectionRoot: TreeRows };
+
 type TreeDensity = "default" | "dense";
 const TreeDensityContext = createContext<TreeDensity>("default");
 
@@ -100,6 +136,13 @@ export type TreeProps<T extends object> = Omit<AriaTreeProps<T>, "className"> & 
  * Aria's `Collection` (`<Collection items={item.children}>`).
  * `dragAndDropHooks` is React Aria's, as on `GridList`.
  *
+ * When a level opens or closes, the rows below it glide to their new place,
+ * and a closed level's rows fade out: they stay on the page for 200 ms,
+ * `inert`. Rows that are only given another order glide too, and any other
+ * change is drawn at once. So is every change of a tree that shows more than
+ * 100 rows, before or after it, of one in React Aria's `Virtualizer`, and of
+ * one given a `render` of its own.
+ *
  * Escape clears the selection, React Aria's default, and the key goes no
  * further. Where the selection is where the app is (the folder that is
  * open, the row a pane shows) and is never cleared, pass
@@ -122,14 +165,34 @@ export function Tree<T extends object>({
   className,
   ...props
 }: TreeProps<T>) {
+  const renderer = useContext(CollectionRendererContext);
+  const { isVirtualized } = renderer;
   return (
     <TreeDensityContext.Provider value={density}>
-      <AriaTree
-        data-slot="tree"
-        data-density={density}
-        {...props}
-        className={composeTailwindRenderProps(className, styles().tree())}
-      />
+      <CollectionRendererContext.Provider
+        value={isVirtualized ? renderer : treeRenderer}
+      >
+        <AriaTree
+          data-slot="tree"
+          data-density={density}
+          render={
+            isVirtualized
+              ? undefined
+              : (dom, { state }) => (
+                  <GlideRows
+                    {...dom}
+                    tag="div"
+                    rows={[...state.collection]
+                      .filter((node) => node.type === "item")
+                      .map((node) => node.key)}
+                    expanded={JSON.stringify([...state.expandedKeys].sort())}
+                  />
+                )
+          }
+          {...props}
+          className={composeTailwindRenderProps(className, styles().tree())}
+        />
+      </CollectionRendererContext.Provider>
     </TreeDensityContext.Provider>
   );
 }
@@ -182,6 +245,7 @@ export function TreeItem({
     <AriaTreeItem
       data-slot="tree-item"
       textValue={textValue ?? (typeof title === "string" ? title : "")}
+      render={(dom) => <GlideRow {...dom} tag="div" />}
       {...props}
       className={composeTailwindRenderProps(className, s.item())}
     >

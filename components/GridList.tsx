@@ -1,12 +1,16 @@
 "use client";
 
+import { useContext } from "react";
 import {
+  CollectionRendererContext,
   GridList as AriaGridList,
   GridListItem as AriaGridListItem,
   type GridListItemProps,
   type GridListProps,
+  type GridListRenderProps,
   type Selection,
 } from "react-aria-components";
+import { GlideRow, GlideRows, glideRows } from "../glide";
 import { DragIndicatorIcon } from "../icons";
 import { composeTailwindRenderProps } from "../render-props";
 import { tv } from "../utils";
@@ -21,6 +25,18 @@ const dropLine =
 const droppedOnto =
   "data-drop-target:outline-2 data-drop-target:-outline-offset-2 data-drop-target:outline-solid data-drop-target:outline-primary data-drop-target:bg-primary/8";
 
+/** The keys of the rows as they are drawn, those in a section too. */
+function rowsOf({ collection }: GridListRenderProps["state"]) {
+  const keys = [];
+  for (
+    let key = collection.getFirstKey();
+    key !== null;
+    key = collection.getKeyAfter(key)
+  )
+    if (collection.getItem(key)?.type === "item") keys.push(key);
+  return keys;
+}
+
 /**
  * The collection an MD3 list is built on: React Aria `GridList`, which gives
  * the rows their keyboard navigation, selection and actions. It draws
@@ -29,6 +45,11 @@ const droppedOnto =
  * With `dragAndDropHooks` it shows where a drop will land: a `primary` line
  * between two rows, and a `primary` outline with its tint on a row, or on
  * the list, that is dropped onto.
+ *
+ * Its rows glide to their new place when their order changes, by a drop or
+ * from the page: give each a stable `id`. A row that comes or goes changes the
+ * list at once, and so does a list of more than 100 rows, one in React Aria's
+ * `Virtualizer`, and one given a `render` of its own.
  *
  * Escape clears the selection, React Aria's default, and the key goes no
  * further. Where the selection is where the app is (the folder that is
@@ -42,13 +63,21 @@ export function GridList<T extends object>({
   children,
   ...props
 }: GridListProps<T>) {
+  const { isVirtualized } = useContext(CollectionRendererContext);
   return (
     <AriaGridList
       data-slot="grid-list"
+      render={
+        isVirtualized
+          ? undefined
+          : (dom, { state }) => (
+              <GlideRows {...dom} tag="div" rows={rowsOf(state)} />
+            )
+      }
       {...props}
       className={composeTailwindRenderProps(
         props.className,
-        `relative overflow-auto ${dropLine} ${droppedOnto}`,
+        `relative overflow-auto ${dropLine} ${droppedOnto} ${glideRows}`,
       )}
     >
       {children}
@@ -91,6 +120,7 @@ export function GridListItem(props: GridListItemProps) {
     <AriaGridListItem
       data-slot="grid-list-item"
       textValue={textValue}
+      render={(dom) => <GlideRow {...dom} tag="div" />}
       {...gridListItemProps}
       className={composeTailwindRenderProps(className, itemStyles())}
     >
