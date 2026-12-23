@@ -14,7 +14,7 @@ import { PhoneField } from "@french-tech-homies/design-system/components/PhoneFi
 import { Select, SelectItem } from "@french-tech-homies/design-system/components/Select";
 import { TextField } from "@french-tech-homies/design-system/components/TextField";
 
-import { arrived } from "./motion-reading";
+import { arrived, departed } from "./motion-reading";
 
 /**
  * Behaviour tests for the text-entry family. Every story here has a `play`
@@ -260,6 +260,7 @@ export const SelectErrorStaysErrorOnFocusAndOpen: Story = {
     await expect(getComputedStyle(label).color).toBe(error);
 
     await userEvent.keyboard("{Escape}");
+    await departed();
   },
 };
 
@@ -569,6 +570,7 @@ export const ComboBoxFilterAndSelect: Story = {
 
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(input).toHaveValue("Desserts");
+    await departed();
   },
 };
 
@@ -627,6 +629,7 @@ export const ComboBoxAsyncItems: Story = {
 
     await userEvent.click(screen.getByRole("option", { name: /desserts/i }));
     await expect(input).toHaveValue("Desserts");
+    await departed();
   },
 };
 
@@ -675,6 +678,7 @@ export const ComboBoxInScrollContainer: Story = {
     ).toBeVisible();
     await expect(input).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{Escape}");
+    await departed();
   },
 };
 

@@ -34,7 +34,7 @@ import {
   SearchViewItem,
 } from "@french-tech-homies/design-system/components/Search";
 
-import { arrived } from "./motion-reading";
+import { arrived, departed } from "./motion-reading";
 
 /**
  * Behaviour tests for the navigation family. A navigation bar is not a tab
@@ -190,6 +190,7 @@ export const TabsArrowKeysMoveSelection: Story = {
 
     await userEvent.keyboard("{Home}");
     await expect(today).toHaveAttribute("aria-selected", "true");
+    await departed();
   },
 };
 
@@ -377,6 +378,7 @@ export const TabsSkipDisabled: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(month).toHaveAttribute("aria-selected", "true");
     await expect(week).toHaveAttribute("aria-selected", "false");
+    await departed();
   },
   parameters: {
     a11y: {
@@ -626,6 +628,7 @@ export const TabBadgeJoinsTheTabName: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(sent).toHaveFocus();
     await expect(sent).toHaveAttribute("aria-selected", "true");
+    await departed();
   },
 };
 
