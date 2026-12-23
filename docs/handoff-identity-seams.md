@@ -9,9 +9,9 @@ to do the next component. Read `components/Button.tsx` and
 
 Status: `Button` (pull request 112) is the pattern. `IconButton` follows it,
 with the provider that gives all recipes at once (`recipes-provider.tsx`) and
-the code the components share (`recipe.ts`). The actions and the selection
-controls follow it too (section 3). Every other component is still to
-do, in the order section 4 gives.
+the code the components share (`recipe.ts`). The actions, the selection
+controls and the fields follow it too (section 3); the fields share one recipe.
+Every other component is still to do, in the order section 4 gives.
 
 ## 1. What the kit is for
 
@@ -214,6 +214,39 @@ The proof: old and new rendered to HTML over every combination of props, the
 classes of each element compared; then, for what became variables, both drawn
 in one page and their computed styles compared under each state's attribute.
 
+### And to the fields
+
+`TextField`, `NumberField`, `PhoneField`, `Select`, `ComboBox`, `DatePicker`,
+`DateRangePicker` and `TimePicker` draw one box, so they have one recipe for
+it, under the key `field`; `ImageField`, `DropZone` and `Search` have their own.
+
+| Before | After |
+|---|---|
+| `fieldStyles`, `datePickerStyles`, `pickerDialogStyles`, exported to be edited | `fieldRecipe`, `datePickerRecipe`, `pickerDialogRecipe`, in the same files, extended by a project |
+| Padding, the label's float and the focus lines in rules keyed by `variant` and `kind` | Padding and float are the `kind`'s, which only a rule names, and read measures the variant sets (`--field-inset`, …); the focus lines stay the variant's |
+| Corners in each variant | A `shape` axis; `filled` squares the bottom of `round` by a measure |
+| The filled indicator a bar over the bottom edge | The bottom border of a layer with the box's corners, so it follows any shape |
+| PhoneField's offsets in its own file | A rule of the shared recipe, `component: "phoneField"`, the first of its kind |
+| Steppers, country picker, menus, chips, dial: private | A recipe each, under the component's key, with no axis where the component has none |
+| Class strings chosen in JSX (the calendar's sizes, the dial's modes) | Axes only a rule may name: `layout`, `mode` |
+
+**A recipe several components share** is keyed by what they share, and one of
+them differs by a rule that names it, which comes last and wins. The other way,
+a whole recipe per component made from the shared one, was refused: a project
+that changes a select's menu alone, under the select's key, would lose its
+field's shape there.
+
+**Structure is not look.** `extendRecipe` drops every rule that names a
+replaced value, and a new value never had one. What must hold under any look is
+therefore keyed by an axis a project does not replace, and reads measures.
+
+The proof without pictures: for the box, whose rules moved, the old and the new
+recipe drawn side by side and their computed styles compared in every
+combination of variant, kind, icon, affix and state; for the others, whose
+strings only moved, the sets of classes.
+
+Not done: every other component.
+
 ## 4. Doing the next component
 
 For each one, in this order:
@@ -246,8 +279,7 @@ An audit of v0.13.0 found, over 67 files: 55 of 57 recipes private; 52 files
 type `className` as a string where React Aria takes a function of state; 11
 files have `classNames`, against about 40 with several slots; 174 of 258 inner
 React Aria parts take no props from the caller; no file reads a React Aria
-context. Suggested order: `Tag`, the fields (`field-styles.ts`
-is already an exported style module), `Select`, `Card`, then the rest.
+context. Suggested order: `Tag`, `Card`, then the rest.
 
 ## 5. Traps
 
@@ -334,8 +366,8 @@ like this:
 | `CutButton`, `CutPress` | 64 files | Nothing more: `Button` and `IconButton` have the pattern |
 | `TextLink` | 59 files | Nothing more: `Link` has the pattern |
 | `CutTag`, `MeaningTag`, `OutcomeTag` | 40 files | `Tag` recipe, a project colour |
-| `CutTextField`, `CutTextArea`, `CutField` | 22 files | field recipes (`field-styles.ts`) |
-| `CutSelect`, `CutComboBox`, `CutSearch` | 11 files | `Select`, `ComboBox`, `Search` recipes |
+| `CutTextField`, `CutTextArea`, `CutField` | 22 files | Nothing more: the `field` recipe |
+| `CutSelect`, `CutComboBox`, `CutSearch` | 11 files | Nothing more: `field`, with `select`, `comboBox` and the search's three |
 | `Pager` | 2 files | the kit's pager block |
 
 Until then the board changes nothing: a kit update without this pattern

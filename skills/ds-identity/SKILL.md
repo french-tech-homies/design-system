@@ -333,6 +333,11 @@ twice, in this order:
      interface IconButtonShapes { cut: true }
      interface IconButtonVariants { quiet: true }
    }
+   // The box of every field: one recipe, one place for its names.
+   declare module "@/components/ui/ds/components/field-recipe" {
+     interface FieldShapes { cut: true }
+     interface FieldVariants { quiet: true }
+   }
 
    // identity.tsx: a client file, since a recipe is a function
    "use client";
@@ -371,8 +376,39 @@ twice, in this order:
      defaultVariants: { shape: "cut", press: "none" },
    });
 
+   const field = extendFieldRecipe({
+     variants: {
+       shape: {
+         cut: { container: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]" },
+       },
+       variant: {
+         quiet: {
+           container:
+             "bg-surface-container-high outline-2 -outline-offset-2 outline-transparent group-data-invalid/tf:outline-error",
+         },
+       },
+     },
+     compoundVariants: [
+       // The focus, said for each way a field learns of it.
+       {
+         variant: "quiet",
+         kind: ["text", "composite", "segmented"],
+         class: { container: "focus-within:outline-primary" },
+       },
+       {
+         variant: "quiet",
+         kind: "trigger",
+         class: {
+           container:
+             "outline-solid data-focus-visible:outline-primary group-data-open/tf:outline-primary",
+         },
+       },
+     ],
+     defaultVariants: { shape: "cut" },
+   });
+
    // Once, outside the component, never in its render.
-   const recipes = { button, iconButton };
+   const recipes = { button, iconButton, field };
 
    export const Identity = ({ children }: { children: React.ReactNode }) => (
      <RecipesProvider recipes={recipes}>{children}</RecipesProvider>
@@ -383,8 +419,9 @@ twice, in this order:
    ```
 
    The rules, which the comments on `extendButtonRecipe` in
-   `<kit>/components/Button.tsx` and `extendIconButtonRecipe` in
-   `<kit>/components/IconButton.tsx` give whole:
+   `<kit>/components/Button.tsx`, `extendIconButtonRecipe` in
+   `<kit>/components/IconButton.tsx` and `extendFieldRecipe` in
+   `<kit>/components/field-recipe.ts` give whole:
    - A new name is added; a name the recipe has (`round`, `filled`) is
      replaced whole, with the recipe's rules for it: a `filled` of the
      project's says itself what it is in `error`, selected and unselected.
@@ -416,6 +453,23 @@ twice, in this order:
      values sets wins over a slot's: change the value.
    - `Checkbox`, `Radio` and `Switch` show the keyboard's focus as their
      state layer, which takes the shape of the part `target`. Never hide it.
+   - `field` draws the box of every field (text, number, phone, select, combo
+     box, date and time). One field that differs is a rule of it:
+     `{ component: "select", class: … }`, which wins over the shared value.
+   - A field's variant has the padding and the floating label without writing
+     them. It owes its focus, a rule for each way as above, what it is
+     invalid, open and disabled, and, if it draws a line the label floats
+     onto, the label's background:
+     `label: "bg-[var(--md3-field-notch,var(--md-sys-color-surface))]"`.
+     Nothing warns of these.
+   - A field's shape with a wide corner sets `[--field-inset:2rem]` on
+     `container`, so the text and the label start past it.
+   - What a component draws beside its box is a recipe of its own, in its
+     file: `select` (the menu), `comboBox` (the chips, the menu),
+     `numberField`, `phoneField`, `datePicker` (the calendar), `timePicker`
+     (the dial), and `pickerDialog` for the pickers' dialog
+     (`<kit>/components/picker-dialog-recipe.ts`). So are `imageField`,
+     `dropZone`, `searchBar`, `searchView` and `searchViewItem`.
    - For one part of a page, the component's own context
      (`ButtonRecipeContext`, `<Name>RecipeContext`) gives another recipe, and
      wins over the provider.

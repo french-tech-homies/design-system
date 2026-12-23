@@ -177,12 +177,21 @@ is invited to touch only the first two:
   holds to the components, and in the `ds-identity` skill's `design-md.md`. One
   is added only when a project asks for it, as a general seam whose default
   is Material's, never one app's look.
-- **style modules** — `components/<x>-styles.ts` exporting a `tv` object named
-  `<x>Styles`. `components/field-styles.ts` → `fieldStyles` is the precedent
+- **style modules** — `components/<x>-styles.ts` exporting a recipe (below)
+  that more than one component renders from, named `<x>Recipe`.
+  `components/field-styles.ts` → `fieldRecipe` is the precedent
   and the naming contract. These are the only component-level files whose
   names an update keeps for an app that edited them, so their **slot and
   variant names are API**: renaming or
   removing one is a breaking change, changing what a slot contains is not.
+  The module holds no React, since a server component may import it: what a
+  project extends it with (`extend<X>Recipe`, its context, its provider key)
+  and the hook its components read it by are its client half,
+  `components/<x>-recipe.ts` (`field-recipe.ts`, `picker-dialog-recipe.ts`),
+  or the component's own file where one file alone draws from it
+  (`DatePicker.tsx`). One component differs from the shared recipe by a rule
+  of it (`{ component: "select", class }`), which wins; what a component draws
+  alone has a recipe of its own, under its own key.
 - **recipes** — a component whose look a project changes exports its `tv` as
   `<name>Recipe` from its own file, with `extend<Name>Recipe` (over
   `extendRecipe`, `recipe.ts`), a `<Name>RecipeContext`, and its key added to
@@ -201,7 +210,12 @@ is invited to touch only the first two:
   axis of its own is given none: a project changes it through its slots, each
   reached for one instance by the `classNames` key of the same name. A replaced value takes the recipe's
   `compoundVariants` for that name with it, except a size's, which hold what
-  must outlive it (the 48dp target).
+  must outlive it (the 48dp target). What must hold under any look (a field's
+  padding, its label's float) is keyed by an axis only a rule may name
+  (`kind`), left out of what `extend<Name>Recipe` is typed to take, and reads
+  the measures a look sets as CSS variables (`--field-inset`), each with a
+  fallback. A recipe with no look to name has `slots` alone: no axis is made
+  up for it.
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
   `motion.ts`, `glide.tsx`, `glide-features.ts`, `recipe.ts`,
   `recipes-provider.tsx`, `icons.tsx`. An update
@@ -217,9 +231,9 @@ function. Otherwise keep it as `const styles = tv({…})` in the component file,
 until the component is given a recipe (above): then that `tv` is the recipe,
 exported.
 A component that shares an anatomy with an existing module must render from
-that module — add a variant to it rather than a second copy (`fieldStyles`'
+that module — add a variant to it rather than a second copy (`fieldRecipe`'
 `kind` variant is how one container serves typed, composite, segmented and
-trigger fields; `pickerDialogStyles` is the one dialog shell of the date and
+trigger fields; `pickerDialogRecipe` is the one dialog shell of the date and
 time pickers). Whatever the layer, `npm run registry:build` must keep generating it:
 no hand-maintained registry items, ever.
 
