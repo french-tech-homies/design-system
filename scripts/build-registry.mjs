@@ -850,7 +850,7 @@ const components = [
       "Locale-aware number field: Intl.NumberFormat formatting, min / max / step, arrow-key and wheel stepping, optional trailing − / + steppers.",
     files: [file("components/NumberField.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props", "field-styles"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "render-props", "field-styles"],
   }),
   item({
     name: "phone-field",
@@ -859,7 +859,7 @@ const components = [
       "Phone number field: E.164 value, as-you-type international formatting and a flag + calling-code country picker in the leading slot (react-phone-number-input on the text-field container).",
     files: [file("components/PhoneField.tsx")],
     dependencies: [RAC, "react-phone-number-input"],
-    deps: ["utils", "motion", "icons", "render-props", "field-styles", "menu-item"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "field-styles", "menu-item"],
   }),
   item({
     name: "image-field",
