@@ -1853,6 +1853,28 @@ export const MotionReaderRefuses: Story = {
     // The press dip.
     await refused(read(bounce("scale"), "button"), /overshoots/);
     await refused(read(bounce("border-radius", "400ms"), "button"), /400 ms/);
+    await refused(
+      read(
+        "animation: md3-fixture 300ms cubic-bezier(0.42, 1.67, 0.21, 0.9)",
+        "button",
+      ),
+      /overshoots/,
+    );
+    // The part's own: not its child's, nor its `::before`'s.
+    const part = document.createElement("div");
+    part.dataset.slot = "button";
+    part.innerHTML = `<style>
+        .md3-fixture::before { content: ""; ${bounce("border-radius")} }
+      </style><span style="${bounce("border-radius")}"></span>`;
+    canvasElement.append(part);
+    try {
+      await refused(motionMisses(part), /overshoots/);
+      part.lastElementChild!.remove();
+      part.className = "md3-fixture";
+      await refused(motionMisses(part), /::before.*overshoots/);
+    } finally {
+      part.remove();
+    }
 
     await refused(
       read("transition: opacity 50ms", undefined, true),
