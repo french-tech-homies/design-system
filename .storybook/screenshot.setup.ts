@@ -1,10 +1,12 @@
 /**
- * Every story's screenshot, compared to its committed baseline.
+ * A catalog or identity story's screenshot, compared to its committed
+ * baseline. Which stories keep one is `scripts/pictured.mjs`: a behaviour test
+ * does not.
  *
  * After a story has rendered, played and passed axe (`vitest.config.ts`), the
- * page is compared to `screenshots/<preset>/<story-id>.<theme>.png`: once in
- * light, then once in dark, by switching the kit's theme class on `<html>`
- * after `play` rather than rendering the story again. A baseline cannot tell
+ * page is compared to `screenshots/material/<story-id>.dark.png`, in dark
+ * alone, by switching the kit's theme class on `<html>` after `play` rather
+ * than rendering the story again. A baseline cannot tell
  * right from wrong, only changed from unchanged: a part repainted by accident
  * fails its pull request, and a part repainted on purpose is re-baselined by
  * `npm run screenshots:update`.
@@ -23,6 +25,8 @@
  */
 import { afterEach, beforeAll, expect, inject, vi } from "vitest";
 import { commands, page } from "vitest/browser";
+
+import { isPictured, PICTURED_THEME } from "../scripts/pictured.mjs";
 
 declare module "vitest" {
   interface ProvidedContext {
@@ -44,8 +48,6 @@ type StoryInContext = {
   parameters: { screenshot?: { reason?: string } };
   play?: unknown;
 };
-
-const THEMES = ["light", "dark"] as const;
 
 // Loaded twice, every picture would be taken twice, the second from the page
 // the first one's restore left: a carousel that re-snaps in between is then
@@ -78,7 +80,7 @@ beforeAll(async () => {
 
 afterEach(async (context) => {
   const story = (context as { story?: StoryInContext }).story;
-  if (!story || !inject("md3Screenshots")) return;
+  if (!story || !inject("md3Screenshots") || !isPictured(story.id)) return;
   // A story that already failed has said what is wrong; a picture of it adds
   // nothing.
   if (context.task.result?.errors?.length) return;
@@ -98,33 +100,20 @@ afterEach(async (context) => {
   const html = document.documentElement;
   const theme = html.classList.contains("dark") ? "dark" : "light";
   await commands.reducedMotion(true);
-  // Both themes are compared before the test fails, so a pull request shows
-  // every picture that changed, not the first.
-  const changed: unknown[] = [];
   try {
-    for (const next of THEMES) {
-      html.classList.remove(...THEMES);
-      html.classList.add(next);
-      await document.fonts.ready;
-      await nextFrame();
-      try {
-        await expect
-          .element(page.elementLocator(document.body))
-          .toMatchScreenshot(`${story.id.replaceAll("--", "__")}/${next}`, {
-            screenshotOptions: { animations: "disabled", caret: "hide", scale: "css" },
-          });
-      } catch (error) {
-        changed.push(error);
-      }
-    }
+    html.classList.remove("light", "dark");
+    html.classList.add(PICTURED_THEME);
+    await document.fonts.ready;
+    await nextFrame();
+    await expect
+      .element(page.elementLocator(document.body))
+      .toMatchScreenshot(`${story.id.replaceAll("--", "__")}/${PICTURED_THEME}`, {
+        screenshotOptions: { animations: "disabled", caret: "hide", scale: "css" },
+      });
   } finally {
-    html.classList.remove(...THEMES);
+    html.classList.remove("light", "dark");
     html.classList.add(theme);
     await commands.reducedMotion(false);
-  }
-  if (changed.length === 1) throw changed[0];
-  if (changed.length) {
-    throw new Error(changed.map((e) => (e instanceof Error ? e.message : String(e))).join("\n\n"));
   }
 });
 

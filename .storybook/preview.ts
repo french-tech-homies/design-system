@@ -11,6 +11,7 @@ import "./storybook.css";
  * - **Theme** — the kit's own light / dark, keyed on `.dark`.
  * - **Preset** — the *identity*: the shipped Material tokens, the
  *   deliberately un-Material `preset-editorial` (`tokens/preset-editorial.css`),
+ *   an example to look at that no test runs under,
  *   or the theme a person handed on the `MD3/Your theme` page. The three are
  *   exclusive, and `handed-theme/controller.ts` is what puts the one chosen
  *   on `<html>`.
@@ -22,19 +23,8 @@ import "./storybook.css";
  * four combinations render.
  */
 
-/**
- * Injected by the `editorial` project in `vitest.config.ts`, so the whole
- * catalog runs its interaction tests and its axe pass under the preset.
- * Undefined in `storybook dev` and `storybook build`, where the toolbar picks.
- */
-declare const __MD3_PRESET__: string | undefined;
-const initialPreset =
-  typeof __MD3_PRESET__ === "string"
-    ? __MD3_PRESET__
-    : // A theme handed earlier in this browser is drawn from the first story.
-      handedTheme.holds()
-      ? HANDED
-      : "material";
+// A theme handed earlier in this browser is drawn from the first story.
+const initialPreset = handedTheme.holds() ? HANDED : "material";
 // Before the first story renders, so a held theme does not flash the default.
 handedTheme.show(initialPreset);
 

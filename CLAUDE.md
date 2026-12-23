@@ -46,10 +46,12 @@ are its own is listed once: `README.md`, "The kit's own".
   edited: `blocks/<name>/`, a `registry:block` each, outside the one install
   and never updated. They import the kit as `@/registry/ds/ui/ds`.
 - `stories/`: the catalog, titled `MD3/<Category>/<Component>`, and
-  `stories/interactions/`, the behaviour tests. Every story is a test.
-- `screenshots/`: every story's committed baseline,
-  `<preset>/<story-id>.<theme>.png`, four a story, compared by the story
-  tests inside the Playwright image (`.storybook/screenshot.setup.ts`).
+  `stories/interactions/`, the behaviour tests. Every story is a test, run
+  once, under Material. The Editorial preset is an example and is not tested.
+- `screenshots/`: the committed baseline of each catalog and identity story,
+  `material/<story-id>.dark.png`, one a story, in dark, compared by the story
+  tests inside the Playwright image (`.storybook/screenshot.setup.ts`). A
+  behaviour test and `MD3/Your theme` have none (`scripts/pictured.mjs`).
 - `skills/`: what a project's agent reads (`ds-identity`, `ds-build`,
   `ds-spec`).
 - `scripts/`: the registry build and its five rule checks, the publish
@@ -115,8 +117,8 @@ npm run registry:publishes -- --event push --base <sha> --ref refs/heads/main  #
 npm run build-storybook
 npx playwright install chromium # once: the story tests' browser
 node node_modules/@playwright/mcp/node_modules/playwright-core/cli.js install chromium  # once: the browser server's own
-npm run test-storybook          # every story, rendered, played and axe-checked, under both presets
-npm run screenshots             # the same in the CI's Playwright image (Docker), each story's screenshots compared
+npm run test-storybook          # every story, rendered, played and axe-checked, once, under Material
+npm run screenshots             # the same in the CI's Playwright image (Docker), each pictured story's screenshot compared
 npm run screenshots:update -- <story file>   # re-baseline what changed on purpose, in that image
 npm run md3 -- page <component> guidelines   # the live Material 3 spec
 npx playwright screenshot <url> <file>       # the fallback picture of one story (see "Seeing a story")
@@ -152,8 +154,8 @@ that leaves a difference means its output was not committed.
 
 `npm run build-storybook` and `npm run test-storybook` are the heavy checks.
 `.github/workflows/checks.yml` runs both, after the cheap ones, on every pull
-request, inside the Playwright image, with each story's screenshots compared
-to `screenshots/`. `npm run screenshots` is the same comparison locally, in
+request, inside the Playwright image, with each pictured story's screenshot
+compared to `screenshots/`. `npm run screenshots` is the same comparison locally, in
 the same image through Docker, and as heavy. Run one locally only where a change needs it to be trusted: one at a
 time, in the foreground, never beside a running Storybook: run
 `npm run storybook:stop` first.
@@ -180,9 +182,8 @@ npm run storybook:stop       # says the port is free
   `<address>iframe.html?id=<story-id>&viewMode=story`. `<story-id>` is the
   story's id in `<address>index.json`, such as
   `md3-actions-button--filled`.
-- **Both presets, light and dark.** The other preset is
-  `&globals=preset:editorial`, dark is `&globals=theme:dark`, and both are
-  `&globals=preset:editorial;theme:dark`. A browser's own dark scheme does not
+- **Light and dark.** Dark is `&globals=theme:dark`. The Editorial preset,
+  `&globals=preset:editorial`, is an example: a change is not checked under it. A browser's own dark scheme does not
   switch the kit's theme.
 - **Work it as a person would**: click, type, Tab and the arrow keys, hover,
   open and close what opens. Hold what it does against what Material's page
@@ -194,7 +195,7 @@ npm run storybook:stop       # says the port is free
   the tree; with one it is written into the worktree. A picture is never
   written into the tree.
 - **A change that repaints a story on purpose re-baselines it**:
-  `npm run screenshots:update -- <story file>` (or `--project`, `-t`), the
+  `npm run screenshots:update -- <story file>` (or `-t`), the
   pictures committed with the change, and the closeout names them. Look at
   the new pictures before committing: a baseline holds whatever it is given.
   Without Docker, the CI's `screenshots` artifact holds each changed

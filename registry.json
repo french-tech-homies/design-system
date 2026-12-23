@@ -863,6 +863,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
@@ -1470,6 +1472,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -1873,9 +1877,11 @@
       "name": "field-styles",
       "type": "registry:lib",
       "title": "Field styles",
-      "description": "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers.",
+      "description": "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers — and the client half that makes it a recipe a project extends for every field at once (extendFieldRecipe, the provider's key `field`).",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -1883,6 +1889,11 @@
           "path": "components/field-styles.ts",
           "type": "registry:lib",
           "target": "@ui/ds/components/field-styles.ts"
+        },
+        {
+          "path": "components/field-recipe.ts",
+          "type": "registry:lib",
+          "target": "@ui/ds/components/field-recipe.ts"
         }
       ],
       "meta": {
@@ -1929,6 +1940,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/render-props",
         "@ds/field-styles",
@@ -1958,6 +1971,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -1988,6 +2003,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/button",
         "@ds/icon-button",
@@ -2097,6 +2114,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -2121,7 +2140,7 @@
       "name": "date-picker-styles",
       "type": "registry:lib",
       "title": "Date picker styles",
-      "description": "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker.",
+      "description": "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker, and the recipe extendDatePickerRecipe extends.",
       "registryDependencies": [
         "@ds/utils",
         "@ds/motion",
@@ -2144,9 +2163,11 @@
       "name": "picker-dialog-styles",
       "type": "registry:lib",
       "title": "Picker dialog styles",
-      "description": "The MD3 picker dialog as tailwind-variants slots: container, supporting text, headline, divider, actions and the full-screen layout — the style module behind the date and time pickers' dialogs.",
+      "description": "The MD3 picker dialog as tailwind-variants slots: container, supporting text, headline, divider, actions and the full-screen layout — the style module behind the date and time pickers' dialogs — and the client half that makes it a recipe a project extends for all of them at once (extendPickerDialogRecipe, the provider's key `pickerDialog`).",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -2154,6 +2175,11 @@
           "path": "components/picker-dialog-styles.ts",
           "type": "registry:lib",
           "target": "@ui/ds/components/picker-dialog-styles.ts"
+        },
+        {
+          "path": "components/picker-dialog-recipe.ts",
+          "type": "registry:lib",
+          "target": "@ui/ds/components/picker-dialog-recipe.ts"
         }
       ],
       "meta": {
@@ -2173,6 +2199,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -2208,6 +2236,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/field-styles",
         "@ds/picker-dialog-styles",
@@ -2239,6 +2269,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",

@@ -57,8 +57,8 @@ edit as its product asks:
   neither Material nor React Aria describes it, and cite what it borrows.
 
 In this repository a block clears the same bar as a component: stories, a
-keyboard test, axe under both presets, the walk of its tab stops, its
-pictures. The blocks are listed on the front page,
+keyboard test, axe, the walk of its tab stops, its
+picture. The blocks are listed on the front page,
 [Blocks](../README.md#blocks). `npm run registry:check-install` holds what
 makes one a block: reached by nothing, reaching nothing but the licence,
 landing outside the kit, importing the kit by its barrel alone.

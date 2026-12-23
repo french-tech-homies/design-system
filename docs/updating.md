@@ -197,9 +197,15 @@ Then:
 Answering the prompts by hand, file by file, also works at a terminal: Yes for
 a file you never edited, No for a file you edited and will merge later.
 
-Because `fieldStyles` backs all eight fields, a field-anatomy change is *one*
+Because `fieldRecipe` backs all eight fields, a field-anatomy change is *one*
 merge, not eight. That is the point of the style-module layer — see
-[Retheming](theming.md#retheming--the-three-layers).
+[Retheming](theming.md#retheming--the-three-layers). An edit of
+`components/field-styles.ts` that only changed a shape, a colour, a line or a
+default needs no merge at all: move it to a recipe of the project's
+(`extendFieldRecipe`), and no update touches it again. An edit of the anatomy
+(a label stacked over the box) stays an edit, and that one merge. Put back the
+edit, never the whole old file: the components ask the new one for parts and
+axes the old one lacks.
 
 ### What each item does to your CSS variables
 

@@ -159,16 +159,20 @@ export const TextFieldErrorStaysErrorOnFocus: Story = {
     await userEvent.tab();
     await expect(outlined!.querySelector("input")).toHaveFocus();
     const box = outlined!.querySelector('[data-slot="text-field-container"]')!;
-    // Colours and the indicator's height transition; wait for them to land.
+    // Colours and the indicator's width transition; wait for them to land.
     await waitFor(() => expect(getComputedStyle(box).outlineColor).toBe(error));
 
     await userEvent.tab();
     await expect(filled!.querySelector("input")).toHaveFocus();
     const indicator = filled!.querySelector('[data-slot="active-indicator"]')!;
-    // The 2dp height is where the transition ends, so the colour read after
-    // it is the settled one, not the resting `error` it started from.
-    await waitFor(() => expect(getComputedStyle(indicator).height).toBe("2px"));
-    await expect(getComputedStyle(indicator).backgroundColor).toBe(error);
+    // The indicator is the bottom border of a layer with the box's corners.
+    // Its 2dp width is where the transition ends, so the colour
+    // read after it is the settled one, not the resting `error` it started
+    // from.
+    await waitFor(() =>
+      expect(getComputedStyle(indicator).borderBottomWidth).toBe("2px"),
+    );
+    await expect(getComputedStyle(indicator).borderBottomColor).toBe(error);
   },
 };
 
@@ -374,8 +378,8 @@ export const InvalidFieldStaysErrorWhenFocusedUnderThePointer: Story = {
     const indicator = getComputedStyle(
       filled!.querySelector('[data-slot="active-indicator"]')!,
     );
-    await expect(indicator.height).toBe("2px");
-    await expect(indicator.backgroundColor).toBe(error);
+    await expect(indicator.borderBottomWidth).toBe("2px");
+    await expect(indicator.borderBottomColor).toBe(error);
   },
 };
 
@@ -429,10 +433,8 @@ export const SelectAndComboBoxFollowTheirOwnTokens: Story = {
     await expect(outline.outlineColor).toBe(primary);
 
     const pointer = await realPointer();
-    // The hover half needs `:hover`, which only the test runner can give —
-    // and a label that hover may colour: the editorial preset lifts the label
-    // out of the box and pins it to `on-surface-variant`.
-    if (!pointer || canvasElement.closest(".preset-editorial")) return;
+    // The hover half needs `:hover`, which only the test runner can give.
+    if (!pointer) return;
     await userEvent.tab();
     await userEvent.tab();
     await expect(filledSelect).not.toHaveFocus();
@@ -785,8 +787,6 @@ export const OutlinedLabelTakesItsCardsColour: Story = {
       '[data-slot="card"], [data-slot="side-sheet"]',
     );
     await expect(cards).toHaveLength(4);
-    // The Editorial preset stacks the label above the field: no notch.
-    if (canvasElement.closest(".preset-editorial")) return;
     for (const card of cards) {
       const label = card.querySelector('[data-slot="label"]');
       if (!label) throw new Error("no label");

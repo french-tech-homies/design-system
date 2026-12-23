@@ -18,10 +18,6 @@
  * Aria's `data-focus-visible`, and a row under the pointer would pass on its
  * hover alone.
  *
- * Under one identity only: where an indicator is drawn is a component's
- * structure, the same under every preset, and its contrast is axe's and the
- * pictures' business.
- *
  * A story whose controls are not to be walked says so with the tag
  * `no-focus-check` and its reason in `parameters.focus.reason`.
  *
@@ -37,8 +33,6 @@ import {
   focusReading,
   showsACaret,
 } from "../stories/interactions/visible-focus";
-
-declare const __MD3_PRESET__: string | undefined;
 
 type StoryInContext = {
   id: string;
@@ -145,7 +139,6 @@ async function walk(): Promise<string[]> {
 afterEach(async (context) => {
   const story = (context as { story?: StoryInContext }).story;
   if (!story) return;
-  if (typeof __MD3_PRESET__ === "string") return;
   // A story that already failed has said what is wrong.
   if (context.task.result?.errors?.length) return;
   if (story.tags.includes("no-focus-check")) {

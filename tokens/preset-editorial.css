@@ -39,7 +39,7 @@
    Everything above the ANATOMY rule is a plain variable override — layer 1,
    and the whole reason theme.v4.css routes each Tailwind namespace through an
    `--md-sys-*` token. Nothing below it is: a field's *anatomy* lives in the
-   `fieldStyles` style module, and a copy-distributed style module is swapped
+   `fieldRecipe` style module, and a copy-distributed style module is swapped
    by forking the file, not at runtime. The ANATOMY block is exactly what such
    a fork compiles to, written as CSS so that one Storybook build can toggle
    between Material and Editorial. A real consumer forks
