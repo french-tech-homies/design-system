@@ -630,16 +630,21 @@ export function useSwipe({
 
   const sizeOf = (el: HTMLElement) =>
     edge === "bottom" ? el.offsetHeight : el.offsetWidth;
-  /** How far off its place the panel is drawn now, in motion or not. */
-  const offsetOf = (el: HTMLElement) => {
-    const [x = "0", y = "0"] = getComputedStyle(el).translate.split(" ");
-    return edge === "bottom" ? parseFloat(y) || 0 : -parseFloat(x) || 0;
-  };
   const put = (el: HTMLElement, offset: number) =>
     el.style.setProperty(
       "--swipe",
       edge === "bottom" ? `0 ${offset}px` : `${-offset}px 0`,
     );
+  /** Stops the panel where it is drawn, and says how far off its place that
+      is. Its box is read, not its `translate`, which is a percentage for as
+      long as it comes in. */
+  const take = (el: HTMLElement) => {
+    const drawn = el.getBoundingClientRect();
+    el.style.transition = "none";
+    put(el, 0);
+    const rest = el.getBoundingClientRect();
+    return edge === "bottom" ? drawn.bottom - rest.bottom : rest.left - drawn.left;
+  };
   const clear = (el: HTMLElement) => {
     el.style.transition = "none";
     for (const name of ["--swipe", "--swipe-ms", "--swipe-ease"])
@@ -688,11 +693,11 @@ export function useSwipe({
 
   const letGo = (
     el: HTMLElement,
+    offset: number,
     way: "away" | "back" | null,
     speed: number,
   ) => {
     const id = ++gesture.current;
-    const offset = offsetOf(el);
     const drawn = sized?.current ? heightOf(sized.current) : 0;
     // Written before the component is told: its exit may start in this task.
     writePace(el, sizeOf(el) - offset, speed, true);
@@ -727,6 +732,8 @@ export function useSwipe({
     const { pointerId, clientX, clientY } = e;
     /** The panel as the finger took it; null until it did. */
     let taken: { offset: number; height: number } | null = null;
+    /** How far off its place it was last put. */
+    let offset = 0;
     let samples = [{ at: 0, time: e.timeStamp }];
     const along = (m: PointerEvent) =>
       edge === "bottom" ? m.clientY - clientY : clientX - m.clientX;
@@ -751,8 +758,7 @@ export function useSwipe({
         )
           return stop.current?.();
         gesture.current++;
-        taken = { offset: offsetOf(el), height: box ? heightOf(box) : 0 };
-        el.style.transition = "none";
+        taken = { offset: take(el), height: box ? heightOf(box) : 0 };
         try {
           el.setPointerCapture(pointerId);
         } catch {
@@ -760,7 +766,8 @@ export function useSwipe({
         }
       }
       const at = taken.offset + by;
-      put(el, Math.max(at, 0));
+      offset = Math.max(at, 0);
+      put(el, offset);
       // Pulled past its place the box grows, up to what holds it. One caught
       // on its way to another height keeps the height it is drawn at.
       if (box && (at < 0 || box.style.height)) {
@@ -789,7 +796,7 @@ export function useSwipe({
         (Math.abs(speed) >= FLICK
           ? speed > 0 === by > 0
           : Math.abs(by) >= distance(sizeOf(el)));
-      letGo(el, counts ? (by > 0 ? "away" : "back") : null, speed);
+      letGo(el, offset, counts ? (by > 0 ? "away" : "back") : null, speed);
     };
 
     document.addEventListener("pointermove", move);

@@ -310,8 +310,8 @@
       }
     },
     "motion.ts": {
-      "exact": "45d2e4e05e02382fe68ee49781d39631f6d366604ea06cd9c289e0e3ed7958fa",
-      "loose": "1910bc29095a97ebb31a6387fb71a220cfc3f21c0c8888dc4827f61c4eae88b1"
+      "exact": "c9521f3f79562e68af05c2cbdc8b27eea27622a3e7b9bea08e0be3217c4ed405",
+      "loose": "4311a2e68f7aab993b020c516c745b9ab260412f9de1ce6cf9583e2fd64e03a7"
     },
     "primitives/StateLayer.tsx": {
       "exact": "47d5624007a83025a01e1f47f429879ae0b9356b225420a06794e59e5a0ef8ac",

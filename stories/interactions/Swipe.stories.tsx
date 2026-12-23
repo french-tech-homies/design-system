@@ -13,6 +13,7 @@ import {
 import BottomSheet, {
   type BottomSheetProps,
 } from "@french-tech-homies/design-system/components/BottomSheet";
+import Button from "@french-tech-homies/design-system/components/Button";
 import {
   NavigationDrawer,
   type NavigationDrawerProps,
@@ -152,12 +153,17 @@ async function expectNoBounce(animation: Animation, longest: string) {
  * Flicks `panel` 30 px at 1 px/ms and reads how it leaves: from the finger's
  * place, at the finger's speed, at its own height, without a bounce.
  */
-async function expectFlickedAway(on: Element, panel: Element, edge: Edge) {
+async function expectFlickedAway(
+  on: Element,
+  panel: Element,
+  edge: Edge,
+  pointerType?: "touch" | "mouse",
+) {
   const rest = placeOf(panel, edge);
   const height = heightOf(panel);
   const held = hold();
   try {
-    flick(finger(on, panel, edge), 30);
+    flick(finger(on, panel, edge, pointerType), 30);
     const leaving = await release(panel);
     held.at(0);
     await expect(Math.abs(placeOf(panel, edge) - rest - 30)).toBeLessThan(1);
@@ -210,6 +216,7 @@ function Sheet({
   const [open, setOpen] = useState(true);
   return (
     <div className="relative h-[600px]">
+      <Button onPress={() => setOpen(true)}>Open</Button>
       <BottomSheet
         variant="modal"
         title="Share"
@@ -380,30 +387,55 @@ export const SheetReturns: Story = {
   },
 };
 
-/** Caught again on its way back, it goes on from where it is drawn. */
+/** Caught on its way back, or still on its way in, it goes on from where it
+    is drawn. */
 export const SheetCaughtAgain: Story = {
   tags: ["no-screenshot"],
   beforeEach,
   render: () => <Sheet />,
-  play: async () => {
+  play: async ({ canvasElement }) => {
     const { panel, handle, rest } = await sheetParts();
-    const held = hold();
+    const expectCaught = async (moving: HTMLElement, on: Element) => {
+      const caught = placeOf(moving, "bottom");
+      await expect(caught - rest).toBeGreaterThan(1);
+      const again = finger(on, moving, "bottom");
+      again.move(20, 100);
+      await expect(
+        Math.abs(placeOf(moving, "bottom") - caught - 20),
+      ).toBeLessThan(1);
+      again.cancel();
+    };
+    let held = hold();
     try {
       drag(finger(handle, panel, "bottom"), 40);
       await release(panel);
       held.at(50);
-      const caught = placeOf(panel, "bottom");
-      await expect(caught - rest).toBeGreaterThan(1);
-      const again = finger(handle, panel, "bottom");
-      again.move(20, 100);
-      await expect(
-        Math.abs(placeOf(panel, "bottom") - caught - 20),
-      ).toBeLessThan(1);
-      again.cancel();
+      await expectCaught(panel, handle);
     } finally {
       held.release();
     }
     await expectBack(panel, "bottom", rest);
+
+    await userEvent.keyboard("{Escape}");
+    await gone();
+    held = hold();
+    let entering: HTMLElement;
+    try {
+      await userEvent.click(
+        within(canvasElement).getByRole("button", { name: "Open" }),
+      );
+      const dialog = await screen.findByRole("dialog");
+      entering = dialog.parentElement!;
+      await release(entering);
+      held.at(30);
+      await expectCaught(
+        entering,
+        within(dialog).getByRole("button", { name: "Drag handle" }),
+      );
+    } finally {
+      held.release();
+    }
+    await expectBack(entering, "bottom", rest);
   },
 };
 
@@ -498,7 +530,7 @@ export const StandardSheetFlickCloses: Story = {
     const canvas = within(canvasElement);
     const sheet = await canvas.findByRole("region", { name: "Now playing" });
     const handle = canvas.getByRole("button", { name: "Drag handle" });
-    await expectFlickedAway(handle, sheet, "bottom");
+    await expectFlickedAway(handle, sheet, "bottom", "mouse");
     await waitFor(() => expect(sheet).not.toBeVisible());
     await expect(sheet).toHaveAttribute("inert");
     await expect(closed).toHaveBeenCalledTimes(1);
