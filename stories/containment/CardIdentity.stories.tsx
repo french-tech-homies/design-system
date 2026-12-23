@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import {
   Card,
   CardContent,
@@ -91,7 +91,7 @@ export const NoHover: Story = {
     <RecipesProvider recipes={recipes}>
       <GridList aria-label="Cards" selectionMode="none" className="flex flex-col gap-4">
         {(["quiet", "filled"] as const).map((variant) => (
-          <GridListItem key={variant} id={variant} textValue={variant} onAction={() => {}}>
+          <GridListItem key={variant} id={variant} textValue={variant} onAction={fn()}>
             <Card variant={variant}>
               <CardContent headline={variant} />
             </Card>
