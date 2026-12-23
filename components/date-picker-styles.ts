@@ -1,6 +1,14 @@
 import { popUpMotion } from "../motion";
 import { tv, type VariantProps } from "../utils";
 
+/** What leaves the calendar fades out first, then what comes fades in: the
+    times and curves of a tab's content (`DESIGN.md`, "Motion"). */
+const turn = [
+  "motion-safe:transition-[opacity,translate] motion-safe:duration-short-4 motion-safe:delay-(--md3-duration-short-2) motion-safe:ease-standard-decelerate",
+  "motion-safe:data-entering:transition-none motion-safe:data-entering:opacity-0",
+  "motion-safe:data-exiting:duration-short-2 motion-safe:data-exiting:delay-0 motion-safe:data-exiting:ease-standard-accelerate motion-safe:data-exiting:opacity-0",
+];
+
 /**
  * The MD3 calendar — the **style module** `DatePicker` and `DateRangePicker`
  * render their calendar from: the docked popover, the header with its menu
@@ -41,6 +49,11 @@ import { tv, type VariantProps } from "../utils";
  * Disabled and unavailable dates are `on-surface` at 38 % and answer to no
  * pointer: Material lists them in its element states without a token, and
  * 38 % is its disabled content everywhere else.
+ *
+ * **Motion** is in four slots: `stage` holds the `view` (the days, a menu or
+ * the year grid), which fades, and `leaving`, the box of what leaves; `days`,
+ * a month's rows, slide the way the person went. `DatePicker` sets
+ * `data-entering`, `data-exiting` and `data-way` on them.
  */
 export const datePickerStyles = tv({
   slots: {
@@ -64,6 +77,16 @@ export const datePickerStyles = tv({
       "pointer-events-none absolute inset-0 rounded-[inherit] bg-on-surface-variant opacity-0 transition-opacity motion-reduce:transition-none",
       "group-data-hovered/dpi:state-opacity-hover group-data-focus-visible/dpi:state-opacity-focus group-data-pressed/dpi:state-opacity-pressed",
       "group-data-disabled/dpi:hidden",
+    ],
+    /** What changes under the header: the view, and over it what leaves. */
+    stage: "relative overflow-x-clip",
+    view: turn,
+    leaving: "pointer-events-none absolute inset-0 overflow-clip",
+    /** A month's rows: 12px from the way the person went, then 12px against it. */
+    days: [
+      ...turn,
+      "motion-safe:data-[way=forward]:data-entering:translate-x-3 motion-safe:data-[way=forward]:data-exiting:-translate-x-3 motion-safe:rtl:data-[way=forward]:data-entering:-translate-x-3 motion-safe:rtl:data-[way=forward]:data-exiting:translate-x-3",
+      "motion-safe:data-[way=back]:data-entering:-translate-x-3 motion-safe:data-[way=back]:data-exiting:translate-x-3 motion-safe:rtl:data-[way=back]:data-entering:translate-x-3 motion-safe:rtl:data-[way=back]:data-exiting:-translate-x-3",
     ],
     grid: "border-collapse",
     weekday:
