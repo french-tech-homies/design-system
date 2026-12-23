@@ -1934,6 +1934,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/render-props",
         "@ds/field-styles",
@@ -1963,6 +1965,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",

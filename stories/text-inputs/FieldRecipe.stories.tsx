@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 import { expect } from "storybook/test";
 import { extendFieldRecipe } from "@french-tech-homies/design-system/components/field-recipe";
+import { NumberField } from "@french-tech-homies/design-system/components/NumberField";
+import { PhoneField } from "@french-tech-homies/design-system/components/PhoneField";
 import { TextField } from "@french-tech-homies/design-system/components/TextField";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
 
@@ -39,6 +41,8 @@ const everyField = { field: cut };
 /** Every field of the kit, by the `data-slot` of its box. */
 const fields: Record<string, React.ReactNode> = {
   "text-field-container": <TextField label="Name" defaultValue="Ada" />,
+  "number-field-container": <NumberField label="Tables" steppers defaultValue={12} />,
+  "phone-field-container": <PhoneField label="Phone" defaultValue="+33612345678" />,
 };
 
 const Grid = ({ children }: { children: React.ReactNode }) => (
