@@ -705,6 +705,62 @@ export const ProgressIndicatorAccessibleValue: Story = {
   },
 };
 
+/**
+ * The wavy form draws its value as the flat one does: the wave is cut where the
+ * value ends, a low value is a dot as wide as the line is thick, and what is
+ * announced is the same.
+ */
+export const WavyProgressShowsItsValue: Story = {
+  render: () => (
+    <div className="flex w-96 flex-col gap-6">
+      <ProgressIndicator shape="wavy" label="Uploading menu" value={62} />
+      <ProgressIndicator shape="wavy" label="Starting upload" value={1} />
+      <ProgressIndicator
+        shape="wavy"
+        label="Loading activity"
+        isIndeterminate
+      />
+      <ProgressIndicator
+        shape="wavy"
+        variant="circular"
+        label="Saving venue"
+        value={45}
+      />
+      <ProgressIndicator label="Printing codes" value={30} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const named = (name: string) => canvas.getByRole("progressbar", { name });
+    const box = (root: HTMLElement, slot: string) =>
+      root.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect();
+
+    const upload = named("Uploading menu");
+    const track = box(upload, "progress-track");
+    await expect(track.height).toBe(10);
+    await expect(
+      Math.abs(
+        box(upload, "progress-active-indicator").width - track.width * 0.62,
+      ),
+    ).toBeLessThanOrEqual(0.5);
+    await expect(upload).toHaveAttribute("aria-valuenow", "62");
+
+    await expect(
+      box(named("Starting upload"), "progress-active-indicator").width,
+    ).toBe(4);
+
+    await expect(named("Loading activity")).not.toHaveAttribute(
+      "aria-valuenow",
+    );
+
+    const saving = named("Saving venue");
+    await expect(box(saving, "progress-circle").width).toBe(48);
+    await expect(saving).toHaveAttribute("aria-valuenow", "45");
+
+    await expect(named("Printing codes")).toHaveAttribute("data-shape", "flat");
+  },
+};
+
 /** A meter is read, not driven: it is the `meter` role, named by its label,
     and reports its value on its own scale. */
 export const MeterAccessibleValue: Story = {
