@@ -162,6 +162,16 @@ is invited to touch only the first two:
   names an update keeps for an app that edited them, so their **slot and
   variant names are API**: renaming or
   removing one is a breaking change, changing what a slot contains is not.
+- **recipes** — a component whose look a project changes exports its `tv` as
+  `<name>Recipe` from its own file, with `extend<Name>Recipe` and a context
+  that provides it (`components/Button.tsx` is the precedent;
+  `docs/handoff-identity-seams.md` says how the next one is done). A recipe's
+  **axis, value and slot names are API**, as a style module's are: a project
+  names them in its own recipe, so renaming or removing one is a breaking
+  change. Every axis has its default in the recipe's `defaultVariants`, never
+  in the component's code, and a value holds everything that belongs to it (a
+  shape's corners at rest, pressed and selected), so a project's value of the
+  same name replaces Material's whole.
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
   `motion.ts`, `icons.tsx`. An update replaces them and promises no name in them. An app's
   edit of one is allowed, priced and rarely needed; an app that needs
@@ -170,7 +180,9 @@ is invited to touch only the first two:
 
 **When a `tv` becomes a style module:** either more than one component renders
 from it, or its anatomy is the product's identity rather than the component's
-function. Otherwise keep it as `const styles = tv({…})` in the component file.
+function. Otherwise keep it as `const styles = tv({…})` in the component file,
+until the component is given a recipe (above): then that `tv` is the recipe,
+exported.
 A component that shares an anatomy with an existing module must render from
 that module — add a variant to it rather than a second copy (`fieldStyles`'
 `kind` variant is how one container serves typed, composite, segmented and

@@ -302,6 +302,17 @@ way than it is:
 Never restyle a part quietly: no CSS laid over a kit part's markup, and no
 departure that `## Where we differ from Material` does not name.
 
+**A component with a recipe is restyled through it.** `Button` exports
+`buttonRecipe`, `extendButtonRecipe` and `ButtonRecipeContext`: a shape or a
+variant of the project's, another default, a pressed shape or none, and the
+dip under a press are values the project adds to the recipe in a file of its
+own, given once at the root. Never copy the component for its look, and never
+write the same classes on every instance. Use the names the project's recipe
+has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
+it lacks is an error in the console. How a recipe is written: the `ds-theme`
+skill, "What tokens cannot say", and the comment on `extendButtonRecipe` in
+`<kit>/components/Button.tsx`.
+
 One rule: **an edit of a kit file is allowed, priced and rarely needed.**
 
 - **Allowed.** The kit's files are in the project's tree, and the project may
@@ -313,7 +324,8 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   project changed; it puts nothing back.
 - **Rarely needed.** First try, in order: a token in `DESIGN.md` (the
   `ds-theme` skill), a component token there for a part that must take
-  another role, a `className` on the component, a class on one of its
+  another role, a value in the component's recipe where it exports one
+  (`Button`), a `className` on the component, a class on one of its
   named parts through `classNames` (on a component whose doc comment lists
   its parts: `Tooltip`, `Card`, `Carousel` and `CarouselItem`, `Table`'s
   `Column` and `Cell`, `IconButton`;
