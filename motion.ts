@@ -536,11 +536,14 @@ export const pressMotion = {
  * bounce curve over `medium-3`; its colours and its shadow ease; and the dip,
  * where it has one (`pressMotion.dip`), keeps the press's own time. Each
  * property is named, never `all`, or its colours would bounce too.
+ *
+ * What bounces comes last: a project's class that names another property and
+ * no curve (`transition-[scale]`) takes the first of each list.
  */
 export const bounceMotion = classes(
-  "transition-[border-radius,width,padding-inline,color,background-color,border-color,box-shadow,scale] motion-reduce:transition-none",
-  "duration-[var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
-  "ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard)]",
+  "transition-[color,background-color,border-color,box-shadow,scale,border-radius,width,padding-inline] motion-reduce:transition-none",
+  "duration-[var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2),var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-medium-3)]",
+  "ease-[var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial)]",
 );
 
 const counter = classes(
