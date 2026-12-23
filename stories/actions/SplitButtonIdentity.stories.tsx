@@ -9,6 +9,7 @@ import {
   SplitButton,
 } from "@french-tech-homies/design-system/components/SplitButton";
 import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
+import { realPointer } from "../interactions/real-pointer";
 import { pressing, style, tabTo } from "../identity";
 
 /**
@@ -75,14 +76,17 @@ export const EveryState: Story = {
     const canvas = within(canvasElement);
     const leading = canvas.getByRole("button", { name: "Watch" });
     const trailing = canvas.getByRole("button", { name: "More options" });
+    const pointer = await realPointer();
     for (const half of [leading, trailing]) {
       await expect(half).toHaveAttribute("data-variant", "tonal");
       await expect(style(half).height).toBe("56px");
       const own = half === leading ? LEADING : TRAILING;
       await expect(corners(half)).toBe(own);
-      await userEvent.hover(half);
+      await pointer?.hover(half);
+      // Longer than the corners' bounce: a corner of Material's would show.
+      if (pointer) await new Promise((done) => setTimeout(done, 400));
       await expect(corners(half)).toBe(own);
-      await userEvent.unhover(half);
+      await pointer?.unhover(half);
       await tabTo(half);
       await expect(style(half).outlineStyle).toBe("solid");
       await expect(corners(half)).toBe(own);
