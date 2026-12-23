@@ -11,7 +11,7 @@ import {
   type ToggleButtonProps as AriaToggleButtonProps,
   composeRenderProps,
 } from "react-aria-components";
-import { pressArea, pressMotion } from "../motion";
+import { bounceMotion, pressArea, pressMotion } from "../motion";
 import { announce, focusRing, tv } from "../utils";
 import { type IconComponent, SpinnerIcon } from "../icons";
 import {
@@ -34,7 +34,8 @@ export const buttonRecipe = tv({
       focusRing(),
       // The root does not clip, so that the target of the two smaller sizes
       // may reach beyond it: the state layer takes the rounding itself.
-      "group/button relative inline-flex shrink-0 items-center justify-center transition-all motion-reduce:transition-none duration-short-4 ease-standard",
+      "group/button relative inline-flex shrink-0 items-center justify-center",
+      bounceMotion,
     ],
     stateLayer: [
       // `corner-shape` is not inherited as a radius is: the layer takes it too,
@@ -130,9 +131,9 @@ export const buttonRecipe = tv({
     // whose corners are its group's, a FAB's or drawn for it alone.
     shape: {
       round:
-        "rounded-shape-full data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-(--button-corner-square)",
+        "rounded-(--button-corner-full) data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-(--button-corner-square)",
       square:
-        "rounded-(--button-corner-square) data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-shape-full",
+        "rounded-(--button-corner-square) data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-(--button-corner-full)",
       none: {},
     },
     // What a press does to the whole button. `dip` is the kit's 97 %
@@ -142,21 +143,25 @@ export const buttonRecipe = tv({
     // under the pointer (`motion.ts`, `pressArea`): a dip of a project's own
     // at another depth writes its own.
     press: {
-      dip: `${pressMotion.all} ${pressArea.target}`,
+      dip: `${pressMotion.dip} ${pressArea.target}`,
       none: {},
     },
   },
   compoundVariants: [
     // What a size gives a shape and the pointer, kept apart from its value so
-    // that a project's own height and padding do not lose them: the two
+    // that a project's own height and padding do not lose them: the three
     // corner measures a shape may read, and the 48dp target of the two
-    // smaller sizes. They read Material's shape tokens where the button is,
+    // smaller sizes. The full corner stops at three quarters of the size's
+    // height: from 9999px a corner looks round for most of its way to a small
+    // one, and then bounces to below 0, a square. Three quarters and not half,
+    // so that a button drawn up to 1.5 times its size's height is still a
+    // pill. They read Material's shape tokens where the button is,
     // so a part of a page that sets those tokens is followed.
-    { size: "xsmall", class: { base: "[--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)] before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']" } },
-    { size: "small", class: { base: "[--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)] before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']" } },
-    { size: "medium", class: { base: "[--button-corner-square:var(--md-sys-shape-corner-large)] [--button-corner-pressed:var(--md-sys-shape-corner-medium)]" } },
-    { size: "large", class: { base: "[--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" } },
-    { size: "xlarge", class: { base: "[--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" } },
+    { size: "xsmall", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(6))] [--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)] before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']" } },
+    { size: "small", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(7.5))] [--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)] before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']" } },
+    { size: "medium", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(10.5))] [--button-corner-square:var(--md-sys-shape-corner-large)] [--button-corner-pressed:var(--md-sys-shape-corner-medium)]" } },
+    { size: "large", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(18))] [--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" } },
+    { size: "xlarge", class: { base: "[--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(25.5))] [--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" } },
     {
       color: "error",
       variant: "filled",
@@ -334,9 +339,9 @@ function known(what: string, name: string, names: string[]) {
  * What a value may read: the state of the button as React Aria marks it
  * (`data-pressed:`, `data-selected:`, `data-hovered:`, `data-focus-visible:`,
  * `data-disabled:`, and `aria-expanded:` while a menu or a popover it opened
- * is open, which is how a value tells that from a press), and the size's two
- * corner measures (`rounded-(--button-corner-square)`,
- * `rounded-(--button-corner-pressed)`).
+ * is open, which is how a value tells that from a press), and the size's three
+ * corner measures (`rounded-(--button-corner-full)`,
+ * `rounded-(--button-corner-square)`, `rounded-(--button-corner-pressed)`).
  *
  * A variant of the project's says what it is in `color="error"` with a rule
  * of its own, as above: a button that asks a colour its variant has no rule
@@ -638,7 +643,8 @@ type ButtonComponent = {
  * | `large` | 96dp | 48dp | 32dp | 12dp | headline-small | 2dp |
  * | `xlarge` | 136dp | 64dp | 40dp | 16dp | headline-large | 3dp |
  *
- * Corners: `round` is full; `square` is 12/12/16/28/28dp. Pressed, both
+ * Corners, which bounce from one to the next (`DESIGN.md`, "Motion"):
+ * `round` is full; `square` is 12/12/16/28/28dp. Pressed, both
  * shapes take 8/8/12/16/16dp; selected, a round toggle turns square and a
  * square one round. Toggle colours are Material's per style: filled
  * unselected `surface-container` on `on-surface-variant`, selected
@@ -672,9 +678,10 @@ type ButtonComponent = {
  *   the default, or `none`). It and the area that keeps the press are the
  *   button's `scale`, `transition` and `::before`: a `className` that sets
  *   one of these replaces the kit's.
- * - **Shape motion.** Material morphs corners on a spring (stiffness 1400,
- *   damping 0.9); here they ease with `ease-standard` over
- *   `duration-short-4`.
+ * - **Full corner.** A full corner is written as three quarters of the
+ *   size's height, or the theme's `full` where that is smaller
+ *   (`--button-corner-full`), so that its bounce is seen. A `className` that
+ *   draws the button more than 1.5 times its size's height sets it too.
  * - **Widths.** Material's narrow, default and wide widths for icon-only
  *   buttons are not built; an icon-only button is as wide as its padding.
  *

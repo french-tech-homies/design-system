@@ -48,7 +48,8 @@ const html = document.documentElement;
 type Drawn = {
   /** `primary`, as the filled button's fill. */
   role: string;
-  /** The `full` corner, on the same button. */
+  /** The `full` corner, as the page now writes it: a button draws no more of
+      it than its height needs. */
   corner: string;
   /** The brand face, on a headline. */
   face: string;
@@ -108,7 +109,10 @@ function read(canvasElement: HTMLElement): Drawn {
   const { button, headline, card } = sample(canvasElement);
   return {
     role: computed(button, "background-color"),
-    corner: computed(button, "border-top-left-radius"),
+    corner: probe(
+      "border-top-left-radius",
+      "var(--md-sys-shape-corner-full)",
+    ),
     face: computed(headline, "font-family"),
     elevation: shadowOf(card),
     departure: trackToken(),

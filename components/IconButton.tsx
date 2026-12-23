@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useContext } from "react";
-import { pressArea, pressMotion, useLeaving } from "../motion";
+import { bounceMotion, pressArea, pressMotion, useLeaving } from "../motion";
 import { focusRing, tv } from "../utils";
 import type React from "react";
 import {
@@ -28,7 +28,8 @@ const styles = tv({
   slots: {
     base: [
       focusRing(),
-      "relative inline-flex shrink-0 items-center justify-center rounded-shape-full transition-all motion-reduce:transition-none duration-short-4 ease-standard p-0",
+      "relative inline-flex shrink-0 items-center justify-center p-0",
+      bounceMotion,
     ],
     // Positioned, so a badge is anchored on the icon's corner.
     icon: "relative inline-flex",
@@ -47,16 +48,18 @@ const styles = tv({
     // wins through the merge. `xsmall` and `small` draw less than Material's
     // 48dp target, so a centred, invisible `::before` answers for them: 48
     // by 48, or the button's own box where a connected group stretches it.
+    // The three corner measures are Button's: full (three quarters of the
+    // height at most, so that its bounce is seen), selected and pressed.
     size: {
       xsmall: {
-        base: "w-8 h-8 before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']",
+        base: "w-8 h-8 [--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(6))] [--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)] before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']",
       },
       small: {
-        base: "w-10 h-10 before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']",
+        base: "w-10 h-10 [--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(7.5))] [--button-corner-square:var(--md-sys-shape-corner-medium)] [--button-corner-pressed:var(--md-sys-shape-corner-small)] before:absolute before:inset-[min(50%-1.5rem,-1*var(--press-outline,0px))] before:content-['']",
       },
-      medium: { base: "w-14 h-14" },
-      large: { base: "w-24 h-24" },
-      xlarge: { base: "w-34 h-34" },
+      medium: { base: "w-14 h-14 [--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(10.5))] [--button-corner-square:var(--md-sys-shape-corner-large)] [--button-corner-pressed:var(--md-sys-shape-corner-medium)]" },
+      large: { base: "w-24 h-24 [--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(18))] [--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" },
+      xlarge: { base: "w-34 h-34 [--button-corner-full:min(var(--md-sys-shape-corner-full),--spacing(25.5))] [--button-corner-square:var(--md-sys-shape-corner-extra-large)] [--button-corner-pressed:var(--md-sys-shape-corner-large)]" },
     },
     isContained: {
       false: {},
@@ -277,6 +280,11 @@ type IconButtonProps = StandardIconButtonProps | ToggleIconButtonProps;
  * In a `ButtonGroup` it takes the group's size where it sets none, and the
  * group's corners (connected) or pressed width (standard).
  *
+ * Corners, which bounce from one to the next (`DESIGN.md`, "Motion"): full at
+ * rest, 8/8/12/16/16dp pressed, and 12/12/16/28/28dp selected. A `className`
+ * that gives other corners gives the `data-pressed:` and `data-selected:`
+ * ones too.
+ *
  * **Badge.** `badge` draws the kit's `Badge` on the icon's top trailing
  * corner, and its words follow the label in the button's name ("Notifications,
  * 3"; "Notifications, New notification" for `badge` true), as Material's
@@ -288,8 +296,7 @@ type IconButtonProps = StandardIconButtonProps | ToggleIconButtonProps;
  * `data-variant` and `data-size`, and takes `className`.
  *
  * Gaps against Material's pages, by name:
- * - **Square shape**: every button here is round.
- * - **Shape morphs** when pressed and when selected.
+ * - **Square shape**: every button here is round at rest.
  * - **Narrow and wide widths**: every size is square, Material's default
  *   width.
  * - **Tooltip on hover**: Material's web button shows its label in a tooltip.
@@ -320,8 +327,13 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 
 IconButton.displayName = "IconButton";
 
-/** The size an icon button draws at, what its group adds, and its dip: a
- *  standard group widens the button that is pressed instead. */
+/** Full at rest, and Material's pressed and selected corners. */
+const ownCorners =
+  "rounded-(--button-corner-full) data-pressed:rounded-(--button-corner-pressed) data-selected:not-data-pressed:rounded-(--button-corner-square)";
+
+/** The size an icon button draws at, its corners, or a connected group's in
+ *  their place, and its dip: a standard group widens the button that is
+ *  pressed instead. */
 function useGroupLayout(sizeProp: IconButtonSize | undefined) {
   const group = useContext(ButtonGroupContext);
   const size = sizeProp ?? group?.size ?? "small";
@@ -329,12 +341,12 @@ function useGroupLayout(sizeProp: IconButtonSize | undefined) {
     group?.variant === "connected"
       ? connectedItemStyles[size]
       : group?.variant === "standard"
-        ? standardPressedIconButtonStyles[size]
-        : "";
+        ? `${ownCorners} ${standardPressedIconButtonStyles[size]}`
+        : ownCorners;
   const press =
     group?.variant === "standard"
       ? ""
-      : `${pressMotion.all} ${
+      : `${pressMotion.dip} ${
           size === "xsmall" || size === "small" ? pressArea.target : pressArea.own
         }`;
   return { size, layout: `${groupStyles} ${press}` };

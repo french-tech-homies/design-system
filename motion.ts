@@ -521,12 +521,27 @@ export const pressMotion = {
     "duration-[var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
     dip,
   ),
+  /** The dip without a transition, for a button: `bounceMotion` times it. */
+  dip,
   /** For a control that moves nothing else. */
   alone: classes(
     "transition-[scale] motion-reduce:transition-none ease-standard duration-short-2",
     dip,
   ),
 };
+
+/**
+ * The whole transition of a button and an icon button, in a group or not.
+ * Its corners and its width pass their end and come back, on the theme's
+ * bounce curve over `medium-3`; its colours and its shadow ease; and the dip,
+ * where it has one (`pressMotion.dip`), keeps the press's own time. Each
+ * property is named, never `all`, or its colours would bounce too.
+ */
+export const bounceMotion = classes(
+  "transition-[border-radius,width,padding-inline,color,background-color,border-color,box-shadow,scale] motion-reduce:transition-none",
+  "duration-[var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+  "ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard)]",
+);
 
 const counter = classes(
   "motion-safe:before:transition-[scale] motion-safe:before:duration-short-2 motion-safe:before:ease-standard",
