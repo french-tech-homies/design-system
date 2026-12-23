@@ -57,7 +57,8 @@ const withOutsidePackage = (check) => {
   }
 };
 
-const THEME_SKILL = "skills/ds-theme/SKILL.md";
+const THEME_SKILL = "skills/ds-identity/SKILL.md";
+const UPDATE_SKILL = "skills/ds-update/SKILL.md";
 
 test("the shipped registry and skills: the one install is whole", () => {
   assert.deepEqual(checkInstall(kit), []);
@@ -124,7 +125,7 @@ test("the generator out of reach of `ds` is refused", () => {
     changed((k) => {
       const all = item(k, "ds");
       all.registryDependencies = all.registryDependencies.filter(
-        (d) => !["@ds/design-md", "@ds/theme-skill"].includes(d),
+        (d) => !["@ds/design-md", "@ds/identity-skill"].includes(d),
       );
     }),
     /tokens\/generate-theme\.mjs/,
@@ -303,12 +304,12 @@ test("the template in another folder than the generator is refused", () => {
 test("a skill file no item of the install lands is refused", () => {
   refuses(
     changed((k) => {
-      const skill = item(k, "theme-skill");
+      const skill = item(k, "identity-skill");
       skill.files = skill.files.filter(
-        (f) => f.path !== "skills/ds-theme/design-md.md",
+        (f) => f.path !== "skills/ds-identity/design-md.md",
       );
     }),
-    /skills\/ds-theme\/design-md\.md/,
+    /skills\/ds-identity\/design-md\.md/,
   );
   refuses(
     changed((k) => {
@@ -339,11 +340,11 @@ test("a file a skill names that the install does not bring is refused", () => {
     });
   refuses(
     naming("Import `<kit>/tokens/nope.css`."),
-    /skills\/ds-theme\/SKILL\.md:\d+.*<kit>\/tokens\/nope\.css/,
+    /skills\/ds-identity\/SKILL\.md:\d+.*<kit>\/tokens\/nope\.css/,
   );
   refuses(
-    naming("See `.claude/skills/ds-theme/nope.md`."),
-    /\.claude\/skills\/ds-theme\/nope\.md/,
+    naming("See `.claude/skills/ds-identity/nope.md`."),
+    /\.claude\/skills\/ds-identity\/nope\.md/,
   );
   refuses(naming("The rules are in `conventions.md`."), /conventions\.md/);
   // The kit's own resolver is a kit file, and no item carries it.
@@ -417,7 +418,7 @@ test("the update command is written one way, in the README, the docs and every s
   const UPDATE = "npx shadcn add @ds/ds --overwrite -y";
   // As shipped: the README and the two skills that speak of an update say it.
   assert.ok(kit.readme.includes(UPDATE));
-  assert.ok(kit.texts[THEME_SKILL].includes(UPDATE));
+  assert.ok(kit.texts[UPDATE_SKILL].includes(UPDATE));
   assert.ok(kit.texts["skills/ds-build/SKILL.md"].includes(UPDATE));
   const saying = (text) =>
     changed((k) => {
@@ -432,11 +433,11 @@ test("the update command is written one way, in the README, the docs and every s
   // alone, which leaves the record at the old release; another runner.
   refuses(
     saying("npx shadcn add @ds/ds --overwrite"),
-    /skills\/ds-theme\/SKILL\.md:\d+: writes the update command as `npx shadcn add @ds\/ds --overwrite`/,
+    /skills\/ds-identity\/SKILL\.md:\d+: writes the update command as `npx shadcn add @ds\/ds --overwrite`/,
   );
   refuses(
     saying("npx shadcn add @ds/ds @ds/nope --overwrite -y"),
-    /skills\/ds-theme\/SKILL\.md:\d+: .*names @ds\/nope, an item the registry does not hold/,
+    /skills\/ds-identity\/SKILL\.md:\d+: .*names @ds\/nope, an item the registry does not hold/,
   );
   refuses(saying("npx shadcn add @ds/button --overwrite -y"), /writes the update command as/);
   refuses(saying("shadcn add @ds/ds --overwrite -y"), /writes the update command as/);
@@ -461,7 +462,7 @@ test("the update's preview is written the update's way, and its diff names a fil
   const DRY = "npx shadcn add @ds/ds --dry-run";
   const DIFF = "npx shadcn add @ds/ds --diff <path>";
   // As shipped: the README and the two skills that speak of an update say both.
-  for (const text of [kit.readme, kit.texts[THEME_SKILL], kit.texts["skills/ds-build/SKILL.md"]]) {
+  for (const text of [kit.readme, kit.texts[UPDATE_SKILL], kit.texts["skills/ds-build/SKILL.md"]]) {
     assert.ok(text.includes(DRY));
     assert.ok(text.includes(DIFF));
   }
@@ -493,13 +494,13 @@ test("the update's preview is written the update's way, and its diff names a fil
   // registry does not hold.
   refuses(
     saying("npx shadcn add @ds/ds --diff"),
-    /skills\/ds-theme\/SKILL\.md:\d+: writes the update's preview as `npx shadcn add @ds\/ds --diff`/,
+    /skills\/ds-identity\/SKILL\.md:\d+: writes the update's preview as `npx shadcn add @ds\/ds --diff`/,
   );
   refuses(saying("npx shadcn add @ds/button --dry-run"), /writes the update's preview as/);
   refuses(saying("shadcn add @ds/ds --dry-run"), /writes the update's preview as/);
   refuses(
     saying("npx shadcn add @ds/ds @ds/nope --dry-run"),
-    /skills\/ds-theme\/SKILL\.md:\d+: .*names @ds\/nope, an item the registry does not hold/,
+    /skills\/ds-identity\/SKILL\.md:\d+: .*names @ds\/nope, an item the registry does not hold/,
   );
   // The README is held to it too.
   refuses(
@@ -528,11 +529,11 @@ test("a skill's description opens with when to load it, within what a listing ke
     });
   refuses(
     described("Give this project a look of its own on the MD3 kit."),
-    /skills\/ds-theme\/SKILL\.md: the description does not open with "Use when"/,
+    /skills\/ds-identity\/SKILL\.md: the description does not open with "Use when"/,
   );
   refuses(
     described(`Use when ${"the look changes, ".repeat(70)}always.`),
-    /skills\/ds-theme\/SKILL\.md: the description is \d+ characters, more than the 1024 a skill listing keeps/,
+    /skills\/ds-identity\/SKILL\.md: the description is \d+ characters, more than the 1024 a skill listing keeps/,
   );
 });
 
@@ -568,7 +569,7 @@ test("`npx skills` is a command a skill may name only because COMMANDS lists it"
   );
 });
 
-test("the kit's own skills are the three it names, and the folder holds no other", () => {
+test("the kit's own skills are the four it names, and the folder holds no other", () => {
   assert.deepEqual(
     [...new Set(kit.skillFiles.map((p) => p.split("/")[1]))].sort(),
     [...OWN_SKILLS].sort(),
@@ -609,7 +610,7 @@ test("an item that carries a skill that is not the kit's is refused", () => {
       assert.match(p, /"react-aria" that is not one of the kit's own|skills\/react-aria\/ is not one of the kit's own skills/, p);
     }
     assert.ok(problems.some((p) => /^item "aria-skill" carries skills\/react-aria\//.test(p)));
-    assert.ok(problems.some((p) => /^skills\/react-aria\/ is not one of the kit's own skills \(ds-theme, ds-build, ds-spec\)/.test(p)));
+    assert.ok(problems.some((p) => /^skills\/react-aria\/ is not one of the kit's own skills \(ds-identity, ds-build, ds-spec, ds-update\)/.test(p)));
   }
   // On disk and carried by nothing: refused by the list (and by rule 2).
   refuses(
@@ -650,7 +651,7 @@ test("the command that installs Adobe's skill is said in ds-build and once in th
     changed((k) => {
       k.texts[THEME_SKILL] += `\nRun \`${ARIA_SKILL}\`.\n`;
     }),
-    /skills\/ds-theme\/SKILL\.md: names `npx skills add`/,
+    /skills\/ds-identity\/SKILL\.md: names `npx skills add`/,
   );
   // A kit file an item carries, not a skill.
   refuses(
