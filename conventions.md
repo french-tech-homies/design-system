@@ -113,8 +113,11 @@ Other scales, one utility family each:
 - What goes to a place only the layout knows, or leaves a list, is the one
   thing CSS cannot move: it takes `GlideSet`, `GlideChildren` and `useGliding`
   from `glide.tsx`, and its times as `motion-safe:` classes on the set's box, as
-  `glideBounce` does. Everything else is CSS, a part whose two places are both
-  fixed lengths included (`NavigationRail`'s destinations, on the time and
+  `glideBounce` does. The rows of a React Aria collection take `GlideRows` (with
+  the keys of the rows in order) and `GlideRow` as the elements of their
+  `render`, and `glideRows` as their times: only another order or an opened or
+  closed level moves them. Everything else is CSS, a part whose two places are
+  both fixed lengths included (`NavigationRail`'s destinations, on the time and
   curve of its width). No other file imports `motion` (lint refuses it), and
   each move made with it has a test of its frames, since the check of every
   story cannot see it (`stories/interactions/motion-moves.ts`).

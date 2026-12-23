@@ -112,7 +112,7 @@ kit's default back over them.
 | The MIT notice | `<ui>/ds/LICENSE` |
 
 - **Dependencies it adds:** `react-aria-components`, `tailwind-variants`,
-  `clsx`, `tailwind-merge`, `motion` (for `Chip`),
+  `clsx`, `tailwind-merge`, `motion` (for `Chip`, `GridList`, `Table` and `Tree`),
   `react-phone-number-input` (for `PhoneField`),
   and four dev dependencies for the generator.
 - **Not included, asked for by name:** `@ds/next-adapter`,
