@@ -501,6 +501,27 @@ an example and what its values may read; `base` is the root.
 | `switch` | `Switch.tsx` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` |
 | `slider` | `Slider.tsx` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` |
 
+**The loading indicator's shapes** are chosen the same way. Material's
+indicator morphs through seven shapes; a project may keep one, or a few in its
+own order. Ask which, write it in words under `## Shapes and variants`
+("Loading: the sunny shape alone, turning."), then add it to the recipe file:
+
+```tsx
+const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["sunny"] });
+const recipes = { button, iconButton, loadingIndicator };
+```
+
+- The seven names, in Material's order: `soft-burst`, `9-sided-cookie`,
+  `pentagon`, `pill`, `sunny`, `4-sided-cookie`, `oval`. There is no eighth: a
+  shape of the project's own is asked of the kit.
+- One shape turns without morphing. A shape with many equal sides (`sunny`,
+  the cookies) hardly seems to turn at 24 px: look at it at the size used.
+- Put first the shape that could stand alone: it is what reduced motion
+  shows, still, and what Safari turns without morphing.
+- One indicator chooses for itself with `shapes={["pill", "oval"]}`.
+- `Button`'s `isLoading` draws a round spinner of its own, which this choice
+  does not reach.
+
 Then look at it: the component's stories under the project's theme, a press
 and the keyboard ring included, in both schemes. A shape made of
 `border-radius` and `corner-shape` keeps the ring, the outline and the

@@ -219,6 +219,15 @@ The proof: old and new rendered to HTML over every combination of props, the
 classes of each element compared; then, for what became variables, both drawn
 in one page and their computed styles compared under each state's attribute.
 
+### And to `LoadingIndicator`
+
+Its recipe is data, `{ shapes }`, and not a `tv`: what a project changes is
+which outlines are drawn, and that is not a class. So `extendRecipe` does not
+serve it, and `extendLoadingIndicatorRecipe` checks the names itself; the
+context, the key and `useRecipe` are as for the others. The names are a closed
+type, since a new name would have no outline to draw. Its `tv` stays private:
+no project has asked to restyle it.
+
 ### And to the fields
 
 `TextField`, `NumberField`, `PhoneField`, `Select`, `ComboBox`, `DatePicker`,

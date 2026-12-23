@@ -365,7 +365,8 @@ never in a list, since each release opens more. A shape or a variant of the
 project's, another default, a pressed shape or none, the dip under a press,
 and a class on one of its parts are values the project adds with it, in a file
 of its own, all given once at the root by `RecipesProvider`
-(`<kit>/recipes-provider.tsx`). Never copy the component for its look, and never
+(`<kit>/recipes-provider.tsx`). For `LoadingIndicator`, it is which of
+Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`). Never copy the component for its look, and never
 write the same classes on every instance. Use the names the project's recipe
 has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
 it lacks is an error in the console. How a recipe is written: the `ds-identity`

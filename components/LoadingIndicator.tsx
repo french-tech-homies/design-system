@@ -1,10 +1,13 @@
 "use client";
 
+import { createContext, type CSSProperties } from "react";
 import {
   ProgressBar as AriaProgressBar,
   type ProgressBarProps as AriaProgressBarProps,
 } from "react-aria-components";
 
+import { sayOnce } from "../recipe";
+import { useRecipe } from "../recipes-provider";
 import { composeTailwindRenderProps } from "../render-props";
 import { tv } from "../utils";
 
@@ -179,10 +182,10 @@ function ellipse(rx: number, ry: number, turn: number): Point[] {
   return out;
 }
 
-/** The seven, in the order Compose's loading indicator morphs through them. */
-const SHAPES: Point[][] = [
-  // 1. Soft burst
-  rounded(
+/** The seven by name, in the order Compose's loading indicator morphs through
+    them. A project writes these names: renaming one is a breaking change. */
+const SHAPES = {
+  "soft-burst": rounded(
     repeated(
       [
         { x: 0.193, y: 0.277, r: 0.053 },
@@ -191,10 +194,8 @@ const SHAPES: Point[][] = [
       10,
     ),
   ),
-  // 2. 9-sided cookie
-  rounded(star(9, 0.8, 0.5, -90)),
-  // 3. Pentagon
-  rounded(
+  "9-sided-cookie": rounded(star(9, 0.8, 0.5, -90)),
+  pentagon: rounded(
     repeated(
       [
         { x: 0.5, y: -0.009, r: 0.172 },
@@ -205,8 +206,7 @@ const SHAPES: Point[][] = [
       true,
     ),
   ),
-  // 4. Pill
-  rounded(
+  pill: rounded(
     repeated(
       [
         { x: 0.961, y: 0.039, r: 0.426 },
@@ -217,10 +217,8 @@ const SHAPES: Point[][] = [
       true,
     ),
   ),
-  // 5. Sunny
-  rounded(star(8, 0.8, 0.15)),
-  // 6. 4-sided cookie
-  rounded(
+  sunny: rounded(star(8, 0.8, 0.15)),
+  "4-sided-cookie": rounded(
     repeated(
       [
         { x: 1.237, y: 1.236, r: 0.258 },
@@ -229,9 +227,11 @@ const SHAPES: Point[][] = [
       4,
     ),
   ),
-  // 7. Oval
-  ellipse(0.5, 0.32, -45),
-];
+  oval: ellipse(0.5, 0.32, -45),
+} satisfies Record<string, Point[]>;
+
+/** One of the seven shapes the loading indicator can draw, by name. */
+export type LoadingIndicatorShape = keyof typeof SHAPES;
 
 /** Where a ray from the centre at `angle` leaves the outline: the farthest
     crossing, since every one of these shapes is seen whole from its centre. */
@@ -270,21 +270,35 @@ function toPath(outline: Point[]): string {
   return `M${points.join("L")}Z`;
 }
 
-const PATHS = SHAPES.map(toPath);
+const NAMES = Object.keys(SHAPES) as [LoadingIndicatorShape, ...LoadingIndicatorShape[]];
+const PATHS = Object.fromEntries(
+  NAMES.map((name) => [name, toPath(SHAPES[name])]),
+) as Record<LoadingIndicatorShape, string>;
 
 const STEP = "var(--md3-duration-long-4, 600ms)";
+const EASING = "var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1))";
+/** Steps in which the active indicator turns twice, however many shapes it
+    morphs through: a shorter list turns no faster. */
+const TURN_STEPS = 7;
 
-/** The morph and the turn, rendered with `href` + `precedence` so React hoists
-    them into `<head>` once however many indicators are on the page. */
-const MORPH_STYLE = `
-@keyframes md3-loading-indicator-morph {
-${[...PATHS, PATHS[0]!]
-  .map(
-    (d, i) =>
-      `  ${((i / PATHS.length) * 100).toFixed(3)}% { d: path("${d}"); transform: rotate(${((720 / PATHS.length) * i).toFixed(3)}deg); }`,
-  )
-  .join("\n")}
-}
+/** `steps` equal steps as keyframes, the last one the loop's end. */
+const keyframes = (name: string, steps: number, at: (step: number) => string) => `
+@keyframes ${name} {
+${Array.from(
+  { length: steps + 1 },
+  (_, step) => `  ${((step / steps) * 100).toFixed(3)}% { ${at(step)} }`,
+).join("\n")}
+}`;
+
+/** The turn and the classes, the same for every list of shapes, rendered with
+    `href` + `precedence` so React hoists them into `<head>` once however many
+    indicators are on the page. Each path says which morph it runs, and over
+    how many steps, by two variables: with neither, it only turns. */
+const MOTION_STYLE = `${keyframes(
+  "md3-loading-indicator-turn",
+  TURN_STEPS,
+  (step) => `transform: rotate(${((720 / TURN_STEPS) * step).toFixed(3)}deg);`,
+)}
 @keyframes md3-loading-indicator-spin {
   to { transform: rotate(360deg); }
 }
@@ -292,8 +306,10 @@ ${[...PATHS, PATHS[0]!]
   transform-box: view-box;
   /* The viewBox is centred on 0, so its origin is the shape's centre. */
   transform-origin: 0 0;
-  animation: md3-loading-indicator-morph calc(${PATHS.length} * ${STEP})
-    var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)) infinite;
+  animation:
+    var(--md3-loading-indicator-morph, none)
+      calc(var(--md3-loading-indicator-steps, 1) * ${STEP}) ${EASING} infinite,
+    md3-loading-indicator-turn calc(${TURN_STEPS} * ${STEP}) ${EASING} infinite;
 }
 .md3-loading-indicator-spin {
   animation: md3-loading-indicator-spin calc(8 * ${STEP}) linear infinite;
@@ -302,6 +318,79 @@ ${[...PATHS, PATHS[0]!]
   .md3-loading-indicator-morph, .md3-loading-indicator-spin { animation: none; }
 }
 `;
+
+type Shapes = readonly [LoadingIndicatorShape, ...LoadingIndicatorShape[]];
+
+/** The morph through one list of shapes and back to its first. Its name is the
+    list's, so each distinct list is on the page once. */
+const morphName = (shapes: Shapes) => `md3-loading-indicator-morph-${shapes.join("-")}`;
+const morphStyle = (shapes: Shapes) =>
+  keyframes(
+    morphName(shapes),
+    shapes.length,
+    (step) => `d: path("${PATHS[shapes[step % shapes.length]!]}");`,
+  );
+
+/**
+ * What a project chooses of the loading indicator: `shapes`, the ones it
+ * draws, in the order it morphs through them. It is data where another
+ * component's recipe is a `tv`, since which outlines are drawn is not a class.
+ */
+export type LoadingIndicatorRecipe = { readonly shapes: Shapes };
+
+/** Material's: the seven, in Compose's order. Drawn where neither the `shapes`
+ *  prop, `LoadingIndicatorRecipeContext` nor `RecipesProvider` gives others. */
+export const loadingIndicatorRecipe: LoadingIndicatorRecipe = { shapes: NAMES };
+
+declare module "../recipes-provider" {
+  interface Recipes {
+    loadingIndicator: LoadingIndicatorRecipe;
+  }
+}
+
+const isShape = (name: string): name is LoadingIndicatorShape =>
+  (NAMES as readonly string[]).includes(name);
+const notAShape = (name: string) =>
+  `the shape "${name}" is not one of ${NAMES.map((known) => `"${known}"`).join(", ")}.`;
+
+/**
+ * A project's loading indicator: the shapes it draws, among the seven, in its
+ * own order. Give the result to `RecipesProvider` as `loadingIndicator`, with
+ * the project's other recipes, once, outside every component:
+ *
+ *   const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["sunny"] });
+ *   const recipes = { button, iconButton, loadingIndicator };
+ *
+ * One shape turns without morphing. The first of a longer list is the one
+ * drawn under reduced motion, and where the browser cannot morph. A name that
+ * is not one of the seven, or a list with none, is an error here.
+ */
+export function extendLoadingIndicatorRecipe({
+  shapes,
+}: LoadingIndicatorRecipe): LoadingIndicatorRecipe {
+  for (const name of shapes) {
+    if (!isShape(name)) throw new Error(`LoadingIndicator recipe: ${notAShape(name)}`);
+  }
+  if (!shapes.length) throw new Error("LoadingIndicator recipe: `shapes` names no shape.");
+  return { shapes };
+}
+
+/** A recipe for the loading indicators under it alone. It wins over
+    `RecipesProvider`, wherever each one sits; empty where none is given. */
+export const LoadingIndicatorRecipeContext = createContext<LoadingIndicatorRecipe | null>(null);
+
+/** The shapes of `asked` the kit has. A wrong name is said and left out, and
+    Material's seven stand in for none: a live page is not taken down by a
+    name. */
+function known(asked: readonly string[]): Shapes {
+  const [first, ...others] = asked.filter((name) => {
+    if (!isShape(name)) sayOnce(`LoadingIndicator: ${notAShape(name)}`);
+    return isShape(name);
+  });
+  if (first) return [first, ...others];
+  sayOnce("LoadingIndicator: `shapes` names no shape it can draw, so it draws Material's seven.");
+  return NAMES;
+}
 
 export type LoadingIndicatorProps = Omit<
   AriaProgressBarProps,
@@ -318,6 +407,10 @@ export type LoadingIndicatorProps = Omit<
   variant?: "default" | "contained";
   /** Diameter in px, clamped to the spec's 24–240. Default 48. */
   size?: number;
+  /** The shapes this one draws, in order, among the seven. One alone turns
+      without morphing. Left out, they are the project's recipe's, or
+      Material's seven. */
+  shapes?: LoadingIndicatorRecipe["shapes"];
   className?: string;
   /** Classes for the parts, keyed by slot. */
   classNames?: { container?: string; activeIndicator?: string };
@@ -332,6 +425,7 @@ export type LoadingIndicatorProps = Omit<
  *   <LoadingIndicator aria-label="Loading news article" />
  *   <LoadingIndicator variant="contained" aria-label="Refreshing page" />
  *   <LoadingIndicator aria-label="Checking for updates" size={24} />
+ *   <LoadingIndicator aria-label="Sending" shapes={["pill", "oval"]} />
  *
  * Spec: https://m3.material.io/components/loading-indicator/overview ·
  * .../specs · .../guidelines · .../accessibility (pages updated 2026-07-29,
@@ -369,29 +463,37 @@ export type LoadingIndicatorProps = Omit<
  * (https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes,
  * source `compose/material3/…/MaterialShapes.kt`), read 2026-10-14:
  *
- *   1. Soft burst — 10 repeats of (0.193, 0.277) and (0.176, 0.055), rounding 0.053
- *   2. 9-sided cookie — a 9-point star, inner radius 0.8, rounding 0.5, turned -90°
- *   3. Pentagon — (0.5, -0.009), (1.03, 0.365), (0.828, 0.97) mirrored,
+ *   1. `soft-burst` — 10 repeats of (0.193, 0.277) and (0.176, 0.055), rounding 0.053
+ *   2. `9-sided-cookie` — a 9-point star, inner radius 0.8, rounding 0.5, turned -90°
+ *   3. `pentagon` — (0.5, -0.009), (1.03, 0.365), (0.828, 0.97) mirrored,
  *      roundings 0.172, 0.164, 0.169
- *   4. Pill — (0.961, 0.039) r 0.426, (1.001, 0.428), (1.0, 0.609) r 1,
+ *   4. `pill` — (0.961, 0.039) r 0.426, (1.001, 0.428), (1.0, 0.609) r 1,
  *      mirrored, 2 repeats
- *   5. Sunny — an 8-point star, inner radius 0.8, rounding 0.15
- *   6. 4-sided cookie — 4 repeats of (1.237, 1.236) r 0.258 and (0.5, 0.918) r 0.233
- *   7. Oval — a circle scaled to 0.64 in height, turned -45°
+ *   5. `sunny` — an 8-point star, inner radius 0.8, rounding 0.15
+ *   6. `4-sided-cookie` — 4 repeats of (1.237, 1.236) r 0.258 and (0.5, 0.918) r 0.233
+ *   7. `oval` — a circle scaled to 0.64 in height, turned -45°
  *
  * The geometry is the kit's own code, not a port: each shape's points are
  * placed in the unit square, each corner is cut by an arc of its rounding,
  * and the outline is sampled from the centre at the same angles for every
  * shape, so CSS can interpolate one path into the next without twisting.
  *
- * Motion. The paths become one `@keyframes` on `d`, each step one
+ * **A project's choice.** A project draws one of the seven, or any of them in
+ * its own order, by the names above: once for all with
+ * `extendLoadingIndicatorRecipe` and `RecipesProvider`, or on one indicator
+ * with `shapes`, which wins. One shape alone turns without morphing.
+ *
+ * Motion. Two animations run on the active indicator. The morph is one
+ * `@keyframes` on `d` for each distinct list of shapes, each step one
  * `--md3-duration-long-4` (Compose steps every 650ms; 600ms is the nearest
- * token) on `--md-sys-motion-easing-emphasized`, with a turn of 720°/7 per
- * step so the loop closes on a whole turn; the whole indicator also turns once
- * every eight steps. The keyframes ship as a `<style>` element inside this
+ * token) on `--md-sys-motion-easing-emphasized`. The turn is shared by every
+ * list: 720°/7 per step, so Material's seven close the loop on a whole turn
+ * and a shorter list turns at the same pace. The whole indicator also turns
+ * once every eight steps. The keyframes ship as `<style>` elements inside this
  * file, as `ProgressIndicator`'s sweep does, so a copied component carries its
- * own motion and React emits it once per page. Under
- * `prefers-reduced-motion: reduce` both animations stop on the first shape.
+ * own motion and React emits each once per page. Under
+ * `prefers-reduced-motion: reduce` all of it stops, on the first shape of the
+ * list.
  *
  * Deviations, each recorded:
  *
@@ -399,8 +501,8 @@ export type LoadingIndicatorProps = Omit<
  *   curves may differ slightly from Compose's own; each is scaled to fill the
  *   38dp circle as it turns, where Compose scales the set as one.
  * - **The morph eases** on the emphasized curve where Compose springs.
- * - **Where CSS cannot animate `d`** (WebKit, today), the first shape turns
- *   without morphing; it still says "working".
+ * - **Where CSS cannot animate `d`** (WebKit, today), the first shape of the
+ *   list turns without morphing; it still says "working".
  * - **No pull-to-refresh.** The spec gives it to Jetpack Compose only.
  *
  * Parts, each reachable through `classNames` and by `data-slot`:
@@ -410,12 +512,20 @@ export type LoadingIndicatorProps = Omit<
 export function LoadingIndicator({
   variant = "default",
   size = DEFAULT_SIZE,
+  shapes,
   className,
   classNames,
   ...props
 }: LoadingIndicatorProps) {
   const s = styles({ variant });
   const px = Math.min(Math.max(size, MIN_SIZE), MAX_SIZE);
+  const recipe = useRecipe(
+    "loadingIndicator",
+    LoadingIndicatorRecipeContext,
+    loadingIndicatorRecipe,
+  );
+  const drawn = known(shapes ?? recipe.shapes);
+  const morphs = drawn.length > 1;
 
   return (
     <AriaProgressBar
@@ -427,8 +537,13 @@ export function LoadingIndicator({
       className={composeTailwindRenderProps(className, s.base())}
     >
       <style href="md3-loading-indicator" precedence="medium">
-        {MORPH_STYLE}
+        {MOTION_STYLE}
       </style>
+      {morphs && (
+        <style href={morphName(drawn)} precedence="medium">
+          {morphStyle(drawn)}
+        </style>
+      )}
       <svg
         width={px}
         height={px}
@@ -445,7 +560,15 @@ export function LoadingIndicator({
         )}
         <path
           data-slot="loading-indicator-active-indicator"
-          d={PATHS[0]}
+          d={PATHS[drawn[0]]}
+          style={
+            morphs
+              ? ({
+                  "--md3-loading-indicator-morph": morphName(drawn),
+                  "--md3-loading-indicator-steps": drawn.length,
+                } as CSSProperties)
+              : undefined
+          }
           className={s.activeIndicator({
             className: classNames?.activeIndicator,
           })}

@@ -216,6 +216,9 @@ is invited to touch only the first two:
   the measures a look sets as CSS variables (`--field-inset`), each with a
   fallback. A recipe with no look to name has `slots` alone: no axis is made
   up for it.
+  Where the look is not a class, the recipe holds data instead of a `tv`, by
+  the same door and the same names (`components/LoadingIndicator.tsx`: which
+  shapes are drawn, in order).
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
   `motion.ts`, `glide.tsx`, `glide-features.ts`, `recipe.ts`,
   `recipes-provider.tsx`, `icons.tsx`. An update

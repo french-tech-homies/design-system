@@ -251,8 +251,24 @@ names it (`{ variant: "connected", class: { base: "gap-1" } }`).
 A FAB's corners are the shape `fab`, and win over corners written in a variant
 `fab` of the project's.
 
+**The loading indicator's recipe is data**, not classes: which of Material's
+seven shapes it draws, and in which order.
+
+```tsx
+const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["pill", "oval"] });
+const recipes = { button, iconButton, loadingIndicator };
+```
+
+The names are `soft-burst`, `9-sided-cookie`, `pentagon`, `pill`, `sunny`,
+`4-sided-cookie` and `oval`, Material's order and the default. One shape alone
+turns without morphing. The first of a list is what reduced motion rests on,
+and what a browser that cannot morph (Safari) turns. One indicator chooses for
+itself with its `shapes` prop, which wins over any recipe;
+`LoadingIndicatorRecipeContext` serves one part of a page. `Button`'s
+`isLoading` draws its own round spinner, which this does not change.
+
 What an update promises: a recipe's part names, its axes, Material's value names,
-`RecipesProvider` and its keys are kept, and a release that renames one lists
+the loading indicator's shape names, `RecipesProvider` and its keys are kept, and a release that renames one lists
 it as a break. What a value contains
 may change. The project's recipe, its names and its provider are its own
 files: no update writes them.
