@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Component,
+  createRef,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -60,6 +62,7 @@ import {
   EditIcon,
   XIcon,
 } from "../icons";
+import { transitionsEnd } from "../motion";
 import { composeTailwindRenderProps } from "../render-props";
 import { Button } from "./Button";
 import { datePickerStyles } from "./date-picker-styles";
@@ -207,6 +210,13 @@ type Mode = "calendar" | "input";
  * Shift + Page Up / Down a year (React Aria's); Shift + M and Shift + Y move
  * to the docked picker's month and year menus. The helper text gives the
  * date's format ("MM/DD/YYYY" in en-US) unless `supportingText` is set.
+ *
+ * **Motion.** In `DatePicker`, a new month slides in the way the person went:
+ * the old days go 12px against it and fade, in `short-2`, then the new ones
+ * come 12px from it in `short-4`, mirrored right-to-left. The month and year
+ * menus and the year grid fade in the same times. Nothing plays as the
+ * calendar opens. For the `short-2` both are there, the old one is a copy that
+ * is inert and hidden from a screen reader.
  *
  * Strings: `labels`, in English by default, for every word the pickers
  * draw or announce that React Aria does not translate itself.
@@ -814,6 +824,9 @@ type CalendarProps = {
 
 type View = "day" | "month" | "year";
 
+/** An arrow points the way it goes, right to left too. */
+const mirrored = { icon: "rtl:-scale-x-100" };
+
 /** The docked calendar: month and year menus, each between its arrows. */
 function DockedCalendar({ value, onChange, labels, constraints }: CalendarProps) {
   const [view, setView] = useState<View>("day");
@@ -847,13 +860,15 @@ function DockedCalendar({ value, onChange, labels, constraints }: CalendarProps)
         monthRef={monthRef}
         yearRef={yearRef}
       />
-      {view === "day" && <DayGrid styles={d} />}
-      {view === "month" && (
-        <MonthMenu labels={labels} onDone={() => setView("day")} />
-      )}
-      {view === "year" && (
-        <YearMenu labels={labels} onDone={() => setView("day")} />
-      )}
+      <Stage view={view} styles={d}>
+        {view === "day" && <DayGrid styles={d} />}
+        {view === "month" && (
+          <MonthMenu labels={labels} onDone={() => setView("day")} />
+        )}
+        {view === "year" && (
+          <YearMenu labels={labels} onDone={() => setView("day")} />
+        )}
+      </Stage>
     </Calendar>
     </div>
   );
@@ -885,7 +900,7 @@ function DockedHeader({
   return (
     <div data-slot="date-picker-calendar-header" className={d.header({ class: "h-16 justify-between px-1" })}>
       <div className="flex items-center">
-        <IconButton slot="previous" variant="standard" icon={ChevronLeftIcon} aria-label={labels.previousMonth} className={arrows} />
+        <IconButton slot="previous" variant="standard" icon={ChevronLeftIcon} aria-label={labels.previousMonth} className={arrows} classNames={mirrored} />
         <MenuButton
           ref={monthRef}
           label={`${labels.chooseMonth}, ${formatter(locale, { month: "long" }).format(asDate)}`}
@@ -895,7 +910,7 @@ function DockedHeader({
         >
           {formatter(locale, { month: "short" }).format(asDate)}
         </MenuButton>
-        <IconButton slot="next" variant="standard" icon={ChevronRightIcon} aria-label={labels.nextMonth} className={arrows} />
+        <IconButton slot="next" variant="standard" icon={ChevronRightIcon} aria-label={labels.nextMonth} className={arrows} classNames={mirrored} />
       </div>
       <div className="flex items-center">
         <IconButton
@@ -906,6 +921,7 @@ function DockedHeader({
           isDisabled={state.isInvalid(prevYear)}
           onPress={() => state.setFocusedDate(focused.subtract({ years: 1 }))}
           className={arrows}
+          classNames={mirrored}
         />
         <MenuButton
           ref={yearRef}
@@ -924,6 +940,7 @@ function DockedHeader({
           isDisabled={state.isInvalid(nextYear)}
           onPress={() => state.setFocusedDate(focused.add({ years: 1 }))}
           className={arrows}
+          classNames={mirrored}
         />
       </div>
     </div>
@@ -984,7 +1001,7 @@ function DayGrid({
           <CalendarHeaderCell className={d.weekday()}>{day}</CalendarHeaderCell>
         )}
       </CalendarGridHeader>
-      <CalendarGridBody>
+      <CalendarGridBody data-slot="date-picker-days" className={d.days()}>
         {(date) => (
           <CalendarCell
             data-slot="date-picker-day"
@@ -1004,6 +1021,154 @@ function DayGrid({
         )}
       </CalendarGridBody>
     </CalendarGrid>
+  );
+}
+
+/** The slot of a month's rows, which slide. */
+const DAYS = '[data-slot="date-picker-days"]';
+
+/** The way through the months; none for a change of view, which only fades. */
+type Way = "forward" | "back" | undefined;
+
+/** What the calendar shows: which view, and the first day it draws. */
+type Shown = { view: View; month: DateValue };
+
+/** The old view, read before the page changes. */
+type Left = {
+  /** None when the old view had not been seen yet. */
+  copy: HTMLElement | null;
+  /** How far its list was scrolled, which a copy does not keep. */
+  scrollTop: number;
+  way: Way;
+};
+
+/**
+ * Moves the calendar from one month or one view to the next. React Aria
+ * redraws the same grid with new dates, and that grid holds the focused day,
+ * so it is neither remounted nor drawn twice: what leaves is a copy of the
+ * page, in a box no reader, key or pointer reaches, until it has faded. See
+ * the kit's docs, "Design decisions".
+ *
+ * A class, for `getSnapshotBeforeUpdate`: the one hook that runs before React
+ * changes the page.
+ */
+class Turn extends Component<
+  Shown & {
+    styles: ReturnType<typeof datePickerStyles>;
+    children: ReactNode;
+  }
+> {
+  view = createRef<HTMLDivElement>();
+  leaving = createRef<HTMLDivElement>();
+  /** The way of the last move. */
+  way: Way;
+
+  getSnapshotBeforeUpdate(before: Shown): Left | null {
+    const view = this.view.current;
+    if (!view) return null;
+    const isSwap = before.view !== this.props.view;
+    // Not `monthIndex`: a calendar with eras counts its years again.
+    const further = this.props.month.compare(before.month);
+    const days = view.querySelector<HTMLElement>(DAYS);
+    // A month that changes behind a menu moves nothing.
+    if (!isSwap && (further === 0 || !days)) return null;
+
+    // The copy starts from what is drawn now, a move under way included.
+    const copy = view.cloneNode(true) as HTMLElement;
+    let seen = 1;
+    const freeze = (from: HTMLElement, to: HTMLElement) => {
+      const { opacity, translate } = getComputedStyle(from);
+      seen *= Number(opacity);
+      to.style.opacity = opacity;
+      to.style.translate = translate;
+    };
+    freeze(view, copy);
+    if (days) freeze(days, copy.querySelector<HTMLElement>(DAYS)!);
+
+    return {
+      copy: seen > 0 ? copy : null,
+      scrollTop: view.querySelector('[role="listbox"]')?.scrollTop ?? 0,
+      way: isSwap ? undefined : further > 0 ? "forward" : "back",
+    };
+  }
+
+  componentDidUpdate(_before: Shown, _state: unknown, left: Left | null) {
+    const view = this.view.current;
+    if (!left || !view) return;
+    const { copy, way } = left;
+    // Nothing new was seen: what is leaving goes on, and what comes waits its
+    // turn, from the other side where the way changed.
+    if (!copy && way === this.way) return;
+    this.way = way;
+    if (copy) this.leave(copy, left);
+
+    const comes = way ? view.querySelector<HTMLElement>(DAYS)! : view;
+    if (way) comes.dataset.way = way;
+    comes.dataset.entering = "";
+    // Read, so the browser takes it as where the transition starts.
+    void getComputedStyle(comes).opacity;
+    delete comes.dataset.entering;
+  }
+
+  leave(copy: HTMLElement, { scrollTop, way }: Left) {
+    for (const el of copy.querySelectorAll("[id], [tabindex]")) {
+      el.removeAttribute("id");
+      el.removeAttribute("tabindex");
+    }
+    this.leaving.current!.replaceChildren(copy);
+    const list = copy.querySelector('[role="listbox"]');
+    if (list) list.scrollTop = scrollTop;
+
+    const goes = way ? copy.querySelector<HTMLElement>(DAYS)! : copy;
+    if (way) {
+      goes.dataset.way = way;
+      // The weekdays stay: the copy's only hold their place over them.
+      copy.querySelector("thead")!.style.visibility = "hidden";
+    }
+    void getComputedStyle(goes).opacity;
+    goes.dataset.exiting = "";
+    goes.style.opacity = "";
+    goes.style.translate = "";
+    const end = transitionsEnd(goes);
+    if (end) void end.then(() => copy.remove());
+    else copy.remove();
+  }
+
+  render() {
+    const { styles: d, children } = this.props;
+    return (
+      <div data-slot="date-picker-stage" className={d.stage()}>
+        <div ref={this.view} data-slot="date-picker-view" className={d.view()}>
+          {children}
+        </div>
+        {/* React draws nothing in it: `leave` does. */}
+        <div
+          ref={this.leaving}
+          data-slot="date-picker-leaving"
+          aria-hidden="true"
+          inert
+          className={d.leaving()}
+        />
+      </div>
+    );
+  }
+}
+
+/** The part of a calendar that changes, moved by `Turn` as it does. */
+function Stage({
+  view,
+  styles,
+  children,
+}: {
+  view: View;
+  styles: ReturnType<typeof datePickerStyles>;
+  children: ReactNode;
+}) {
+  const { visibleRange } = useContext(CalendarStateContext)!;
+  return (
+    <Turn view={view} month={visibleRange.start} styles={styles}>
+      {children}
+    </Turn>
   );
 }
 
@@ -1132,11 +1297,13 @@ function ModalCalendar({ value, onChange, labels, constraints }: CalendarProps) 
       className={d.calendar({ class: "pb-2" })}
     >
       <ModalHeader view={view} setView={setView} labels={labels} />
-      {view === "day" ? (
-        <DayGrid styles={d} />
-      ) : (
-        <YearGrid labels={labels} onDone={() => setView("day")} />
-      )}
+      <Stage view={view} styles={d}>
+        {view === "day" ? (
+          <DayGrid styles={d} />
+        ) : (
+          <YearGrid labels={labels} onDone={() => setView("day")} />
+        )}
+      </Stage>
     </Calendar>
   );
 }
@@ -1167,8 +1334,8 @@ function ModalHeader({
         {shown}
       </MenuButton>
       <div className="flex items-center">
-        <IconButton slot="previous" variant="standard" icon={ChevronLeftIcon} aria-label={labels.previousMonth} className={arrows} />
-        <IconButton slot="next" variant="standard" icon={ChevronRightIcon} aria-label={labels.nextMonth} className={arrows} />
+        <IconButton slot="previous" variant="standard" icon={ChevronLeftIcon} aria-label={labels.previousMonth} className={arrows} classNames={mirrored} />
+        <IconButton slot="next" variant="standard" icon={ChevronRightIcon} aria-label={labels.nextMonth} className={arrows} classNames={mirrored} />
       </div>
     </div>
   );

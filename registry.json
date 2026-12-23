@@ -322,6 +322,49 @@
       }
     },
     {
+      "name": "recipe",
+      "type": "registry:lib",
+      "title": "Recipe helpers",
+      "description": "How a project's extension of a component's recipe is made and checked: a new value added, one of the same name replaced whole, a wrong name refused (server-safe).",
+      "registryDependencies": [
+        "@ds/utils",
+        "@ds/license"
+      ],
+      "files": [
+        {
+          "path": "recipe.ts",
+          "type": "registry:lib",
+          "target": "@ui/ds/recipe.ts"
+        }
+      ],
+      "meta": {
+        "kit": "french-tech-homies/design-system",
+        "version": "0.14.0",
+        "license": "MIT"
+      }
+    },
+    {
+      "name": "recipes-provider",
+      "type": "registry:lib",
+      "title": "Recipes provider",
+      "description": "RecipesProvider: gives a project's recipes to every component under it at once, by component, and imports none of them (client-only).",
+      "registryDependencies": [
+        "@ds/license"
+      ],
+      "files": [
+        {
+          "path": "recipes-provider.tsx",
+          "type": "registry:lib",
+          "target": "@ui/ds/recipes-provider.tsx"
+        }
+      ],
+      "meta": {
+        "kit": "french-tech-homies/design-system",
+        "version": "0.14.0",
+        "license": "MIT"
+      }
+    },
+    {
       "name": "motion",
       "type": "registry:lib",
       "title": "Overlay and press motion",
@@ -446,6 +489,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/button-group",
@@ -579,8 +624,9 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
-        "@ds/state-layer",
         "@ds/icons",
         "@ds/button-group",
         "@ds/badge",
@@ -2125,6 +2171,7 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
         "@ds/field-styles",
@@ -2319,6 +2366,8 @@
       "registryDependencies": [
         "@ds/utils",
         "@ds/render-props",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/glide",
         "@ds/icons",

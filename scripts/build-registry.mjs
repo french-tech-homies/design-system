@@ -312,6 +312,23 @@ const components = [
     deps: ["utils"],
   }),
   item({
+    name: "recipe",
+    type: "registry:lib",
+    title: "Recipe helpers",
+    description:
+      "How a project's extension of a component's recipe is made and checked: a new value added, one of the same name replaced whole, a wrong name refused (server-safe).",
+    files: [file("recipe.ts", "registry:lib")],
+    deps: ["utils"],
+  }),
+  item({
+    name: "recipes-provider",
+    type: "registry:lib",
+    title: "Recipes provider",
+    description:
+      "RecipesProvider: gives a project's recipes to every component under it at once, by component, and imports none of them (client-only).",
+    files: [file("recipes-provider.tsx", "registry:lib")],
+  }),
+  item({
     name: "motion",
     type: "registry:lib",
     title: "Overlay and press motion",
@@ -362,7 +379,7 @@ const components = [
       "Filled, tonal, outlined, text, elevated and FAB variants, in Material's five sizes and two shapes, optionally toggleable.",
     files: [file("components/Button.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "button-group"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "button-group"],
   }),
   item({
     name: "button-group",
@@ -404,7 +421,7 @@ const components = [
       "Standard, filled, tonal and outlined icon buttons in Material's five sizes, optionally toggleable.",
     files: [file("components/IconButton.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "state-layer", "icons", "button-group", "badge"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "button-group", "badge"],
   }),
   item({
     name: "chip",
@@ -912,6 +929,7 @@ const components = [
     dependencies: [RAC, "@internationalized/date"],
     deps: [
       "utils",
+      "motion",
       "icons",
       "render-props",
       "field-styles",
