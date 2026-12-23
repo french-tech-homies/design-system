@@ -327,8 +327,8 @@ const openIsItsOwn = extendButtonRecipe({
     shape: {
       // React Aria marks the button that opened a menu pressed while it is
       // open, and `aria-expanded` too: a value tells the two apart by it.
-      round:
-        "rounded-[20px] data-pressed:rounded-[4px] aria-expanded:rounded-[20px]",
+      // Said in one class, so that no order between two rules decides.
+      round: "rounded-[20px] data-pressed:not-aria-expanded:rounded-[4px]",
     },
   },
 });
