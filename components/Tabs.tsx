@@ -27,12 +27,22 @@ import {
 import { Badge, badgeAccessibleText, type BadgeValue, hasBadge } from "./Badge";
 import { renderIcon, type IconProp } from "../icons";
 import { useLeaving } from "../motion";
+import { configOf, extendRecipe, type RecipeExtension, sayUnknownNames } from "../recipe";
+import { useRecipe } from "../recipes-provider";
 import { composeTailwindRenderProps } from "../render-props";
-import { cn, focusRing, tv } from "../utils";
+import { focusRing, tv } from "../utils";
 import { Title } from "../primitives/Typography";
 
-
-const styles = tv({
+/**
+ * Material's tabs, as one recipe: the parts of the set, its row, its tabs and its
+ * panels (`slots`), and the values of `variant` and `selection`. It is the one
+ * drawn where neither `TabsRecipeContext` nor `RecipesProvider` gives one; a
+ * project's own is `extendTabsRecipe`.
+ *
+ * A variant's value is its plain look, an unselected tab's; what a selected one
+ * changes is a rule.
+ */
+export const tabsRecipe = tv({
   slots: {
     // Positioned: a leaving panel is placed in it. While a panel slides it is
     // 12px out of the tabs, which would give a box that scrolls something to
@@ -50,13 +60,16 @@ const styles = tv({
       // the list so it runs the full width whether tabs fill it or scroll.
       "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-surface-variant",
     ],
+    // The ring is drawn inside: a tab fills the list's height, and a list that
+    // scrolls cuts what is drawn outside it.
     tab: [
+      focusRing(),
       "group/tab relative isolate flex cursor-pointer items-stretch justify-center",
-      "min-h-12 px-4 outline-none",
+      "min-h-12 px-4 outline-none -outline-offset-3",
       "disabled:cursor-default",
     ],
     stateLayer:
-      "pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity motion-reduce:transition-none duration-short-4 group-hover/tab:state-opacity-hover group-data-focus-visible/tab:state-opacity-focus group-data-pressed/tab:state-opacity-pressed group-disabled/tab:opacity-0",
+      "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] [corner-shape:inherit] opacity-0 transition-opacity motion-reduce:transition-none duration-short-4 group-hover/tab:state-opacity-hover group-data-focus-visible/tab:state-opacity-focus group-data-pressed/tab:state-opacity-pressed group-disabled/tab:opacity-0",
     // Label and indicator share a grid so the primary indicator can be exactly
     // as wide as the content above it.
     content: "grid justify-items-center",
@@ -84,14 +97,30 @@ const styles = tv({
     ],
   },
   variants: {
+    // Before `variant`, whose colours win over it.
+    isDisabled: {
+      true: {
+        label: "text-on-surface/38",
+        icon: "text-on-surface/38",
+      },
+      false: {},
+    },
     variant: {
       primary: {
+        label: "text-on-surface-variant",
+        icon: "text-on-surface-variant",
+        // `…inactive.pressed.state-layer.color` is `primary`, unlike hover and
+        // focus, which are `on-surface`.
+        stateLayer: "bg-on-surface group-data-pressed/tab:bg-[color:var(--md-comp-primary-navigation-tab-with-label-text-active-label-text-color,var(--md-sys-color-primary))]",
         // The indicator's row and its 24dp least width, kept in every tab:
         // the label stands at the same place with and without it.
         content: "min-w-6 grid-rows-[1fr_3px]",
         indicator: "row-start-2 h-[3px] w-full [justify-self:left] rounded-t-[3px] bg-[color:var(--md-comp-primary-navigation-tab-active-indicator-color,var(--md-sys-color-primary))]",
       },
       secondary: {
+        label: "text-on-surface-variant",
+        icon: "text-on-surface-variant",
+        stateLayer: "bg-on-surface",
         // Full-tab width and square, so it is positioned against the tab
         // rather than the label.
         content: "grid-rows-[1fr]",
@@ -110,25 +139,26 @@ const styles = tv({
           "motion-safe:data-entering:-translate-x-3 motion-safe:data-exiting:translate-x-3 motion-safe:rtl:data-entering:translate-x-3 motion-safe:rtl:data-exiting:-translate-x-3",
       },
     },
-    isSelected: { true: {}, false: {} },
-    isDisabled: {
-      true: {
-        label: "text-on-surface/38",
-        icon: "text-on-surface/38",
-      },
-    },
+    selection: { unselected: {}, selected: {} },
     hasStackedIcon: {
       true: {
         // `…with-icon-and-label-text.container.height`
         tab: "min-h-16",
         labelRow: "flex-col gap-1",
       },
+      false: {},
+    },
+    // Fixed tabs divide the row into equal sections; scrollable ones size to
+    // their labels.
+    isScrollable: {
+      true: { list: "overflow-x-auto", tab: "shrink-0" },
+      false: { tab: "flex-1" },
     },
   },
   compoundVariants: [
     {
       variant: "primary",
-      isSelected: true,
+      selection: "selected",
       class: {
         label: "text-[color:var(--md-comp-primary-navigation-tab-with-label-text-active-label-text-color,var(--md-sys-color-primary))]",
         icon: "text-[color:var(--md-comp-primary-navigation-tab-with-icon-active-icon-color,var(--md-sys-color-primary))]",
@@ -136,42 +166,140 @@ const styles = tv({
       },
     },
     {
-      variant: "primary",
-      isSelected: false,
-      class: {
-        label: "text-on-surface-variant",
-        icon: "text-on-surface-variant",
-        // `…inactive.pressed.state-layer.color` is `primary`, unlike hover and
-        // focus, which are `on-surface`.
-        stateLayer: "bg-on-surface group-data-pressed/tab:bg-[color:var(--md-comp-primary-navigation-tab-with-label-text-active-label-text-color,var(--md-sys-color-primary))]",
-      },
-    },
-    {
       variant: "secondary",
-      isSelected: true,
+      selection: "selected",
       class: {
         label: "text-on-surface",
         icon: "text-on-surface",
-        stateLayer: "bg-on-surface",
-      },
-    },
-    {
-      variant: "secondary",
-      isSelected: false,
-      class: {
-        label: "text-on-surface-variant",
-        icon: "text-on-surface-variant",
-        stateLayer: "bg-on-surface",
       },
     },
   ],
-  defaultVariants: { variant: "primary", isSelected: false },
+  defaultVariants: {
+    isDisabled: false,
+    variant: "primary",
+    selection: "unselected",
+    hasStackedIcon: false,
+    isScrollable: false,
+  },
 });
 
-type TabsVariant = "primary" | "secondary";
+/** The names `variant` takes: Material's two. A project that adds one to its
+ *  recipe adds its name here (`extendTabsRecipe` shows how). */
+export interface TabsVariants {
+  primary: true;
+  secondary: true;
+}
 
-/** Set once on `Tabs`; every `Tab` reads it rather than being told again. */
-const VariantContext = createContext<TabsVariant>("primary");
+type TabsVariant = keyof TabsVariants;
+type TabPart =
+  | "stateLayer"
+  | "content"
+  | "labelRow"
+  | "iconBox"
+  | "icon"
+  | "label"
+  | "indicator";
+
+/** The type of a set of tabs's recipe: the kit's, or a project's extension of it. */
+export type TabsRecipe = typeof tabsRecipe;
+
+/** What a project adds to a set of tabs's recipe, or puts in place of a value of it:
+ *  `RecipeExtension` says what each part does. */
+export type TabsRecipeExtension = RecipeExtension<
+  "base" | "list" | "tab" | TabPart | "panel",
+  { variant: TabsVariant; selection: "unselected" | "selected" },
+  {
+    isDisabled?: boolean;
+    hasStackedIcon?: boolean;
+    isScrollable?: boolean;
+    way?: "forward" | "back";
+  },
+  // A tab says which of the two it is: there is no default to change.
+  { variant: TabsVariant },
+  // The set, its row and its panels are drawn once for all the tabs.
+  { selection: "tab" | TabPart }
+>;
+
+declare module "../recipes-provider" {
+  interface Recipes {
+    tabs: TabsRecipe;
+  }
+}
+
+/**
+ * A project's tabs: a recipe (Material's unless another is given) with the
+ * project's values added, or put in place of those of the same name. Given to
+ * `RecipesProvider` as `tabs`, every set under it is drawn with it.
+ *
+ *   const tabs = extendTabsRecipe({
+ *     slots: { stateLayer: "group-hover/tab:opacity-0" },
+ *     variants: {
+ *       variant: {
+ *         boxed: {
+ *           list: "gap-1 after:hidden",
+ *           tab: "rounded-t-shape-small",
+ *           label: "text-on-surface-variant",
+ *           icon: "text-on-surface-variant",
+ *           stateLayer: "bg-on-surface",
+ *           indicator: "absolute inset-0 -z-20 rounded-[inherit] bg-secondary-container",
+ *         },
+ *       },
+ *     },
+ *     compoundVariants: [
+ *       { variant: "boxed", selection: "selected", class: { label: "text-on-secondary-container" } },
+ *     ],
+ *     defaultVariants: { variant: "boxed" },
+ *   });
+ *
+ * A new name is said to TypeScript once, where the project keeps its types:
+ *
+ *   declare module "@/components/ui/ds/components/Tabs" {
+ *     interface TabsVariants { boxed: true }
+ *   }
+ *
+ * A variant's value is an unselected tab, its state layer's colour included, and
+ * says where the indicator stands: only the selected tab holds one. What a
+ * selected tab changes is a rule of `selection: "selected"`; a `selected` given
+ * in `variants` is one for every variant, and takes Material's rules for it
+ * away. A state's effect is left out by the class that undoes it on the part
+ * `stateLayer`: `group-hover/tab:`, `group-data-focus-visible/tab:` and
+ * `group-data-pressed/tab:`.
+ *
+ * A rule may name `isDisabled`, `hasStackedIcon`, `isScrollable` and `way`
+ * (`forward`, `back`: a panel's). How the indicator and the panels move is the
+ * kit's.
+ */
+export function extendTabsRecipe(
+  extension: TabsRecipeExtension,
+  from: TabsRecipe = tabsRecipe,
+): TabsRecipe {
+  return extendRecipe("Tabs", from, extension);
+}
+
+/** A recipe for what is under it alone. It wins over `RecipesProvider`, the
+    usual way; empty where none is given. */
+export const TabsRecipeContext = createContext<TabsRecipe | null>(null);
+
+/** Set once on `Tabs`; every part under it reads it rather than being told
+    again. Empty outside one: it is then the recipe's default. */
+const VariantContext = createContext<TabsVariant | undefined>(undefined);
+
+/** What the recipe is called with, but for `variant`. */
+type TabsState = Omit<NonNullable<Parameters<TabsRecipe>[0]>, "variant">;
+
+/** The recipe drawn here, asked with `own`, else with the variant around it,
+    else with its default. */
+function useTabs(own?: TabsVariant) {
+  const recipe = useRecipe("tabs", TabsRecipeContext, tabsRecipe);
+  const around = useContext(VariantContext);
+  sayUnknownNames("Tabs", recipe, { variant: own });
+  const variant = own ?? around ?? (configOf(recipe).defaultVariants.variant as TabsVariant);
+  return {
+    variant,
+    partsFor: (state: TabsState = {}) =>
+      recipe({ ...state, variant } as Parameters<TabsRecipe>[0]),
+  };
+}
 /** `TabList` tells its tabs whether they share the width or size to content. */
 const ScrollableContext = createContext(false);
 
@@ -277,7 +405,9 @@ class LeavingPlace extends Component<{
 
 export type TabsProps = AriaTabsProps & {
   /** `primary` is the only set on a screen; `secondary` is the level below
-      one, and the spec asks for it to sit under the primary row. */
+      one, and the spec asks for it to sit under the primary row. Or a name the
+      project gave its recipe. Left out, it is the recipe's default: `primary`
+      in Material's. */
   variant?: TabsVariant;
   children: ReactNode;
 };
@@ -340,14 +470,21 @@ export type TabsProps = AriaTabsProps & {
  * Vertical orientation is React
  * Aria's, not Material's: the spec has horizontal tabs only, so a vertical set
  * gets the behaviour but keeps the horizontal anatomy.
+ *
+ * **Its look is a recipe** (`tabsRecipe`), one for the set and all it holds: a
+ * project adds a variant of its own, gives its classes to a part, or changes the
+ * default, with `extendTabsRecipe` and `RecipesProvider`. The roots are `base`
+ * (`data-slot="tabs"`), `list` (`tab-list`), `tab` (`tab`) and `panel`
+ * (`tab-panel`), each reached by its component's `className`; `Tab` lists the
+ * parts of a tab.
  */
 export function Tabs({
-  variant = "primary",
+  variant: variantProp,
   className,
   children,
   ...props
 }: TabsProps) {
-  const s = styles({ variant });
+  const { variant, partsFor } = useTabs(variantProp);
 
   return (
     <VariantContext.Provider value={variant}>
@@ -355,7 +492,7 @@ export function Tabs({
         data-slot="tabs"
         data-variant={variant}
         {...props}
-        className={composeTailwindRenderProps(className, s.base())}
+        className={composeTailwindRenderProps(className, partsFor().base())}
       >
         <WayProvider>{children}</WayProvider>
       </AriaTabs>
@@ -387,7 +524,7 @@ export function TabList<T extends object>({
   className,
   ...props
 }: TabListProps<T>) {
-  const s = styles({ variant: useContext(VariantContext) });
+  const { partsFor } = useTabs();
 
   return (
     <ScrollableContext.Provider value={isScrollable}>
@@ -397,12 +534,7 @@ export function TabList<T extends object>({
         {...props}
         className={composeTailwindRenderProps(
           className,
-          s.list({
-            className: isScrollable
-              ? "overflow-x-auto"
-              : // Fixed tabs divide the row into equal sections.
-                "",
-          }),
+          partsFor({ isScrollable }).list(),
         )}
       />
     </ScrollableContext.Provider>
@@ -423,6 +555,8 @@ export type TabProps = AriaTabProps & {
       enough ("3 unread"). */
   badgeLabel?: string;
   children?: ReactNode;
+  /** Classes for the named parts. */
+  classNames?: Partial<Record<TabPart, string>>;
 };
 
 /** A tab's badge, until it has left. A component of its own, rendered inside
@@ -442,6 +576,12 @@ function TabBadge({ value, anchored }: { value?: BadgeValue; anchored?: boolean 
  * variant its `Tabs` set. A disabled tab fades to 38 % and is skipped by
  * the arrow keys.
  *
+ * Parts, each with its `data-slot` and its key in `classNames`: `stateLayer`
+ * (`state-layer`), `content` (`tab-content`), `labelRow` (`tab-label-row`),
+ * `iconBox` (`tab-icon-box`), `icon` (the icon itself, which carries no
+ * `data-slot`), `label` (`tab-label`) and `indicator` (`tab-indicator`, in the
+ * selected tab alone). The root is `data-slot="tab"` and takes `className`.
+ *
  * Spec: https://m3.material.io/components/tabs/{overview,specs,guidelines,accessibility}
  */
 export function Tab({
@@ -450,10 +590,11 @@ export function Tab({
   badge,
   badgeLabel,
   className,
+  classNames,
   children,
   ...props
 }: TabProps) {
-  const variant = useContext(VariantContext);
+  const { partsFor } = useTabs();
   const isScrollable = useContext(ScrollableContext);
   const hasStackedIcon = Boolean(icon) && iconPosition === "top";
   const badgeText = badgeAccessibleText(badge, badgeLabel);
@@ -465,29 +606,20 @@ export function Tab({
       : undefined;
 
   const slotsFor = (isSelected: boolean, isDisabled: boolean) =>
-    styles({ variant, isSelected, isDisabled, hasStackedIcon });
+    partsFor({
+      selection: isSelected ? "selected" : "unselected",
+      isDisabled,
+      hasStackedIcon,
+      isScrollable,
+    });
 
   return (
     <AriaTab
       data-slot="tab"
       aria-label={badgeName}
       {...props}
-      className={composeRenderProps(className, (caller, renderProps) =>
-        cn(
-          focusRing({
-            className: slotsFor(
-              renderProps.isSelected,
-              renderProps.isDisabled,
-            ).tab({
-              // Fixed tabs divide the row into equal sections; scrollable ones
-              // size to their labels. The ring is drawn inside: a tab fills
-              // the list's height, and a list that scrolls cuts what is
-              // drawn outside it.
-              className: cn("-outline-offset-3", isScrollable ? "shrink-0" : "flex-1"),
-            }),
-          }),
-          caller,
-        ),
+      className={composeRenderProps(className, (caller, { isSelected, isDisabled }) =>
+        slotsFor(isSelected, isDisabled).tab({ className: caller }),
       )}
     >
       {({ isSelected, isDisabled }) => {
@@ -495,16 +627,33 @@ export function Tab({
 
         return (
           <>
-            <span data-slot="state-layer" className={s.stateLayer()} />
-            <span className={s.content()}>
-              <span className={s.labelRow()}>
+            <span
+              data-slot="state-layer"
+              className={s.stateLayer({ className: classNames?.stateLayer })}
+            />
+            <span
+              data-slot="tab-content"
+              className={s.content({ className: classNames?.content })}
+            >
+              <span
+                data-slot="tab-label-row"
+                className={s.labelRow({ className: classNames?.labelRow })}
+              >
                 {icon ? (
-                  <span className={s.iconBox()}>
-                    {renderIcon(icon, 24, s.icon())}
+                  <span
+                    data-slot="tab-icon-box"
+                    className={s.iconBox({ className: classNames?.iconBox })}
+                  >
+                    {renderIcon(icon, 24, s.icon({ className: classNames?.icon }))}
                     {hasStackedIcon ? <TabBadge value={badge} anchored /> : null}
                   </span>
                 ) : null}
-                <Title size="small" component="span" className={s.label()}>
+                <Title
+                  size="small"
+                  component="span"
+                  data-slot="tab-label"
+                  className={s.label({ className: classNames?.label })}
+                >
                   {children}
                   {badgeText !== undefined && badgeName === undefined ? (
                     <span className="sr-only">{`, ${badgeText}`}</span>
@@ -514,7 +663,7 @@ export function Tab({
               </span>
               <SelectionIndicator
                 data-slot="tab-indicator"
-                className={s.indicator()}
+                className={s.indicator({ className: classNames?.indicator })}
               />
             </span>
           </>
@@ -544,7 +693,7 @@ export function TabPanel({ className, children, ...props }: TabPanelProps) {
   // was cut short.
   const [held, setHeld] = useState({ isShown, way });
   if (held.isShown !== isShown) setHeld({ isShown, way });
-  const s = styles({ variant: useContext(VariantContext), way: held.way });
+  const { partsFor } = useTabs();
   const ref = useRef<HTMLDivElement>(null);
 
   return (
@@ -552,7 +701,7 @@ export function TabPanel({ className, children, ...props }: TabPanelProps) {
       data-slot="tab-panel"
       {...props}
       ref={ref}
-      className={composeTailwindRenderProps(className, s.panel())}
+      className={composeTailwindRenderProps(className, partsFor({ way: held.way }).panel())}
     >
       {composeRenderProps(children, (children, { isExiting }) => (
         <LeavingPlace panel={ref} isLeaving={isExiting}>

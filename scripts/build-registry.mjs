@@ -648,7 +648,7 @@ const components = [
       "Material primary and secondary tabs on React Aria Tabs: 48dp rows (64dp with a stacked icon), the 1dp divider, a 3dp rounded indicator that hugs its label for primary and a 2dp full-width one for secondary, fixed or scrollable.",
     files: [file("components/Tabs.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props", "typography", "badge"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "typography", "badge"],
   }),
   item({
     name: "snackbar",
