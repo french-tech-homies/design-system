@@ -32,6 +32,7 @@ import {
   SelectItem,
 } from "@french-tech-homies/design-system/components/Select";
 
+import { arrived } from "./motion-reading";
 import { expectVisibleFocus } from "./visible-focus";
 
 /**
@@ -204,7 +205,9 @@ export const FabMenuItem: Story = {
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
     await userEvent.tab();
-    const first = canvas.getByRole("button", { name: "Playlist" });
+    const first = await arrived(
+      canvas.findByRole("button", { name: "Playlist" }),
+    );
     await expect(first).toHaveFocus();
 
     await expectVisibleFocus(first, () => userEvent.tab());
