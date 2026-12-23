@@ -14,9 +14,12 @@
  *
  * Used two ways: `.storybook/motion.setup.ts` asks it of every story, and a
  * `play` function asks it of what it opened (`motionMisses`). A `play` that
- * reads an overlay at rest waits for its entrance with `arrived`; one that
- * reads it as it moves holds the moment with `hold`.
+ * reads an overlay at rest waits for its entrance with `arrived`, one that
+ * reads it as it moves holds the moment with `hold`, and one that ends by
+ * closing something waits for it to leave with `departed`.
  */
+import { expect, waitFor } from "storybook/test";
+
 import { describeControl } from "./visible-focus";
 
 /** The longest a change may take, its delay included. */
@@ -232,4 +235,25 @@ export function hold() {
           animation.finish();
     },
   };
+}
+
+/**
+ * Once everything that was closed has left the page: what a `play` ends on
+ * when its last act closes or replaces something.
+ *
+ *   await userEvent.keyboard("{Escape}");
+ *   await departed();
+ *
+ * Storybook takes every transition away as soon as `play` returns, to hold the
+ * page still for axe. React Aria, since 1.23, never removes what was leaving
+ * when its transition is cancelled, so it would stay in the page and in the
+ * story's pictures.
+ */
+export async function departed() {
+  // What a key or a press closed starts to leave in the next frames.
+  await frame();
+  await frame();
+  await waitFor(() =>
+    expect(document.querySelector("[data-exiting]")).toBeNull(),
+  );
 }
