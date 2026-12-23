@@ -605,7 +605,7 @@ const components = [
       "Expand/collapse on React Aria Disclosure: one section, or a DisclosureGroup (the accordion, single or allowsMultipleExpanded). MD3 publishes no page for this component — the anatomy is a 56dp list row with a state layer, outline-variant hairlines and MD3 motion, documented in the doc comment.",
     files: [file("components/Disclosure.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "render-props"],
   }),
   item({
     name: "side-sheet",
