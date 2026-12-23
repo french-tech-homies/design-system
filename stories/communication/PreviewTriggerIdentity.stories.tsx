@@ -9,7 +9,7 @@ import { CUT, expectCut } from "../identity";
  * A project's identity on the kit's preview card: its cut corner.
  */
 const meta = {
-  title: "MD3/Communication/Preview trigger/Project identity",
+  title: "MD3/Communication/PreviewTrigger/Project identity",
   component: PreviewTrigger,
   parameters: { layout: "centered" },
   args: { children: "" },

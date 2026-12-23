@@ -9,7 +9,7 @@ import { colorOf, partOf, style } from "../identity";
  * line, the circle and the wave, and `wavy` where the indicator does not say.
  */
 const meta = {
-  title: "MD3/Communication/Progress indicator/Project identity",
+  title: "MD3/Communication/ProgressIndicator/Project identity",
   component: ProgressIndicator,
   parameters: { layout: "centered" },
 } satisfies Meta<typeof ProgressIndicator>;
