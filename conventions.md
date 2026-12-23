@@ -194,7 +194,9 @@ is invited to touch only the first two:
   shape's corners at rest, pressed and selected), so a project's value of the
   same name replaces Material's whole. A replaced value takes the recipe's
   `compoundVariants` for that name with it, except a size's, which hold what
-  must outlive it (the 48dp target).
+  must outlive it (the 48dp target). Where the look is not a class, the recipe
+  holds data instead of a `tv`, by the same door and the same names
+  (`components/LoadingIndicator.tsx`: which shapes are drawn, in order).
 - **behaviour** — the React Aria wiring, `utils.ts`, `render-props.ts`,
   `motion.ts`, `glide.tsx`, `glide-features.ts`, `recipe.ts`,
   `recipes-provider.tsx`, `icons.tsx`. An update

@@ -350,19 +350,20 @@ named. So before a kit part is drawn any other way than it is:
 Never restyle a part quietly: no CSS laid over a kit part's markup, and no
 departure that `## Where we differ from Material` does not name.
 
-**A component with a recipe is restyled through it.** A component that
-exports `extend<Name>Recipe` has one: look for it in the component's file,
-never in a list, since each release opens more. Today `Button` and
-`IconButton` have one: a shape or a variant of the project's, another default,
-a pressed shape or none, and the dip under a press are values the project adds
-with `extendButtonRecipe` and `extendIconButtonRecipe` in a file of its own,
-all given once at the root by `RecipesProvider`
-(`<kit>/recipes-provider.tsx`). Never copy the component for its look, and never
-write the same classes on every instance. Use the names the project's recipe
-has (read its file, and its `## Shapes and variants` in `DESIGN.md`); a name
-it lacks is an error in the console. How a recipe is written: the `ds-identity`
-skill, "What tokens cannot say", and the comment on each component's
-`extend<Name>Recipe`.
+**A component with a recipe is restyled through it.** A component that exports
+`extend<Name>Recipe` has one: look for it in the component's file, never in a
+list, since each release opens more. Today `Button`, `IconButton` and
+`LoadingIndicator` have one. For the buttons, a shape or a variant of the
+project's, another default, a pressed shape or none, and the dip under a press
+are values the project adds with `extendButtonRecipe` and
+`extendIconButtonRecipe` in a file of its own, all given once at the root by
+`RecipesProvider` (`<kit>/recipes-provider.tsx`). For `LoadingIndicator`, it is
+which of Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`).
+Never copy the component for its look, and never write the same classes on
+every instance. Use the names the project's recipe has (read its file, and its
+`## Shapes and variants` in `DESIGN.md`); a name it lacks is an error in the
+console. How a recipe is written: the `ds-identity` skill, "What tokens cannot
+say", and the comment on each component's `extend<Name>Recipe`.
 
 One rule: **an edit of a kit file is allowed, priced and rarely needed.**
 

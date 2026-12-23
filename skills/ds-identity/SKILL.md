@@ -410,6 +410,27 @@ twice, in this order:
      the recipe lacks, or a colour its variant has no rule for, says so as
      an error in the console. Read the console after writing a recipe.
 
+**The loading indicator's shapes** are chosen the same way. Material's
+indicator morphs through seven shapes; a project may keep one, or a few in its
+own order. Ask which, write it in words under `## Shapes and variants`
+("Loading: the sunny shape alone, turning."), then add it to the recipe file:
+
+```tsx
+const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["sunny"] });
+const recipes = { button, iconButton, loadingIndicator };
+```
+
+- The seven names, in Material's order: `soft-burst`, `9-sided-cookie`,
+  `pentagon`, `pill`, `sunny`, `4-sided-cookie`, `oval`. There is no eighth: a
+  shape of the project's own is asked of the kit.
+- One shape turns without morphing. A shape with many equal sides (`sunny`,
+  the cookies) hardly seems to turn at 24 px: look at it at the size used.
+- Put first the shape that could stand alone: it is what reduced motion
+  shows, still, and what Safari turns without morphing.
+- One indicator chooses for itself with `shapes={["pill", "oval"]}`.
+- `Button`'s `isLoading` draws a round spinner of its own, which this choice
+  does not reach.
+
 Then look at it: the component's stories under the project's theme, a press
 and the keyboard ring included, in both schemes. A shape made of
 `border-radius` and `corner-shape` keeps the ring, the outline and the
@@ -417,8 +438,8 @@ shadow; say in `DESIGN.md` that browsers without `corner-shape` draw it
 rounded.
 
 Nothing checks that the words and the recipe agree: change both together, in
-one commit. Today `Button` and `IconButton` have a recipe; for another
-component the look is written under `## Where we differ from Material` as wanted, and asked of the
+one commit. Today `Button`, `IconButton` and `LoadingIndicator` have a recipe;
+for another component the look is written under `## Where we differ from Material` as wanted, and asked of the
 kit.
 
 ## After a kit update
