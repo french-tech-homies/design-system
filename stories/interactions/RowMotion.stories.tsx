@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { visualElementStore } from "motion/react";
 import React from "react";
 import {
+  ListLayout,
   type SortDescriptor,
+  TableLayout,
   useDragAndDrop,
   useListData,
+  Virtualizer,
 } from "react-aria-components";
 import { flushSync } from "react-dom";
 import { createRoot, hydrateRoot } from "react-dom/client";
@@ -253,7 +257,7 @@ function Stock() {
       </TableHeader>
       <TableBody items={items}>
         {({ name, left }) => (
-          <Row className={name === "Tea" ? "border-b-0" : undefined}>
+          <Row className={name === "Tea" ? "border-0" : undefined}>
             <Cell>{name}</Cell>
             <Cell>{left}</Cell>
             <Cell>
@@ -271,7 +275,8 @@ function Stock() {
 }
 
 /** By its heading. A row keeps its line and its cells their columns as it
-    glides, and a chip in a cell its place in the row. */
+    glides, and a chip in a cell its place in the row. At rest a row draws
+    nothing that the table does not. */
 export const TableRowsGlide: Story = {
   render: () => <Stock />,
   play: async ({ canvasElement }) => {
@@ -290,6 +295,7 @@ export const TableRowsGlide: Story = {
       );
     const rest = { lefts: lefts(), inRow: inRow() };
     const furthest = { left: 0, chip: 0 };
+    const lines = new Map<Element, Partial<CSSStyleDeclaration>>();
     const most = (now: number[], then: number[]) =>
       Math.max(...now.map((at, i) => Math.abs(at - then[i]!)));
 
@@ -297,7 +303,13 @@ export const TableRowsGlide: Story = {
       rows,
       () => userEvent.click(canvas.getByRole("columnheader", { name: /Left/ })),
       {
-        during: () => {
+        during: (at) => {
+          if (at > 40 && at < 60)
+            for (const row of rows()) {
+              const { backgroundImage, backgroundSize, backgroundPosition } =
+                getComputedStyle(row);
+              lines.set(row, { backgroundImage, backgroundSize, backgroundPosition });
+            }
           furthest.left = Math.max(furthest.left, most(lefts(), rest.lefts));
           furthest.chip = Math.max(furthest.chip, most(inRow(), rest.inRow));
         },
@@ -316,21 +328,18 @@ export const TableRowsGlide: Story = {
       "true",
     );
 
-    // At its top edge, a row carries the line that the table draws there.
-    for (const row of rows()) {
-      const { borderBottomColor, ...own } = getComputedStyle(row);
-      // The row before it, Tea, has none.
-      if (row === named(canvasElement, "Flour")) {
-        await expect(own.backgroundImage).toBe("none");
-        continue;
-      }
-      await expect(own.backgroundImage).toBe(
-        `linear-gradient(${borderBottomColor} 0px, ${borderBottomColor} 0px)`,
-      );
-      await expect(own.backgroundSize).toBe("100% 1px");
-      await expect(own.backgroundPosition).toBe("0% 0%");
-      await expect(own.backgroundRepeat).toBe("no-repeat");
-    }
+    // On its way a row carries, at its top edge, the line the table draws there.
+    const color = getComputedStyle(named(canvasElement, "Rice")).borderBottomColor;
+    for (const name of ["Rice", "Tea", "Sugar"])
+      await expect(lines.get(named(canvasElement, name))).toEqual({
+        backgroundImage: `linear-gradient(${color} 0px, ${color} 0px)`,
+        backgroundSize: "100% 1px",
+        backgroundPosition: "0% 0%",
+      });
+    // The row before it, Tea, has none.
+    await expect(lines.get(named(canvasElement, "Flour"))!.backgroundImage).toBe("none");
+    for (const row of rows())
+      await expect(getComputedStyle(row).backgroundImage).toBe("none");
   },
 };
 
@@ -699,3 +708,114 @@ export const ARowKeepsItsProps: Story = {
   },
 };
 
+
+// In a test React Aria's Virtualizer reads `process.env.VIRT_ON`, which Vite
+// does not replace and a browser does not have.
+(globalThis as { process?: object }).process ??= { env: {} };
+
+const own = {
+  list: { render: (props: React.JSX.IntrinsicElements["div"]) => <div {...props} data-own="" /> },
+  table: {
+    render: (props: object) => (
+      <table {...(props)} data-own="" />
+    ),
+  },
+};
+
+/** Each of the three, in React Aria's `Virtualizer` or with a `render` of a
+    project's own, and a button that puts its rows in another order. */
+function LeftAlone({ virtual }: { virtual: boolean }) {
+  const [ids, setIds] = React.useState(IDS);
+  const items = ids.map((id) => ({ id }));
+  const list = (
+    <GridList aria-label="List" items={items} className="h-60 w-50" {...(virtual ? {} : own.list)}>
+      {({ id }) => (
+        <GridListItem textValue={id}>
+          <ListItem headline={id} />
+        </GridListItem>
+      )}
+    </GridList>
+  );
+  const table = (
+    <Table
+      aria-label="Table"
+      className={virtual ? "h-72 w-50 overflow-auto" : "w-50"}
+      {...(virtual ? {} : own.table)}
+    >
+      <TableHeader>
+        <Column isRowHeader>Name</Column>
+      </TableHeader>
+      <TableBody items={items}>
+        {({ id }) => (
+          <Row>
+            <Cell>{id}</Cell>
+          </Row>
+        )}
+      </TableBody>
+    </Table>
+  );
+  const tree = (
+    <Tree aria-label="Tree" items={items} className="h-60 w-50" {...(virtual ? {} : own.list)}>
+      {({ id }) => <TreeItem title={id} />}
+    </Tree>
+  );
+  const rows = { rowHeight: 56 };
+  return (
+    <section aria-label={virtual ? "Virtual" : "Own"} className="flex gap-4">
+      <button type="button" onClick={() => setIds(ids.toReversed())}>
+        Reverse
+      </button>
+      {virtual ? (
+        <>
+          <Virtualizer layout={ListLayout} layoutOptions={rows}>{list}</Virtualizer>
+          <Virtualizer layout={TableLayout} layoutOptions={{ rowHeight: 52, headingHeight: 56 }}>
+            {table}
+          </Virtualizer>
+          <Virtualizer layout={ListLayout} layoutOptions={rows}>{tree}</Virtualizer>
+        </>
+      ) : (
+        <>
+          {list}
+          {table}
+          {tree}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** One in a `Virtualizer`, and one with a `render` of its own, is React Aria's
+    as it was: its elements are plain ones, which Motion does not hold. */
+export const ACollectionIsLeftAsItIs: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LeftAlone virtual />
+      <LeftAlone virtual={false} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const name of ["Virtual", "Own"]) {
+      const root = within(canvasElement).getByRole("region", { name });
+      const boxes = [
+        ...root.querySelectorAll('[data-slot="grid-list"], [data-slot="table"], [data-slot="tree"]'),
+      ];
+      await expect(boxes).toHaveLength(3);
+      const drawn = (box: Element) =>
+        [...rowsIn(box)()]
+          .toSorted((a, b) => a.getBoundingClientRect().y - b.getBoundingClientRect().y)
+          .map((row) => row.textContent);
+      for (const box of boxes) await waitFor(() => expect(drawn(box)).toEqual(IDS));
+      await press(root, "Reverse")();
+      for (const box of boxes) {
+        await waitFor(() => expect(drawn(box)).toEqual(IDS.toReversed()));
+        await expect(box).not.toHaveAttribute("data-glides");
+        const isTable = box.matches('[data-slot="table"]');
+        const tag = name === "Own" && isTable ? "TR" : "DIV";
+        for (const row of rowsIn(box)()) await expect(row.tagName).toBe(tag);
+        for (const el of [box, ...rowsIn(box)()])
+          await expect(visualElementStore.get(el)).toBeUndefined();
+        if (name === "Own") await expect(box).toHaveAttribute("data-own");
+      }
+    }
+  },
+};

@@ -32,13 +32,13 @@
   - **Up to 50 rows.** Measuring takes time before the first frame. On a
     production build with the processor slowed four times, a sort of a table is
     drawn after 184 ms without the glide and 226 ms with it at 50 rows, 260 and
-    337 ms at 75, 335 and 404 ms at 100 (medians of 30). Above 50 rows, where
-    the glide adds more than 50 ms, a change is drawn at once.
-  - **A sorted table's rows carry their line.** The browser draws the lines of a
+    337 ms at 75, 335 and 404 ms at 100 (medians of 30). Above 50 rows shown,
+    where the glide adds more than 50 ms, a change is drawn at once.
+  - **A gliding table row carries its line.** The browser draws the lines of a
     table with collapsed borders on the table, and they stay behind when a row
-    glides. So each row draws the line above it as a background too, from the first
-    sort on. A pseudo-element would count as one more column, and one that
-    inherits the row's border costs 200 ms a sort at 100 rows.
+    glides. So each row draws the line above it as a background too, on its way
+    only. A pseudo-element would count as one more column, and one that inherits
+    the row's border costs 200 ms a sort at 100 rows.
 - **The rail's destinations glide by CSS.** `NavigationRail` turns its items
   from icon-over-label to icon-beside-label, which is a change of layout. But
   each part has two places only, both fixed lengths of Material's, so one

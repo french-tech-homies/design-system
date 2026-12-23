@@ -80,13 +80,14 @@ const styles = tv({
       "data-[interactive]:hover:bg-on-surface/8 data-[interactive]:data-pressed:bg-on-surface/10 data-[interactive]:data-focus-visible:bg-on-surface/10",
       "data-disabled:text-on-surface/38",
       // The browser draws a collapsed table's lines on the table, and they
-      // stay behind when a row glides. So in a table whose rows do, a row
-      // carries the line above it, as a background: a pseudo-element of a row
-      // counts as one more column, and one that inherits the row's border has
-      // every cell's style worked out again at each frame. A row after one
-      // with no line (`border-b-0`) carries none, and `:where` lets a row's own
+      // stay behind when a row glides. So a row carries the line above it on
+      // its way, while Motion's `translate` is on it, as a background: a
+      // pseudo-element of a row counts as one more column, and one that
+      // inherits the row's border has every cell's style worked out again at
+      // each frame. At rest it has none, whatever lines a project draws. A row
+      // after one with no line carries none, and `:where` lets a row's own
       // classes win.
-      "[:where([data-glides]_&:not(.border-b-0+*))]:bg-[linear-gradient(var(--color-outline-variant)_0_0)] [:where([data-glides]_&:not(.border-b-0+*))]:bg-size-[100%_1px] [:where([data-glides]_&:not(.border-b-0+*))]:bg-no-repeat",
+      "[:where([data-glides]_&[style*=translate]:not(:is(.border-b-0,.border-0,.border-none)+*))]:bg-[linear-gradient(var(--color-outline-variant)_0_0)] [:where([data-glides]_&[style*=translate]:not(:is(.border-b-0,.border-0,.border-none)+*))]:bg-size-[100%_1px] [:where([data-glides]_&[style*=translate]:not(:is(.border-b-0,.border-0,.border-none)+*))]:bg-no-repeat",
     ],
     cell: [focusRing(), "px-4 align-middle -outline-offset-2"],
     cellText: "block truncate",

@@ -235,10 +235,9 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     `Table` is sorted or a level of a `Tree` opens or closes: give each row a
     stable `id`, never its index. A closed level's rows fade for 200 ms and are
     `inert` meanwhile: a test waits for them to go before it counts rows. A row
-    that is added or deleted, a change of more than 50 rows, and a list given a
-    `render` of its own are drawn at once. In a sorted table each row carries
-    its line as a background: a `Row` that changes the colour of its line says
-    `bg-none` as well, and one with `border-b-0` need say nothing.
+    that is added or deleted, any change of a list, a table or a tree that
+    shows more than 50 rows, and one given a `render` of its own are drawn at
+    once.
   - **A navigation rail glides by itself** between collapsed and expanded: its
     icons, labels, badges and indicator move with its width when `isExpanded`
     changes on one `NavigationRail`. Two rails swapped for each other do not

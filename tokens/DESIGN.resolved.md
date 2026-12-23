@@ -284,7 +284,7 @@ is sorted, its rows glide there in 300 ms (`medium-2`,
 or closes. They do not bounce. A closed level's rows fade out where they were in
 200 ms (`short-4`, `emphasized-accelerate`); an opened level's are there at once.
 Nothing else moves a row: one that is added or deleted changes the list at once.
-So does any change of more than 50 rows.
+So does any change of a list, a table or a tree that shows more than 50 rows.
 
 A snackbar rises 8 px into place in 300 ms (`medium-2`,
 `emphasized-decelerate`), and drops 8 px as it fades out in 200 ms (`short-4`,
