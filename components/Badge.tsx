@@ -1,9 +1,15 @@
-import { type HTMLAttributes } from "react";
+import { type HTMLAttributes, type Ref } from "react";
 
 import { tv } from "../utils";
 
 const styles = tv({
-  base: "pointer-events-none inline-flex shrink-0 items-center justify-center rounded-shape-full",
+  base: [
+    "pointer-events-none inline-flex shrink-0 items-center justify-center rounded-shape-full",
+    // Inert until a host marks its cleared badge. The transition is there only
+    // then: a badge that comes back is whole at once.
+    "motion-safe:data-exiting:transition-[opacity,scale] motion-safe:data-exiting:duration-short-4 motion-safe:data-exiting:ease-emphasized-accelerate",
+    "motion-safe:data-exiting:opacity-0 motion-safe:data-exiting:scale-0",
+  ],
   variants: {
     // `md.comp.badge.color` is `error`, `…large.label-text.color` `on-error`:
     // the default. The other roles are a project's, each on its own `on-`.
@@ -88,6 +94,7 @@ export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
    * mean something else ("waits on you" rather than "failed").
    */
   color?: BadgeColor;
+  ref?: Ref<HTMLSpanElement>;
 };
 
 /**
@@ -125,6 +132,13 @@ export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
  * `badgeAccessibleText`'s, which `NavigationItem`, `Tab` and `IconButton` use
  * through their `badge` and `badgeLabel`. A count of 0 draws nothing and says
  * nothing.
+ *
+ * **Leaving.** A badge whose host clears it (no value, 0 or an empty text)
+ * shrinks and fades away in `short-4`, with its last value, while the host's
+ * name changes at once. The host keeps it and marks it `data-exiting`
+ * (`useLeaving`, `motion.ts`); used on its own, a badge goes with whatever
+ * draws it. One that appears does so at once, and under reduced motion one
+ * that leaves is gone at once.
  *
  * Presentational and server-safe: no React Aria, no `"use client"`.
  *

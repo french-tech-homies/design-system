@@ -12,8 +12,10 @@ import {
   badgeAccessibleText,
   type BadgeColor,
   type BadgeValue,
+  hasBadge,
 } from "./Badge";
 import { type IconComponent } from "../icons";
+import { useLeaving } from "../motion";
 import StateLayer from "../primitives/StateLayer";
 import { Label } from "../primitives/Typography";
 import { focusRing, tv } from "../utils";
@@ -148,7 +150,7 @@ export type BottomNavigationProps = Omit<
  * A destination's `badge` is the kit's `Badge`, anchored on its icon, and is
  * read after its name (Material's badges page, accessibility). Its
  * `badgeColor` draws it in another role than Material's `error` (`Badge`'s
- * `color`, not Material's).
+ * `color`, not Material's). A badge that is cleared shrinks and fades away.
  */
 export function BottomNavigation({
   items,
@@ -208,6 +210,7 @@ function Destination({
   const { destination, indicator, iconBox, icon, label } = styles();
   const Icon = (isActive && item.activeIcon) || item.icon;
   const name = destinationName(item);
+  const { shown, leaving } = useLeaving(hasBadge(item.badge) ? item : undefined);
 
   const content = ({
     isHovered,
@@ -227,8 +230,13 @@ function Destination({
         />
         <span className={iconBox()}>
           <Icon size={24} className={icon({ isActive })} />
-          {item.badge !== undefined ? (
-            <Badge value={item.badge} color={item.badgeColor} anchored />
+          {shown ? (
+            <Badge
+              {...leaving}
+              value={shown.badge}
+              color={shown.badgeColor}
+              anchored
+            />
           ) : null}
         </span>
       </span>

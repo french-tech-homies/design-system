@@ -152,9 +152,10 @@ stopped every transition would otherwise pass every story.
   duration tokens.
 - **What is not read**: a part no story leaves on the page, and a transition
   written under a hover alone.
-- **What a dialog's, a pop-up's, the tabs', the calendar's and a press's
-  frames are** is asked by the tests of `MD3/Interactions/Motion`, which hold
-  the first and the last. A press at the edge of each kind of control is read there half-way
+- **What a dialog's, a pop-up's, the tabs', the calendar's, a press's, a
+  leaving snackbar's and a leaving badge's frames are** is asked by the tests
+  of `MD3/Interactions/Motion`, which hold the first and the last. A press at
+  the edge of each kind of control is read there half-way
   too.
 
 The check is `.storybook/motion.setup.ts`, and its reader

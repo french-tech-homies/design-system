@@ -5,8 +5,9 @@
   every control free of JS animation.
 - **No animation library.** Modal, ModalDialog, the modal sheets, the
   NavigationDrawer, Search and Tooltip move by CSS transitions on React Aria's
-  `data-entering` / `data-exiting` states, and Snackbar by one from
-  `@starting-style`, their classes in `motion.ts`. So do the pop-ups: Menu,
+  `data-entering` / `data-exiting` states, their classes in `motion.ts`.
+  Snackbar comes in by one from `@starting-style`, and what leaves of it and of
+  a cleared badge is marked `data-exiting` by the kit itself. So do the pop-ups: Menu,
   ContextMenu, Popover, the lists of Select, ComboBox and PhoneField, the
   docked date picker, the colour picker and the preview card. The standard
   SideSheet
@@ -62,6 +63,20 @@
   renders once per layout. One snackbar at a time, the newest replacing the
   one on screen, exactly as the spec's "consecutive snackbars" rule asks —
   there is no stacking option on purpose.
+- **The snackbar that leaves is a copy.** React Aria takes a closed toast off
+  the page at once, and its region with it once none is visible, which is how
+  the focus goes back to where it was. Held in the region, the old one would
+  keep that focus and be counted beside the new one. So `SnackbarRegion`
+  subscribes to its queue, which speaks before React draws, and clones the old
+  element where it stands: inert, hidden from assistive technology, stripped of
+  its ids and roles, under the next snackbar. The queue's `wrapUpdate` was not
+  taken: it is fixed when a queue is built, so it would miss a project's own,
+  and the view transitions it is meant for need global CSS.
+- **A badge's exit is its host's.** `Badge` renders on the server and holds no
+  state, and a cleared one is no longer asked for: only the host knows the
+  value it had. `useLeaving` (`motion.ts`) keeps that value until the
+  transition has played; `Badge` has the classes, inert until it is marked
+  `data-exiting`. The host's name follows the current value at once.
 - **Card interaction states** come from a parent `GridListItem`
   (`group/grid-list-item`). Use `Card`/`ListItem` inside `GridList` when you want
   hover/press feedback.
