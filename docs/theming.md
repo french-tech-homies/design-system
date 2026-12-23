@@ -208,18 +208,34 @@ the same way, and adds what a menu has:
 `stories/actions/FabMenuIdentity.stories.tsx` draws one whole: a FAB whose cut
 closes and whose colour changes, items as plates, and a line from each.
 
+**The loading indicator's recipe is data**, not classes: which of Material's
+seven shapes it draws, and in which order.
+
+```tsx
+const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["pill", "oval"] });
+const recipes = { button, iconButton, loadingIndicator };
+```
+
+The names are `soft-burst`, `9-sided-cookie`, `pentagon`, `pill`, `sunny`,
+`4-sided-cookie` and `oval`, Material's order and the default. One shape alone
+turns without morphing. The first of a list is what reduced motion rests on,
+and what a browser that cannot morph (Safari) turns. One indicator chooses for
+itself with its `shapes` prop, which wins over any recipe;
+`LoadingIndicatorRecipeContext` serves one part of a page. `Button`'s
+`isLoading` draws its own round spinner, which this does not change.
+
 What an update promises: a recipe's part names (`base`, `stateLayer`, `icon`,
-`Button`'s `content` and `label`, and `FabMenu`'s above), its axes and states, Material's value names,
-`RecipesProvider` and its keys are kept, and a release that renames one lists
-it as a break. What a value contains
-may change. The project's recipe, its names and its provider are its own
-files: no update writes them.
+`Button`'s `content` and `label`, and `FabMenu`'s above), its axes and states,
+Material's value names, the loading indicator's shape names, `RecipesProvider` and its keys are kept, and a
+release that renames one lists it as a break. What a value contains may change.
+The project's recipe, its names and its provider are its own files: no update
+writes them.
 
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
-"What tokens cannot say"). `Button`, `IconButton`, `FabMenu` and the fields
-(`TextField`, `NumberField`, `PhoneField`, `ImageField`, `DropZone`, `Select`,
-`ComboBox`, `Search`, the date pickers and `TimePicker`) have a recipe;
+"What tokens cannot say"). `Button`, `IconButton`, `FabMenu`,
+`LoadingIndicator` and the fields (`TextField`, `NumberField`, `PhoneField`, `ImageField`, `DropZone`, `Select`, `ComboBox`,
+`Search`, the date pickers and `TimePicker`) have a recipe;
 `docs/handoff-identity-seams.md` is how the others get theirs.
 
 ### The fields: one recipe for all of them
