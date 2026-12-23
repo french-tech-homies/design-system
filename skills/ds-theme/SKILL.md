@@ -81,7 +81,8 @@ matter and one CSS block.
   and a search view as they open, `short-4` as they close; `short-4` times a
   pop-up (a menu, a select's options, a preview card) as it opens, `short-3`
   as it closes; `medium-1` times the tabs' indicator, `short-2` a press and a
-  tab's old content as it leaves, then `short-4` the new one: keep every
+  tab's old content, or a calendar's old month or view, as it leaves, then
+  `short-4` the new one: keep every
   duration a component uses at 350 ms or less, `short-2` and `short-4` together
   too, and every easing free of overshoot. That
   is the kit's motion rule, and nothing checks it in a project. Reduced motion

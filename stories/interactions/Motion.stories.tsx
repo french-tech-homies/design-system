@@ -1751,7 +1751,8 @@ export const FocusCrossesMonths: Story = {
     for (const { dir, locale } of DIRECTIONS)
       await step(dir, async () => {
         const dialog = await openPicker(within(canvasElement).getByTestId(dir));
-        const { copies } = calendarIn(dialog);
+        const { grid, copies } = calendarIn(dialog);
+        const kept = grid();
         const [onward, back] =
           dir === "ltr"
             ? ["{ArrowRight}", "{ArrowLeft}"]
@@ -1767,6 +1768,8 @@ export const FocusCrossesMonths: Story = {
             await userEvent.keyboard(key);
             await waitFor(() => expect(copies()).toHaveLength(1));
             await focusIsOn(locale, day);
+            // A new grid would drop the focus, then take it again.
+            await expect(grid()).toBe(kept);
           } finally {
             held.release();
           }
