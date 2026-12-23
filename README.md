@@ -38,7 +38,8 @@ you want**: "yellow and violet on a warm dark ground, with cut corners". The
 skills the install brings teach it the kit, so it can fill in the identity
 for you: the colours and type go into your `DESIGN.md`, and the theme is
 generated from it, and the shape, variants and defaults of the buttons, the
-cards, the tags and more go into recipes of your own ([theming](docs/theming.md)).
+fields, the cards, the tags and more go into recipes of your own
+([theming](docs/theming.md)).
 
 ## Quick start
 

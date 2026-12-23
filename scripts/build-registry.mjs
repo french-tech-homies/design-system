@@ -499,7 +499,7 @@ const components = [
       "An area files are dropped onto, on React Aria DropZone (a dashed outlined box, or bare over an area with its own look), and FileTrigger, which opens the file chooser from a kit button.",
     files: [file("components/DropZone.tsx"), file("components/FileTrigger.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "popover",
@@ -692,7 +692,7 @@ const components = [
       "Material search: SearchBar on React Aria SearchField (56dp pill, Escape and a clear button empty it), and SearchView, the bar that opens a filtered list of suggestions on Autocomplete and ListBox, docked or full screen, divided or contained.",
     files: [file("components/Search.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props"],
   }),
   item({
     name: "navigation-rail",
@@ -827,9 +827,12 @@ const components = [
     type: "registry:lib",
     title: "Field styles",
     description:
-      "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers.",
-    files: [file("components/field-styles.ts", "registry:lib")],
-    deps: ["utils"],
+      "The MD3 field container as tailwind-variants slots (filled / outlined, floating label, icons, supporting text) with a kind variant for typed, composite, segmented and trigger fields — the one style module behind TextField, NumberField, PhoneField, Select, ComboBox and the date and time pickers — and the client half that makes it a recipe a project extends for every field at once (extendFieldRecipe, the provider's key `field`).",
+    files: [
+      file("components/field-styles.ts", "registry:lib"),
+      file("components/field-recipe.ts", "registry:lib"),
+    ],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "text-field",
@@ -847,7 +850,7 @@ const components = [
       "Locale-aware number field: Intl.NumberFormat formatting, min / max / step, arrow-key and wheel stepping, optional trailing − / + steppers.",
     files: [file("components/NumberField.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props", "field-styles"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "render-props", "field-styles"],
   }),
   item({
     name: "phone-field",
@@ -856,7 +859,7 @@ const components = [
       "Phone number field: E.164 value, as-you-type international formatting and a flag + calling-code country picker in the leading slot (react-phone-number-input on the text-field container).",
     files: [file("components/PhoneField.tsx")],
     dependencies: [RAC, "react-phone-number-input"],
-    deps: ["utils", "motion", "icons", "render-props", "field-styles", "menu-item"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "field-styles", "menu-item"],
   }),
   item({
     name: "image-field",
@@ -865,7 +868,7 @@ const components = [
       'Image upload: drop zone + tonal "Choose image" (React Aria DropZone + FileTrigger), preview with remove icon button and replace, size / type rejection. Value is a data URL.',
     files: [file("components/ImageField.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "button", "icon-button", "card"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "button", "icon-button", "card"],
   }),
   item({
     name: "checkbox",
@@ -900,14 +903,14 @@ const components = [
       "Exposed dropdown menu: text-field-shaped trigger with floating label opening a menu of options.",
     files: [file("components/Select.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props", "field-styles", "menu-item"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "field-styles", "menu-item"],
   }),
   item({
     name: "date-picker-styles",
     type: "registry:lib",
     title: "Date picker styles",
     description:
-      "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker.",
+      "The MD3 calendar as tailwind-variants slots: the docked popover, the month and year menu buttons, the weekday row, the day cell in every state (today, selected, outside month, disabled, a range's band), the year grid and the month and year menus — the style module behind DatePicker and DateRangePicker, and the recipe extendDatePickerRecipe extends.",
     files: [file("components/date-picker-styles.ts", "registry:lib")],
     deps: ["utils", "motion"],
   }),
@@ -916,9 +919,12 @@ const components = [
     type: "registry:lib",
     title: "Picker dialog styles",
     description:
-      "The MD3 picker dialog as tailwind-variants slots: container, supporting text, headline, divider, actions and the full-screen layout — the style module behind the date and time pickers' dialogs.",
-    files: [file("components/picker-dialog-styles.ts", "registry:lib")],
-    deps: ["utils"],
+      "The MD3 picker dialog as tailwind-variants slots: container, supporting text, headline, divider, actions and the full-screen layout — the style module behind the date and time pickers' dialogs — and the client half that makes it a recipe a project extends for all of them at once (extendPickerDialogRecipe, the provider's key `pickerDialog`).",
+    files: [
+      file("components/picker-dialog-styles.ts", "registry:lib"),
+      file("components/picker-dialog-recipe.ts", "registry:lib"),
+    ],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "date-picker",
@@ -929,6 +935,8 @@ const components = [
     dependencies: [RAC, "@internationalized/date"],
     deps: [
       "utils",
+      "recipe",
+      "recipes-provider",
       "motion",
       "icons",
       "render-props",
@@ -949,6 +957,8 @@ const components = [
     dependencies: [RAC, "@internationalized/date"],
     deps: [
       "utils",
+      "recipe",
+      "recipes-provider",
       "icons",
       "field-styles",
       "picker-dialog-styles",
@@ -964,7 +974,7 @@ const components = [
       'Autocomplete text field with a menu; selectionMode="multiple" renders the selection as input chips inline with the caret.',
     files: [file("components/ComboBox.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props", "field-styles", "select"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "field-styles", "select"],
   }),
   item({
     name: "react-hook-form-adapter",
