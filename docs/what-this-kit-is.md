@@ -35,7 +35,9 @@ beside it, the m3.material.io page of each thing it borrows. It is reviewed
 as `ds-spec` reviews the kit's components: against that doc comment and the
 pages it cites. `npm run registry:check-install`
 (`scripts/check-components.mjs`) refuses a list and files that differ, and any
-component file that neither says so nor cites a page of m3.material.io.
+component file that neither says so nor cites a page of m3.material.io. A
+`<Name>View.tsx` is the client part of the component in front of it
+(`CardView.tsx` of `Card.tsx`), and is not one of its own.
 
 A part that neither Material nor React Aria describes is a project's: it is
 written in the project, beside the kit, and is never a component of the kit.

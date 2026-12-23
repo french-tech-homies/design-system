@@ -471,6 +471,18 @@ twice, in this order:
      (the dial), and `pickerDialog` for the pickers' dialog
      (`<kit>/components/picker-dialog-recipe.ts`). So are `imageField`,
      `dropZone`, `searchBar`, `searchView` and `searchViewItem`.
+   - A tag's colour is one entry that works in every variant: it sets
+     `--tag-tonal`, `--tag-on-tonal`, `--tag-filled`, `--tag-on-filled`, and,
+     where the outline is coloured too, `--tag-outline` and
+     `--tag-on-outline`:
+     `extendTagRecipe({ variants: { color: { waiting: "[--tag-tonal:#ffe08a] [--tag-on-tonal:#3d2e00] …" } } })`.
+     Name it in `TagColors`. Each text colour reads on its ground at 4.5:1.
+   - A card's variant needs a rule for `isDragged: true`, and for
+     `elevation: "medium"` and `"high"` where it answers them, or it has the
+     one shadow its value gives. It may style the parts of the `CardContent`
+     inside it.
+   - A component whose axis is `selection` has the values `unselected` and
+     `selected`: a `selected` of the project's says every part's colour.
    - For one part of a page, the component's own context
      (`ButtonRecipeContext`, `<Name>RecipeContext`) gives another recipe, and
      wins over the provider.
@@ -478,9 +490,12 @@ twice, in this order:
      the recipe lacks, or a colour its variant has no rule for, says so as
      an error in the console. Read the console after writing a recipe.
 
-The components that have a recipe, by the key `RecipesProvider` takes. Each is
-extended with `extend<Name>Recipe`, whose comment, in the component's file, has
-an example and what its values may read; `base` is the root.
+The components that have a recipe, by the key `RecipesProvider` takes, beside
+`field` and the others of the fields (above), and `loadingIndicator` (below).
+Each is extended with `extend<Name>Recipe`, whose comment, in the component's
+file or in the `<Name>View.tsx` beside it, has an example and what its values
+may read; `base` is the root. Import it, and declare its names, from the
+component's own file.
 
 | Key | File in `<kit>/components/` | Parts beside `base` | Axes |
 | :-- | :-- | :-- | :-- |
@@ -501,6 +516,16 @@ an example and what its values may read; `base` is the root.
 | `radioGroup` | `Radio.tsx` | `label`, `supportingText`, `error` | `orientation` |
 | `switch` | `Switch.tsx` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` |
 | `slider` | `Slider.tsx` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` |
+| `tag` | `Tag.tsx` | `label` | `variant`, `color` |
+| `card` | `Card.tsx` | `stateLayer`, `content`, `media`, `header`, `headline`, `supportingText`, `actions` | `variant` |
+| `badge` | `Badge.tsx` | `text` | `color` |
+| `divider` | `Divider.tsx` | none | `variant` |
+| `emptyState` | `EmptyState.tsx` | `content`, `mediaContainer`, `media`, `textContainer`, `title`, `description`, `actionsContainer` | `size` |
+| `skeleton` | `Skeleton.tsx` | none | `shape` |
+| `listItem` | `ListItem.tsx` | `stateLayer`, `leadingElement`, `content`, `headline`, `supportingText`, `trailingElement` | `selection` |
+| `menuItem` | `MenuItem.tsx` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
+| `dialogContent` | `DialogContent.tsx` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
+| `topAppBar` | `TopAppBar.tsx` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (no new name) |
 
 **The loading indicator's shapes** are chosen the same way. Material's
 indicator morphs through seven shapes; a project may keep one, or a few in its

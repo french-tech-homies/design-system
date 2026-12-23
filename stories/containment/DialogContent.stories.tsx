@@ -7,8 +7,8 @@ import { DialogContent } from "@french-tech-homies/design-system/components/Dial
 import { Body } from "@french-tech-homies/design-system/primitives/Typography";
 
 /**
- * The presentational body of a dialog (server-safe): icon, headline,
- * supporting text and actions — or arbitrary children. `Dialog` /
+ * The body of a dialog: icon, headline, supporting text and actions — or
+ * arbitrary children. A server page may draw it. `Dialog` /
  * `ModalDialog` wrap it in the React Aria overlay. Props are a discriminated
  * union (structured vs. children), so the stories use `render` and the meta
  * does not bind `component` (Storybook would demand args for the union).

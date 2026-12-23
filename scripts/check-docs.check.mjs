@@ -104,15 +104,15 @@ const docOf = (path, text) => {
   return doc;
 };
 
-test("a comment left on the styles above the component is refused", () => {
-  // Badge's comment, put back where it was: on `const styles = tv(`.
+test("a comment left on a constant above the component is refused", () => {
+  // Badge's comment, moved up onto `export const BADGE_MAX`.
   const path = "components/Badge.tsx";
   const text = read(path);
   const doc = docOf(path, text);
   const moved = swap(
     swap(text, doc, ""),
-    "const styles = tv(",
-    `${doc}const styles = tv(`,
+    "export const BADGE_MAX",
+    `${doc}export const BADGE_MAX`,
   );
   refuses(path, moved, "Badge");
 });
