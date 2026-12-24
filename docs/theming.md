@@ -128,7 +128,8 @@ file, as a recipe is a function, which a server layout cannot hand over; the
 layout renders `<Identity>`.
 
 - **Which recipe draws a component**: the one its own context gives
-  (`ButtonRecipeContext`, `IconButtonRecipeContext`, for one part of a page),
+  (`ButtonRecipeContext`, `IconButtonRecipeContext`, `FabMenuRecipeContext`,
+  for one part of a page),
   else the provider's, else Material's. The own context wins wherever each one
   sits. A provider inside another replaces the recipes it names and keeps the
   others.
@@ -230,6 +231,7 @@ table.
 | `iconButton` | `stateLayer`, `icon` | `variant` (**filled**), `size` (**small**), `shape` (**round**), `press` (**dip**), `container` |
 | `buttonGroup` | `item`, `button`, `iconButton` | `size` (**small**), `shape` (**round**), `press` (**widen**) |
 | `splitButton` | `leading`, `trailing`, `chevron` | `variant` (**filled**), `size` (**small**), `shape` (**round**) |
+| `fabMenu` | `fab`, `fabStateLayer`, `fabIcons`, `fabIcon`, `closeIcon`, `list`, `row`, `connector`, `item`, `itemStateLayer`, `icon`, `label` | `color` (**primary**), `size` (**medium**), `shape` (**round**), `motion` (**grow**, `none`), `press` (**dip**) |
 | `segmentedButton` | `segment`, `stateLayer`, `content`, `icon`, `label` | `selection`, `press` (**dip**) |
 | `pressable` | `stateLayer` | none |
 | `chip` | `row`, `stateLayer`, `label`, `icon`, `checkIcon`, `trailingIcon`, `action`, `remove`, `partLayer` | `variant` (its three names alone), `press` (**dip**) |
@@ -262,6 +264,25 @@ names it (`{ variant: "connected", class: { base: "gap-1" } }`).
 
 A FAB's corners are the shape `fab`, and win over corners written in a variant
 `fab` of the project's.
+
+**A FAB menu** (`extendFabMenuRecipe`, the provider's key `fabMenu`) opens
+the same way, and adds what a menu has:
+
+- **`row`** is an item's place, and keeps still. **`connector`**, beside the
+  item in it, is what a project draws between an item and the FAB, a line say.
+  Material draws nothing there, and without a class it is not in the page.
+- **`motion`** is `grow`, or `none` to open and close at once. `color` takes
+  the names a project adds to `FabMenuColors`.
+- **Open and closed** are named by a rule: `{ state: "open", class: { fab:
+  "…" } }`. A menu that is closing is `closed`; its items and connectors carry
+  `data-exiting` until the last of them has gone, so a connector can wait for
+  its item to leave first.
+- **An item's place** is two variables on its row: `--fab-menu-index`, the
+  number of items between it and the FAB, and `--fab-menu-rank`, the same from
+  0 to 1.
+
+`stories/actions/FabMenuIdentity.stories.tsx` draws one whole: a FAB whose cut
+closes and whose colour changes, items as plates, and a line from each.
 
 **A tag's colour is one entry**, which works in every variant: it sets the
 measures the variants read. The two of the outline may be left out.
@@ -315,8 +336,8 @@ actions included. Where no recipe is given it keeps its round arc, and the
 shapes' outlines stay out of the bundle; give `loadingIndicatorRecipe` itself
 to have Material's seven in the buttons.
 
-What an update promises: a recipe's part names, its axes, Material's value
-names, the loading indicator's shape names, `RecipesProvider` and its keys are
+What an update promises: a recipe's part names, its axes, the states
+its rules name, Material's value names, the loading indicator's shape names, `RecipesProvider` and its keys are
 kept, and a release that renames one lists it as a break. What a value contains
 may change. The project's recipe, its names and its provider are its own files:
 no update writes them.

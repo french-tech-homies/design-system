@@ -598,11 +598,13 @@ export const pressArea = {
 /* ---- the FAB menu ------------------------------------------------------ */
 
 /**
- * A FAB menu's own moves, each the control's whole transition, its dip
- * included: they stand in for `pressMotion`, and take `pressArea` beside them.
+ * A FAB menu's own moves, each the control's whole transition but its dip,
+ * which the recipe's `press` axis adds (`pressMotion.dip`, with
+ * `pressArea.target`) and these time.
  *
  * - `fab`: the FAB turns into the close button and back. Its size and its
  *   corners bounce.
+ * - `icon`: its two icons, one fading out as the other fades in.
  * - `item`: an item comes up from one height below its place and leaves the
  *   same way, on one transition, so that a menu reopened half-way turns round
  *   where it is. It waits for its turn: `short-2` times `--fab-menu-rank`,
@@ -610,24 +612,29 @@ export const pressArea = {
  *   whole ends at 350 ms however many there are.
  * - `itemStart`: where an item comes from. Left out of a menu that is open
  *   from the start, which then does not play.
+ * - `still`: the FAB and an item of a menu that opens and closes at once. Only
+ *   the shadow and the dip are timed.
  */
 export const fabMenuMotion = {
   fab: classes(
     "transition-[width,height,border-radius,box-shadow,scale] motion-reduce:transition-none",
     "duration-[var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-medium-3),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
     "ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard)]",
-    dip,
   ),
+  icon: "transition-opacity motion-reduce:transition-none duration-short-4 ease-standard",
   item: classes(
     "transition-[translate,opacity,box-shadow,scale] motion-reduce:transition-none",
     "duration-[var(--md3-duration-medium-1),var(--md3-duration-short-3),var(--md3-duration-short-4),var(--md3-duration-short-2)]",
     "ease-[var(--md-sys-motion-easing-expressive-fast-spatial),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard),var(--md-sys-motion-easing-standard)]",
     "delay-[calc(var(--md3-duration-short-2)*var(--fab-menu-rank)),calc(var(--md3-duration-short-2)*var(--fab-menu-rank)),0s,0s]",
     "motion-safe:data-exiting:translate-y-full motion-safe:data-exiting:opacity-0",
-    dip,
   ),
   itemStart:
     "motion-safe:starting:translate-y-full motion-safe:starting:opacity-0",
+  still: classes(
+    "transition-[box-shadow,scale] motion-reduce:transition-none ease-standard",
+    "duration-[var(--md3-duration-short-4),var(--md3-duration-short-2)]",
+  ),
 };
 
 /* ---- the swipe --------------------------------------------------------- */

@@ -9,8 +9,9 @@ to do the next component. Read `components/Button.tsx` and
 
 Status: `Button` (pull request 112) is the pattern. `IconButton` follows it,
 with the provider that gives all recipes at once (`recipes-provider.tsx`) and
-the code the components share (`recipe.ts`). The actions, the selection
-controls and the fields follow it too (section 3); the fields share one recipe.
+the code the components share (`recipe.ts`). The actions, the FAB
+menu, whose `connector` is a part Material leaves empty, the selection controls
+and the fields follow it too (section 3); the fields share one recipe.
 So do Tag, Card and the other parts that were drawn on the server (section 3).
 Every other component is still to do (section 4).
 
@@ -134,7 +135,7 @@ const button = extendButtonRecipe({
   defaultVariants: { shape: "cut" },
 });
 
-const recipes = { button };   // once, outside the component; `iconButton` beside it
+const recipes = { button };   // once, outside the component; `iconButton` and `fabMenu` beside it
 
 export const Identity = ({ children }: { children: React.ReactNode }) => (
   <RecipesProvider recipes={recipes}>{children}</RecipesProvider>
@@ -196,11 +197,31 @@ every combination of props and compare the sets of classes. For `IconButton`,
 what is drawn (the group's name, `shadow-none` on a disabled button, the
 invisible `::before` of a larger button in a standard group).
 
+### And to `FabMenu`
+
+| Before | After |
+|---|---|
+| State layers tinted from two colour tables beside the recipe, their state classes joined in code | Two parts, `fabStateLayer` and `itemStateLayer`, tinted by each `color` value |
+| Corners in each size's value (`fabCorners`), and again in the open one | A `shape` axis whose `round` reads `--fab-menu-corner`: a rule keyed by the size sets it, and the open menu's rule sets it again |
+| Open and closed as booleans, `isOpen` and `isShown` | A `state` axis (`open`, `closed`) that rules alone name |
+| The movement in the fixed classes | A `motion` axis: `grow`, and `none`, which opens and closes at once |
+| The dip inside the movement's classes | A `press` axis, as `Button`'s |
+| Items straight in the list | Each in a `row`, which keeps still and carries `--fab-menu-index` and `--fab-menu-rank`, with a `connector` beside the item where a recipe gives it a class |
+| `color` and `fabSize` defaulted in code | The recipe's `defaultVariants` |
+
+`state` is not written as `aria-expanded:` classes inside the values: a plain
+class given by `classNames.fab` does not replace a class under a variant, so
+an override that holds today in both states would be lost in the open one.
+
+An axis that turns an exit off hides what leaves (`data-exiting:hidden`):
+`useLeaving` waits for every transition in the list, the fade of the item just
+pressed included.
+
 ### And to the actions and the selection controls
 
 `ButtonGroup`, `SplitButton`, `SegmentedButton`, `Pressable`, `Chip`,
 `ChipGroup`, `Link`, `Breadcrumbs`, `Checkbox`, `Radio`, their groups, `Switch`
-and `Slider`. `FabMenu` is not among them.
+and `Slider`.
 
 | Before | After |
 |---|---|
