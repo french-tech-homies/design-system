@@ -7,8 +7,8 @@
 
    `package.json` `version` is the only source of truth. The registry stamps
    it into each item's `meta.version` (scripts/build-registry.mjs), so a
-   consumer can tell which release their copy came from — and so a version
-   bump that was never followed by `npm run registry:build` cannot merge.
+   consumer can tell which release their copy came from. A build of another
+   version, left over from before a bump, is refused here.
 
    The built folder is the one `shadcn build` wrote (`registry:build`'s
    `--output`), given as the one argument and resolved from the kit's folder.
@@ -69,7 +69,7 @@ if (problems.length) {
   for (const p of problems.slice(0, 20)) console.error(`  ${p}`);
   if (problems.length > 20) console.error(`  … and ${problems.length - 20} more`);
   console.error(
-    "\nRun 'npm run registry:build' and commit the result (see CHANGELOG.md, \"Releasing\").",
+    "\nRun 'npm run registry:build'. It writes nothing to commit.",
   );
   process.exit(1);
 }

@@ -39,12 +39,13 @@ test("the shipped docs: every range they write is the kit's", () => {
   assert.deepEqual(checkDocRanges(shipped, pkg), []);
 });
 
-test("it reads README.md and every docs/*.md", () => {
+test("it reads README.md and every page of docs/, in its folders too", () => {
   const paths = shipped.map((d) => d.path);
   assert.ok(paths.includes("README.md"));
   assert.ok(paths.includes("docs/installing.md"));
+  assert.ok(paths.includes("docs/theming/button.md"));
   assert.ok(
-    paths.every((p) => p === "README.md" || /^docs\/[^/]+\.md$/.test(p)),
+    paths.every((p) => p === "README.md" || /^docs\/.+\.md$/.test(p)),
   );
 });
 

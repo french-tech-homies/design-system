@@ -5,7 +5,7 @@
      npm run registry:check-install     # node's test runner
 
    Each test makes the command speak on a fixture install: a temp folder
-   holding every file the committed registry.json carries, at the place the
+   holding every file the built registry.json carries, at the place the
    CLI lands it (the kit under the ui alias, the skills under the project's
    root), with a `components.json` at the root. Then one thing is changed.
    ========================================================================== */
@@ -734,7 +734,7 @@ test("compare: an optional item is absent, held, behind or unrecorded by what is
   );
 });
 
-/* ---- the record, as committed ------------------------------------------ */
+/* ---- the record, as last built ------------------------------------------ */
 
 /** An optional item's own record: carried by its item, recorded nowhere. */
 const isItemRecord = (path) => OPTIONAL.some((item) => path === itemRecord(item));
@@ -839,12 +839,13 @@ test("the build here writes the record the check expects, for every file the reg
     Object.keys(written.kit).length + Object.keys(written.project).length,
     new Set(named.map((f) => f.target)).size,
   );
-  // And it is the committed one, byte for byte, with the committed index.
+  // And it is the one built here, byte for byte, with the index built here:
+  // every other test reads those two, and an older build would mislead them.
   for (const path of [RECORD, "registry.json", ...OPTIONAL.map(itemRecord)]) {
     assert.equal(
       readFileSync(join(copy, path), "utf8"),
       readFileSync(join(kit, path), "utf8"),
-      path,
+      `${path} is not what this tree builds: run 'npm run registry:build'`,
     );
   }
   // The optional items are the ones `ds` does not reach, derived; each has

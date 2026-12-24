@@ -16,10 +16,11 @@
    run of Pages, reads the pull requests merged since the newest `v*` tag on
    `main`. When some are not `internal`, it rebuilds the branch `release` from
    `main`: the bump their labels ask, `npm version <bump>
-   --no-git-tag-version`, `npm run registry:build`, and a numbered section of
-   CHANGELOG.md made of their titles, grouped as `.github/release.yml` groups
-   them, and of the notes for a project their bodies hold. The five places
-   decide-publish.mjs reads move in that one commit. Then it opens the pull
+   --no-git-tag-version`, and a numbered section of CHANGELOG.md made of
+   their titles, grouped as `.github/release.yml` groups them, and of the
+   notes for a project their bodies hold. The places decide-publish.mjs
+   reads move in that one commit, which holds nothing else: the registry is
+   built from it, by its checks and by the run that publishes. Then it opens the pull
    request "Release x.y.z", or edits the one open, with the section as its
    body. Its merge publishes (pages.yml), and pages.yml's `tag` job then
    tags the commit `vX.Y.Z` and makes the GitHub release with the section.
@@ -347,7 +348,7 @@ export function plan({ version, tags, prs, open, published = null }) {
 /** The release pull request's body: what its merge does, then the section. */
 export function prBody({ version, sectionText, unlabelled }) {
   return [
-    `Merging this releases **${version}**: the five places a release writes the version move in its one commit, so the push publishes the catalog and the registry (\`.github/workflows/pages.yml\`), and the commit is then tagged \`v${version}\` with its GitHub release.`,
+    `Merging this releases **${version}**: every place a release writes the version moves in its one commit, so the push publishes the catalog and the registry (\`.github/workflows/pages.yml\`), and the commit is then tagged \`v${version}\` with its GitHub release.`,
     "",
     `Not ready? Leave it open: \`${WORKFLOW}\` rebuilds the branch \`release\` from \`main\` on every push, and its checks run there (the commit status **Release checks**). Edits to this branch or to this description are overwritten.`,
     ...(unlabelled.length
@@ -425,7 +426,7 @@ function labelCheck() {
 }
 
 /** The oldest commit on `main`'s first-parent line that says `version` in
-    all five places, read back from the tip while a commit still says it in
+    every place, read back from the tip while a commit still says it in
     one: the commit whose push published it. */
 async function publishedCommit(version) {
   const { versions, whole } = await import("./decide-publish.mjs");
@@ -496,7 +497,6 @@ async function releasePr() {
   // The branch `release`: `main`, and the release's one commit on it.
   git("checkout", "-B", BRANCH, main);
   run("npm", ["version", decided.bump, "--no-git-tag-version"], { stdio: "inherit" });
-  run("npm", ["run", "registry:build"], { stdio: "inherit" });
   const changelog = readFileSync("CHANGELOG.md", "utf8");
   const sectionText = section({
     version: decided.version,
@@ -505,7 +505,7 @@ async function releasePr() {
     carried: unreleasedOf(changelog),
   });
   writeFileSync("CHANGELOG.md", insertSection(changelog, sectionText));
-  git("add", "--", "package.json", "package-lock.json", "registry.json", "RELEASE.json", "releases", "CHANGELOG.md");
+  git("add", "--", "package.json", "package-lock.json", "CHANGELOG.md");
   git(
     "-c", "user.name=github-actions[bot]",
     "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",

@@ -3,7 +3,7 @@
 
      npm run docs:check     # with scripts/check-doc-ranges.check.mjs
 
-   README.md and every docs/*.md are read. Two things are held to kitRange
+   README.md and every page of docs/, in its folders too, are read. Two things are held to kitRange
    (scripts/ranges.mjs), the range registry.json gives the same package:
 
    - every `name@range` written anywhere, as in the copy-the-folder install
@@ -30,11 +30,11 @@ const KIT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const readPackage = () =>
   JSON.parse(readFileSync(join(KIT, "package.json"), "utf8"));
 
-/** README.md and every docs/*.md, each `{ path, text }`. */
+/** README.md and every page under docs/, each `{ path, text }`. */
 export const readDocs = () =>
   [
     "README.md",
-    ...readdirSync(join(KIT, "docs"))
+    ...readdirSync(join(KIT, "docs"), { recursive: true })
       .filter((f) => f.endsWith(".md"))
       .sort()
       .map((f) => `docs/${f}`),

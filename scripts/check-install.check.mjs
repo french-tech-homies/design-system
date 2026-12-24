@@ -57,8 +57,8 @@ const withOutsidePackage = (check) => {
   }
 };
 
-const THEME_SKILL = "skills/ds-identity/SKILL.md";
-const UPDATE_SKILL = "skills/ds-update/SKILL.md";
+const THEME_SKILL = "built/skills/ds-identity/SKILL.md";
+const UPDATE_SKILL = "built/skills/ds-update/SKILL.md";
 
 test("the shipped registry and skills: the one install is whole", () => {
   assert.deepEqual(checkInstall(kit), []);
@@ -306,7 +306,7 @@ test("a skill file no item of the install lands is refused", () => {
     changed((k) => {
       const skill = item(k, "identity-skill");
       skill.files = skill.files.filter(
-        (f) => f.path !== "skills/ds-identity/design-md.md",
+        (f) => f.path !== "built/skills/ds-identity/design-md.md",
       );
     }),
     /skills\/ds-identity\/design-md\.md/,
@@ -363,27 +363,27 @@ test("a skill that names something of this repository is refused", () => {
     ],
   ]) {
     const k = changed((c) => {
-      c.texts["skills/ds-build/SKILL.md"] += `\n${text}\n`;
+      c.texts["built/skills/ds-build/SKILL.md"] += `\n${text}\n`;
     });
-    const line = k.texts["skills/ds-build/SKILL.md"].split("\n").length - 1;
+    const line = k.texts["built/skills/ds-build/SKILL.md"].split("\n").length - 1;
     refuses(
       k,
       new RegExp(
-        `skills/ds-build/SKILL\\.md:${line}: "${word}" is this repository's`,
+        `built/skills/ds-build/SKILL\\.md:${line}: "${word}" is this repository's`,
       ),
     );
   }
   // The script of a skill is read too, not only its prose.
   refuses(
     changed((k) => {
-      k.texts["skills/ds-spec/md3.mjs"] += "\n// french-tech-homies\n";
+      k.texts["built/skills/ds-spec/md3.mjs"] += "\n// french-tech-homies\n";
     }),
     /skills\/ds-spec\/md3\.mjs:\d+: "french-tech-homies"/,
   );
 });
 
 test("a skill whose frontmatter does not parse is refused", () => {
-  const BUILD_SKILL = "skills/ds-build/SKILL.md";
+  const BUILD_SKILL = "built/skills/ds-build/SKILL.md";
   const rewritten = (rewrite) =>
     changed((k) => {
       const before = k.texts[BUILD_SKILL];
@@ -419,7 +419,7 @@ test("the update command is written one way, in the README, the docs and every s
   // As shipped: the README and the two skills that speak of an update say it.
   assert.ok(kit.readme.includes(UPDATE));
   assert.ok(kit.texts[UPDATE_SKILL].includes(UPDATE));
-  assert.ok(kit.texts["skills/ds-build/SKILL.md"].includes(UPDATE));
+  assert.ok(kit.texts["built/skills/ds-build/SKILL.md"].includes(UPDATE));
   const saying = (text) =>
     changed((k) => {
       k.texts[THEME_SKILL] += `\nThen run \`${text}\`.\n`;
@@ -456,13 +456,21 @@ test("the update command is written one way, in the README, the docs and every s
     }),
     /docs\/updating\.md:\d+: writes the update command as/,
   );
+  // One in a folder of docs/ too: a component's theming page.
+  assert.ok(Object.keys(kit.docs).includes("docs/theming/button.md"), "the kit reads docs/theming/");
+  refuses(
+    changed((k) => {
+      k.docs["docs/theming/button.md"] += "\n`npx shadcn@latest add @ds/ds --overwrite`\n";
+    }),
+    /docs\/theming\/button\.md:\d+: writes the update command as/,
+  );
 });
 
 test("the update's preview is written the update's way, and its diff names a file", () => {
   const DRY = "npx shadcn add @ds/ds --dry-run";
   const DIFF = "npx shadcn add @ds/ds --diff <path>";
   // As shipped: the README and the two skills that speak of an update say both.
-  for (const text of [kit.readme, kit.texts[UPDATE_SKILL], kit.texts["skills/ds-build/SKILL.md"]]) {
+  for (const text of [kit.readme, kit.texts[UPDATE_SKILL], kit.texts["built/skills/ds-build/SKILL.md"]]) {
     assert.ok(text.includes(DRY));
     assert.ok(text.includes(DIFF));
   }
@@ -519,7 +527,7 @@ test("the update's preview is written the update's way, and its diff names a fil
 
 test("a skill's description opens with when to load it, within what a listing keeps", () => {
   for (const folder of OWN_SKILLS) {
-    assert.match(kit.texts[`skills/${folder}/SKILL.md`], /^---\nname: \S+\ndescription: "Use when /, folder);
+    assert.match(kit.texts[`built/skills/${folder}/SKILL.md`], /^---\nname: \S+\ndescription: "Use when /, folder);
   }
   const described = (description) =>
     changed((k) => {
@@ -539,7 +547,7 @@ test("a skill's description opens with when to load it, within what a listing ke
 
 /* ---- Adobe's React Aria skill: named, not shipped ---------------------- */
 
-const BUILD_SKILL = "skills/ds-build/SKILL.md";
+const BUILD_SKILL = "built/skills/ds-build/SKILL.md";
 const ARIA_SKILL = "npx skills add https://react-aria.adobe.com";
 
 test("the shipped kit names Adobe's skill in ds-build and once in the README and docs/", () => {
@@ -571,7 +579,7 @@ test("`npx skills` is a command a skill may name only because COMMANDS lists it"
 
 test("the kit's own skills are the four it names, and the folder holds no other", () => {
   assert.deepEqual(
-    [...new Set(kit.skillFiles.map((p) => p.split("/")[1]))].sort(),
+    [...new Set(kit.skillFiles.map((p) => p.split("/")[2]))].sort(),
     [...OWN_SKILLS].sort(),
   );
 });
@@ -584,9 +592,9 @@ test("an item that carries a skill that is not the kit's is refused", () => {
   // list of the kit's own skills refuses it.
   const copied = (files) =>
     changed((k) => {
-      k.skillFiles = [...k.skillFiles, ...files.map((f) => `skills/react-aria/${f}`)].sort();
+      k.skillFiles = [...k.skillFiles, ...files.map((f) => `built/skills/react-aria/${f}`)].sort();
       for (const f of files) {
-        k.texts[`skills/react-aria/${f}`] =
+        k.texts[`built/skills/react-aria/${f}`] =
           f === "SKILL.md"
             ? "---\nname: react-aria\ndescription: Build accessible components.\n---\n"
             : "# Button\n";
@@ -595,7 +603,7 @@ test("an item that carries a skill that is not the kit's is refused", () => {
         name: "aria-skill",
         type: "registry:file",
         files: files.map((f) => ({
-          path: `skills/react-aria/${f}`,
+          path: `built/skills/react-aria/${f}`,
           type: "registry:file",
           target: `~/.claude/skills/react-aria/${f}`,
         })),
@@ -609,14 +617,14 @@ test("an item that carries a skill that is not the kit's is refused", () => {
     for (const p of problems) {
       assert.match(p, /"react-aria" that is not one of the kit's own|skills\/react-aria\/ is not one of the kit's own skills/, p);
     }
-    assert.ok(problems.some((p) => /^item "aria-skill" carries skills\/react-aria\//.test(p)));
+    assert.ok(problems.some((p) => /^item "aria-skill" carries built\/skills\/react-aria\//.test(p)));
     assert.ok(problems.some((p) => /^skills\/react-aria\/ is not one of the kit's own skills \(ds-identity, ds-build, ds-spec, ds-update\)/.test(p)));
   }
   // On disk and carried by nothing: refused by the list (and by rule 2).
   refuses(
     changed((k) => {
-      k.skillFiles = [...k.skillFiles, "skills/react-aria/SKILL.md"];
-      k.texts["skills/react-aria/SKILL.md"] = "---\nname: react-aria\ndescription: x\n---\n";
+      k.skillFiles = [...k.skillFiles, "built/skills/react-aria/SKILL.md"];
+      k.texts["built/skills/react-aria/SKILL.md"] = "---\nname: react-aria\ndescription: x\n---\n";
     }),
     /^skills\/react-aria\/ is not one of the kit's own skills/,
   );
@@ -634,15 +642,15 @@ test("an item that carries a skill that is not the kit's is refused", () => {
   // From a skill folder that is not the kit's, landed in the kit's folder.
   refuses(
     changed((k) => {
-      k.skillFiles = [...k.skillFiles, "skills/react-aria/references/Button.md"];
-      k.texts["skills/react-aria/references/Button.md"] = "# Button\n";
+      k.skillFiles = [...k.skillFiles, "built/skills/react-aria/references/Button.md"];
+      k.texts["built/skills/react-aria/references/Button.md"] = "# Button\n";
       item(k, "ds").files.push({
-        path: "skills/react-aria/references/Button.md",
+        path: "built/skills/react-aria/references/Button.md",
         type: "registry:file",
         target: "@ui/ds/aria/Button.md",
       });
     }),
-    /item "ds" carries skills\/react-aria\/references\/Button\.md/,
+    /item "ds" carries built\/skills\/react-aria\/references\/Button\.md/,
   );
 });
 
