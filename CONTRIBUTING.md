@@ -53,11 +53,12 @@ one commit:
 
 ```bash
 npm version <bump> --no-git-tag-version   # the largest bump their labels ask
-npm run registry:build                    # every item's meta.version, and RELEASE.json
 # and a numbered section of CHANGELOG.md, made of their titles and notes
 ```
 
-so the five places a release writes the version move together. Then it
+so the three places a release writes the version move together, and the
+commit holds nothing else: the registry is built from it, never committed.
+Then it
 opens the pull request "Release x.y.z", or updates the one open, with that
 section as its body. The branch `release` is the workflow's own and is
 force-pushed; `main` never is. With only `internal` pull requests since the
@@ -115,15 +116,15 @@ what `main` gathered since the last release under that release's number.
   `.github/workflows/checks.yml`: the cheap checks, the Storybook build and
   the story tests.
 - **A push to `main` publishes only when it is a release**: the version
-  moved, in that one push, in all five places a release writes it:
-  `package.json`, `package-lock.json`, every item's `meta.version` in
-  `registry.json`, `RELEASE.json`, and the newest numbered heading of
-  `CHANGELOG.md`. The tree must say one version in all five, and the commit
-  before the push must say it in none. `.github/workflows/pages.yml` then
+  moved, in that one push, in all three places a release writes it:
+  `package.json`, `package-lock.json` and the newest numbered heading of
+  `CHANGELOG.md`. The tree must say one version in all three, and the commit
+  before the push must say it in none. The registry takes its version from
+  `package.json` as it is built. `.github/workflows/pages.yml` then
   deploys the site the checks built on that commit.
 - **Any other merge publishes nothing** and the previous site stays. Its run
   is green, with `publish` skipped.
-- **A version that moved in some of the five places only is refused**: the
+- **A version that moved in some of the three places only is refused**: the
   run is red, on the pull request already. A release completed over two
   pushes is not published by the second: it is published by hand, below.
 
@@ -136,9 +137,11 @@ and publishes nothing.
 **The manual trigger** (`gh workflow run pages.yml`, or "Run workflow" on the
 Actions page) is for publishing the last release again: after a deployment
 that failed, after Pages was set up, or for a release that was completed over
-two pushes. It follows the same rule. On `main`, while `registry.json` and
-`RELEASE.json` are still what the release's commit holds, it publishes them,
-with the catalog as `main` has it. Once `main` has moved past the release it
+two pushes. It follows the same rule. git holds neither `registry.json` nor
+`RELEASE.json`, so the decision builds both at the tip of `main` and at the
+release's commit, each with that commit's own `scripts/build-registry.mjs`,
+and compares them. While they are the same it publishes them, with the
+catalog as `main` has it. Once `main` has moved past the release it
 publishes nothing, and says which release that was: what `main` holds since
 is published by the next release. It publishes nothing from another branch.
 
@@ -147,9 +150,9 @@ fixed by a push.** When the run of a release's commit on `main` goes red,
 the release is merged but not published, and the site stays as the release
 before left it. Once a fix that touches a kit file is pushed after it, no
 path publishes that release any more: the push finds the version already in
-all five places, so it is no release, and a hand start finds `RELEASE.json`,
-which holds every kit file's hash, changed since the release's commit, so
-`main` has moved past it. Only a re-run of the release commit's own run (on
+all three places, so it is no release, and a hand start finds that
+`RELEASE.json`, which holds every kit file's hash, no longer builds as it did
+at the release's commit, so `main` has moved past it. Only a re-run of the release commit's own run (on
 the Actions page, "Re-run all jobs", or `gh run rerun <run id>`) still
 publishes it, which serves where the red came from outside the commit: a
 flaky step, a deployment that failed, Pages not yet set up. Where the commit

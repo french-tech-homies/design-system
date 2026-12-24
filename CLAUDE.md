@@ -54,10 +54,14 @@ are its own is listed once: `README.md`, "The kit's own".
   (`.storybook/screenshot.setup.ts`). A
   behaviour test and `MD3/Your theme` have none (`scripts/pictured.mjs`).
 - `skills/`: what a project's agent reads (`ds-identity`, `ds-build`,
-  `ds-spec`).
-- `scripts/`: the registry build and its five rule checks, the publish
+  `ds-spec`, `ds-update`). A line on one component is in
+  `skills/<skill>/parts/<component>.md`, named as its registry item, and the
+  skill's page marks where it goes (`scripts/skill-pages.mjs` says how).
+- `scripts/`: the registry build, the assembler of the skills' pages
+  (`skill-pages.mjs`) and the rule checks, the test that two component
+  branches merge (`merge.check.mjs`) among them, the publish
   decision (`decide-publish.mjs`) and the release from labels
-  (`release.mjs`) among them, the doc-comment check
+  (`release.mjs`), the doc-comment check
   (`check-docs.mjs`), the check of the ranges the docs write
   (`check-doc-ranges.mjs`), the check of the CHANGELOG's commands
   (`changelog.check.mjs`), and a worktree's own Storybook
@@ -66,10 +70,13 @@ are its own is listed once: `README.md`, "The kit's own".
   it changed since it installed them.
 - `spec-version.json`: the m3.material.io version each component was last
   audited against, read by `npm run md3 -- check`.
-- `registry.json` and `RELEASE.json`: the generated registry index and
-  release record, committed. `releases/<item>.json`: the generated record
-  each item outside the one install carries (the adapters, the preset),
-  committed. `r/`, the built items, is not committed.
+- What `npm run registry:build` writes is never committed, and git ignores
+  it: `registry.json`, the index; `RELEASE.json`, the release record;
+  `releases/<item>.json`, the record each item outside the one install
+  carries (the adapters, the preset); `built/skills/`, the skills as a
+  project receives them, their parts put into their pages; and `r/`, the
+  built items. A fresh checkout has none of them: build before you run a
+  check that reads them.
 - `.claude/settings.json`: the commands an agent may run here without being
   asked.
 - `.mcp.json`: the browser a session works the catalog with: Playwright's
@@ -83,8 +90,9 @@ are its own is listed once: `README.md`, "The kit's own".
   Adobe's, with its record in `skills-lock.json`.
 - `README.md`: the front page, and the list of the kit's own components that
   `scripts/check-components.mjs` reads between its markers. `docs/`: one page
-  a topic, linked from the README's "Learn more". `CONTRIBUTING.md`:
-  releasing and publishing, for maintainers.
+  a topic, linked from the README's "Learn more", and `docs/theming/`, one
+  page a component: its recipe's key, parts, axes and defaults.
+  `CONTRIBUTING.md`: releasing and publishing, for maintainers.
 - `NOTICE` and `LICENSES/`: the credit for what is here and is not the
   kit's, and each such licence in full (`LICENSES/Apache-2.0.txt`).
 
@@ -109,9 +117,9 @@ npm run theme:generate          # DESIGN.md → tokens/theme.css, theme.v4.css, 
 npm run design:lint             # the format's linter on both DESIGN.md files
 npm run theme:check             # the derivation's rule checks
 npm run theme:resolve           # refresh tokens/resolved.json
-npm run registry:build          # registry.json and RELEASE.json, then the items into r/
+npm run registry:build          # registry.json, RELEASE.json, releases/, built/skills/, then the items into r/
 npm run registry:check-version  # every item carries package.json's version
-npm run registry:check-install  # the one install is whole
+npm run registry:check-install  # the one install is whole; two component branches merge
 npm run storybook:check         # serve and stop keep to their worktree; the browser server answers
 npm run docs:check              # every exported component carries its doc comment; the docs' ranges are the kit's; the CHANGELOG's commands do what they say (needs rg)
 npm run registry:publishes -- --event push --base <sha> --ref refs/heads/main  # would this push publish? Publishes nothing
@@ -141,7 +149,6 @@ npm run theme:check
 npm run theme:resolve
 git diff --exit-code -- tokens/resolved.json
 npm run registry:build
-git diff --exit-code -- registry.json RELEASE.json releases
 npm run registry:check-version
 npm run registry:check-install
 npm run storybook:check
@@ -150,8 +157,9 @@ npm run lint
 npm run typecheck
 ```
 
-The three `git diff --exit-code` lines are the stale checks: a generator
-that leaves a difference means its output was not committed.
+The two `git diff --exit-code` lines are the stale checks: a generator that
+leaves a difference means its output was not committed. The registry has none:
+its build is not committed, and the checks after it read what it just wrote.
 
 `npm run build-storybook` and `npm run test-storybook` are the heavy checks.
 `.github/workflows/checks.yml` runs both, after the cheap ones, on every pull
@@ -229,19 +237,25 @@ npm run storybook:stop       # says the port is free
 - **No change touches the version, nor writes a section of
   `CHANGELOG.md`.** A release is the pull request "Release x.y.z" that
   `.github/workflows/release-pr.yml` keeps open, its one commit written by
-  `scripts/release.mjs`: `npm version <bump> --no-git-tag-version`,
-  `npm run registry:build`, the CHANGELOG's section. Its merge is the
-  owner's.
+  `scripts/release.mjs`: `npm version <bump> --no-git-tag-version` and the
+  CHANGELOG's section. Its merge is the owner's.
 - **Generated files are never edited by hand**: `tokens/theme.css`,
-  `tokens/theme.v4.css`, `tokens/DESIGN.resolved.md`, `tokens/resolved.json`,
-  `registry.json`, `RELEASE.json` and `releases/*.json`. Edit the source (`DESIGN.md`, the kit's
-  files, `scripts/build-registry.mjs`), run the command, commit both. CI
-  refuses a stale one. One exception: `tokens/theme.v4.css` is also the
-  template the generator reads, and the generator sets the value of a
+  `tokens/theme.v4.css`, `tokens/DESIGN.resolved.md` and
+  `tokens/resolved.json`. Edit the source (`DESIGN.md`, `tokens/`), run the
+  command, commit both. CI refuses a stale one. What the registry build
+  writes is not edited either, nor committed: edit its source (the kit's
+  files, `skills/`, `scripts/build-registry.mjs`). One exception:
+  `tokens/theme.v4.css` is also the template the generator reads, and the generator sets the value of a
   declaration that exists and adds none. So a new declaration (a token, a
   mapping) is added to it by hand, at the value `DESIGN.md` gives; a value is
   never changed by hand, and `npm run theme:generate` must then leave the
   file as it is.
+- **What is said of one component goes in the component's own file**, so two
+  branches that change two components never meet: its skill lines in
+  `skills/<skill>/parts/<component>.md`, its theming entry in
+  `docs/theming/<component>.md`. What names several components is a rule, and
+  stays on the page. `docs/handoff-identity-seams.md` is frozen: nothing is
+  added to it.
 - **A skill's text is the kit's, read in any project.** It names kit files as
   `<kit>/…`, only files the install brings, and nothing of this repository.
   `npm run registry:check-install` holds all three.

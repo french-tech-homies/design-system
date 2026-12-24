@@ -734,7 +734,7 @@ test("compare: an optional item is absent, held, behind or unrecorded by what is
   );
 });
 
-/* ---- the record, as committed ------------------------------------------ */
+/* ---- the record, as last built ------------------------------------------ */
 
 /** An optional item's own record: carried by its item, recorded nowhere. */
 const isItemRecord = (path) => OPTIONAL.some((item) => path === itemRecord(item));

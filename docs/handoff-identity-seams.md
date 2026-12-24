@@ -1,5 +1,10 @@
 # Handoff: opening the kit to a project's identity
 
+**This page is frozen**: it is the record of how the components were opened,
+and no run adds to it. What a component's recipe holds is written in
+[`docs/theming/`](theming/), one page a component, and in the component's part
+of the skills (`skills/<skill>/parts/`).
+
 For the sessions that work on this kit, and for the sessions of a project that
 uses it (Nemia's board first). It says what the kit is for, the one pattern
 that opens a component, how `Button` was done as the worked example, and how
@@ -367,7 +372,7 @@ For each one, in this order:
    `recipes-provider.tsx` do for all (a wrong part or axis refused, a nested
    provider) is proved once, in `ButtonShape.stories.tsx` and
    `RecipesProvider.stories.tsx`.
-8. Run `npm run registry:build` and commit `RELEASE.json`; draw the new
+8. Run `npm run registry:build`, which writes nothing to commit; draw the new
    stories' baselines (`npm run screenshots:update -- <story file>`, or take
    them from the CI run's `screenshots` artifact where Docker cannot run).
 
