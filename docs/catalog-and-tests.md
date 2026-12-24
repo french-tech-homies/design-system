@@ -93,8 +93,11 @@ It runs one story file at a time, in one tab, since each tab costs memory.
 with the files cut into two shards, each on a machine of its own. What each
 count costs is measured in `vitest.config.ts`.
 
-Two things are not tested:
+Three things are not tested:
 
+- **React Aria.** Its keyboard, focus, selection and ARIA are trusted as they
+  are. A component wired wrongly to it could then ship with a dead keyboard:
+  that risk is accepted.
 - **The Editorial preset** (`tokens/preset-editorial.css`). It is an example of
   another identity, to look at from the toolbar's **Preset**.
 - **A project's own colours.** The kit proves that its own default is
@@ -102,9 +105,11 @@ Two things are not tested:
   the generator warns it of each pair under 4.5:1.
 
 Behaviour tests live in `stories/interactions/` (`MD3/Interactions/*`),
-apart from the visual catalog, and assert the **keyboard** path: Space
-toggles, arrows move, Enter commits, Escape closes and returns focus. The bar
-a new component has to clear is in `conventions.md`, "The quality bar".
+apart from the visual catalog. There is one only where the kit adds behaviour
+to React Aria's (a key it handles, a state it holds, a default it changes, a
+name or a text it gives, a focus or a state it draws), and it asserts the
+**keyboard** path. The bar a new component has to clear is in
+`conventions.md`, "The quality bar".
 
 One axe rule is switched off, on two stories, with the reason next to it: MD3's
 disabled content is `on-surface` at 38 % and never reaches 4.5:1 (WCAG 1.4.3

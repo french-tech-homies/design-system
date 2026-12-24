@@ -25,8 +25,8 @@ import { Switch } from "@french-tech-homies/design-system/components/Switch";
 import { arrived } from "./motion-reading";
 
 /**
- * Behaviour tests for the selection family. Keyboard first: Space toggles,
- * arrows move, Enter commits, Escape closes. See
+ * Behaviour tests for the selection family: what the kit adds to React
+ * Aria's, worked by the keyboard. See
  * `stories/interactions/Fields.stories.tsx` for why these live apart from the
  * component stories.
  */
@@ -37,34 +37,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-/** Space toggles a checkbox; the group reports every checked value. */
-export const CheckboxSpaceToggles: Story = {
-  render: () => (
-    <CheckboxGroup label="Allergens" defaultValue={["nuts"]}>
-      <Checkbox value="nuts">Nuts</Checkbox>
-      <Checkbox value="gluten">Gluten</Checkbox>
-      <Checkbox value="dairy">Dairy</Checkbox>
-    </CheckboxGroup>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nuts = canvas.getByRole("checkbox", { name: "Nuts" });
-    const gluten = canvas.getByRole("checkbox", { name: "Gluten" });
-
-    await expect(nuts).toBeChecked();
-    await expect(gluten).not.toBeChecked();
-
-    await userEvent.tab();
-    await expect(nuts).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(nuts).not.toBeChecked();
-
-    await userEvent.tab();
-    await userEvent.keyboard(" ");
-    await expect(gluten).toBeChecked();
-  },
-};
 
 /**
  * A settings row: the label and its supporting line first, the switch at
@@ -100,49 +72,6 @@ export const SwitchAsASettingsRow: Story = {
     sw.focus();
     await userEvent.keyboard(" ");
     await expect(sw).not.toBeChecked();
-  },
-};
-
-/** Space toggles a switch, and the accessible state follows. */
-export const SwitchSpaceToggles: Story = {
-  render: () => <Switch defaultSelected>Accepting orders</Switch>,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("switch", { name: /accepting orders/i });
-
-    await expect(toggle).toBeChecked();
-    await userEvent.tab();
-    await expect(toggle).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(toggle).not.toBeChecked();
-  },
-};
-
-/** A radio group is one tab stop; arrows move the selection inside it. */
-export const RadioArrowsMoveSelection: Story = {
-  render: () => (
-    <RadioGroup label="Service" defaultValue="table">
-      <Radio value="table">Table service</Radio>
-      <Radio value="counter">Counter</Radio>
-      <Radio value="takeaway">Takeaway</Radio>
-    </RadioGroup>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const table = canvas.getByRole("radio", { name: /table service/i });
-    const counter = canvas.getByRole("radio", { name: /counter/i });
-
-    await expect(table).toBeChecked();
-    await userEvent.tab();
-    await expect(table).toHaveFocus();
-
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(counter).toBeChecked();
-    await expect(table).not.toBeChecked();
-
-    // Still a single tab stop: Tab leaves the whole group.
-    await userEvent.tab();
-    await expect(counter).not.toHaveFocus();
   },
 };
 
@@ -287,32 +216,6 @@ export const SelectKeyboardOpenAndPick: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => expect(trigger).toHaveFocus());
     await expect(trigger).toHaveTextContent("1 week");
-  },
-};
-
-/** Escape closes the listbox without committing, and focus comes back. */
-export const SelectEscapeCloses: Story = {
-  render: () => (
-    <Select label="Link expires in" items={expiry} className="w-72">
-      {(item: (typeof expiry)[number]) => (
-        <SelectItem id={item.id} label={item.name} />
-      )}
-    </Select>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: /link expires in/i });
-
-    await userEvent.tab();
-    await userEvent.keyboard("{Enter}");
-    await screen.findByRole("listbox");
-
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
-    // Focus is restored after the overlay's exit transition, not synchronously.
-    await waitFor(() => expect(trigger).toHaveFocus());
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(trigger).not.toHaveTextContent(/1 day|1 week|1 month/);
   },
 };
 
@@ -536,41 +439,5 @@ export const InputChipWithTwoActionsFromKeyboard: Story = {
       expect(canvas.queryByRole("button", { name: "Grace" })).toBeNull(),
     );
     await expect(canvas.getAllByRole("button")).toHaveLength(2);
-  },
-};
-
-const days = ["Mon", "Tue", "Wed"];
-
-/** A filter-chip set is one tab stop; arrows move, Space toggles. */
-export const ChipGroupArrowsAndSpace: Story = {
-  render: () => (
-    <ChipGroup
-      label="Days"
-      selectionMode="multiple"
-      defaultSelectedKeys={["Mon"]}
-      className="w-80"
-    >
-      {days.map((day) => (
-        <Chip key={day} id={day} variant="filter">
-          {day}
-        </Chip>
-      ))}
-    </ChipGroup>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const mon = canvas.getByRole("button", { name: "Mon" });
-    const tue = canvas.getByRole("button", { name: "Tue" });
-
-    await expect(mon).toHaveAttribute("aria-pressed", "true");
-    await expect(tue).toHaveAttribute("aria-pressed", "false");
-
-    await userEvent.tab();
-    await expect(mon).toHaveFocus();
-
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(tue).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(tue).toHaveAttribute("aria-pressed", "true");
   },
 };
