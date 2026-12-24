@@ -41,10 +41,9 @@ import {
 import { arrived, departed } from "./motion-reading";
 
 /**
- * Behaviour tests for everything that opens over the page. What matters here
- * is the contract every overlay owes a keyboard user: Escape closes it, focus
- * goes in and comes back, and nothing that is visually gone stays reachable
- * by Tab. See `stories/interactions/Fields.stories.tsx` for why these live
+ * Behaviour tests for everything that opens over the page: what the kit adds
+ * to React Aria's overlays, such as a dialog that holds while its request
+ * runs, or a collapsed sheet that Tab passes over. See `stories/interactions/Fields.stories.tsx` for why these live
  * apart from the component stories.
  */
 const meta = {
@@ -73,29 +72,6 @@ function DialogHarness() {
     </>
   );
 }
-
-/** A modal dialog takes focus, traps it, closes on Escape, and gives it back. */
-export const ModalDialogEscapeReturnsFocus: Story = {
-  render: () => <DialogHarness />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: /delete table/i });
-
-    await userEvent.tab();
-    await expect(trigger).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-
-    const dialog = await arrived(screen.findByRole("dialog"));
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveTextContent("Delete this table?");
-    // Focus moved into the dialog.
-    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
-
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    await waitFor(() => expect(trigger).toHaveFocus());
-  },
-};
 
 /** The dialog's own actions close it, and the trigger gets focus back. */
 export const ModalDialogActionCloses: Story = {
@@ -520,7 +496,8 @@ export const MenuKeyboardNavigation: Story = {
   },
 };
 
-/** A letter typed in an open menu goes to the item that starts with it. */
+/** A letter typed in an open menu goes to the item that starts with it: the
+    kit gives React Aria each item's label as its text. */
 export const MenuTypeAheadGoesToAnItem: Story = {
   render: () => (
     <Menu
@@ -543,98 +520,9 @@ export const MenuTypeAheadGoesToAnItem: Story = {
   },
 };
 
-/** A disabled item is announced as one and the arrow keys pass it; a
-    divider is a separator, not an item. */
-export const MenuSkipsDisabledAndDividers: Story = {
-  render: () => (
-    <Menu
-      triggerButton={<Button variant="outlined">Open menu</Button>}
-      items={[
-        { id: "edit", label: "Edit" },
-        { id: "share", label: "Share", isDisabled: true },
-        { id: "divider", type: "divider" },
-        { id: "delete", label: "Delete" },
-      ]}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await userEvent.keyboard("{Enter}");
-
-    const menu = await screen.findByRole("menu");
-    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
-    await expect(within(menu).getAllByRole("separator")).toHaveLength(1);
-    await expect(
-      within(menu).getByRole("menuitem", { name: "Share" }),
-    ).toHaveAttribute("aria-disabled", "true");
-
-    await waitFor(() =>
-      expect(within(menu).getByRole("menuitem", { name: "Edit" })).toHaveFocus(),
-    );
-    await userEvent.keyboard("{ArrowDown}");
-    await waitFor(() =>
-      expect(
-        within(menu).getByRole("menuitem", { name: "Delete" }),
-      ).toHaveFocus(),
-    );
-
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: /open menu/i })).toHaveFocus(),
-    );
-  },
-};
-
-/** With `selectionMode="single"` the items are radio items: one is checked,
-    and choosing another moves the check and reports the new key. */
-export const MenuSingleSelection: Story = {
-  render: function Render() {
-    const [size, setSize] = useState("25");
-    return (
-      <Menu
-        triggerButton={<Button variant="text">{size} per page</Button>}
-        selectionMode="single"
-        disallowEmptySelection
-        selectedKeys={[size]}
-        onSelectionChange={(keys) => {
-          if (keys !== "all" && keys.size > 0) setSize(String([...keys][0]));
-        }}
-        items={[
-          { id: "10", label: "10 per page" },
-          { id: "25", label: "25 per page" },
-          { id: "50", label: "50 per page" },
-        ]}
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await userEvent.keyboard("{Enter}");
-
-    const menu = await screen.findByRole("menu");
-    const radios = within(menu).getAllByRole("menuitemradio");
-    await expect(radios).toHaveLength(3);
-    await expect(radios[1]).toHaveAttribute("aria-checked", "true");
-    await expect(radios[0]).toHaveAttribute("aria-checked", "false");
-
-    // Focus opens on the selected item; one step down, then Enter chooses.
-    await waitFor(() => expect(radios[1]).toHaveFocus());
-    await userEvent.keyboard("{ArrowDown}");
-    await userEvent.keyboard("{Enter}");
-
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-    await expect(
-      canvas.getByRole("button", { name: "50 per page" }),
-    ).toBeVisible();
-  },
-};
-
 /** With `selectionMode="multiple"` the items are checkbox items, Space and
-    Enter each toggle one without closing, and an uncontrolled selection is
-    still there when the menu is opened again. */
+    Enter each toggle one without closing, and an uncontrolled selection,
+    which the kit holds, is still there when the menu is opened again. */
 export const MenuMultipleSelectionSurvivesClosing: Story = {
   render: () => (
     <Menu
@@ -1362,8 +1250,8 @@ export const BottomSheetStandardIsNotModal: Story = {
 
 /* ---- Popover ----------------------------------------------------------- */
 
-/** Enter opens it and the focus moves in; it is a dialog with a name, not a
-    modal one; a button given `close` closes it; Escape closes it; and each
+/** Enter opens it and the focus moves in; it is a dialog with the name the kit
+    hands it, not its trigger's, and not a modal one; a button given `close` closes it; Escape closes it; and each
     time the focus goes back to the trigger. */
 export const PopoverOpensKeepsFocusAndReturnsIt: Story = {
   render: () => (

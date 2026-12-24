@@ -5,7 +5,6 @@ import {
   Bold,
   History,
   Home,
-  Italic,
   ShoppingBasket,
   Trash2,
   Utensils,
@@ -194,20 +193,6 @@ export const TabsArrowKeysMoveSelection: Story = {
   },
 };
 
-/** Each panel is labelled by its tab and pointed at by it, so a reader lands
-    on named content rather than an anonymous region. */
-export const TabsWirePanelToTab: Story = {
-  render: () => <Ranges />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const today = canvas.getByRole("tab", { name: "Today" });
-    const panel = canvas.getByRole("tabpanel");
-
-    await expect(today).toHaveAttribute("aria-controls", panel.id);
-    await expect(panel).toHaveAttribute("aria-labelledby", today.id);
-  },
-};
-
 const shell = [
   { id: "live", label: "Orders", icon: Home },
   { id: "menus", label: "Menus", icon: Utensils },
@@ -358,41 +343,6 @@ export const TopAppBarTitleIsAHeading: Story = {
     await expect(canvas.getByRole("banner")).toBeVisible();
     // The subtitle is not a second heading competing with it.
     await expect(canvas.getAllByRole("heading")).toHaveLength(1);
-  },
-};
-
-/** A disabled tab is skipped by the arrows and cannot become selected. */
-export const TabsSkipDisabled: Story = {
-  render: () => <Ranges disabledKeys={["week"]} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const today = canvas.getByRole("tab", { name: "Today" });
-    const week = canvas.getByRole("tab", { name: "This week" });
-    const month = canvas.getByRole("tab", { name: "This month" });
-
-    await expect(week).toHaveAttribute("aria-disabled", "true");
-
-    await userEvent.tab();
-    await expect(today).toHaveFocus();
-
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(month).toHaveAttribute("aria-selected", "true");
-    await expect(week).toHaveAttribute("aria-selected", "false");
-    await departed();
-  },
-  parameters: {
-    a11y: {
-      config: {
-        rules: [
-          {
-            // MD3's disabled content is `on-surface` at 38 %, which never
-            // reaches 4.5:1. WCAG 1.4.3 exempts inactive components.
-            id: "color-contrast",
-            enabled: false,
-          },
-        ],
-      },
-    },
   },
 };
 
@@ -712,29 +662,6 @@ export const ToolbarArrowKeysMoveBetweenControls: Story = {
   },
 };
 
-/** Vertical: Up and Down move, and the toolbar says its orientation. */
-export const ToolbarVerticalUsesUpAndDown: Story = {
-  render: () => (
-    <Toolbar variant="floating" orientation="vertical" aria-label="Format">
-      <IconButton isToggle variant="standard" icon={Bold} aria-label="Bold" />
-      <IconButton isToggle variant="standard" icon={Italic} aria-label="Italic" />
-    </Toolbar>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("toolbar")).toHaveAttribute(
-      "aria-orientation",
-      "vertical",
-    );
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Bold" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(canvas.getByRole("button", { name: "Italic" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowUp}");
-    await expect(canvas.getByRole("button", { name: "Bold" })).toHaveFocus();
-  },
-};
-
 /* ---- Search ------------------------------------------------------------ */
 
 const onSearchSubmit = fn();
@@ -928,39 +855,6 @@ export const TopAppBarSearchKeepsTheHeading: Story = {
     await expect(
       canvas.getByRole("searchbox", { name: "Search the garden shop" }),
     ).toBeVisible();
-  },
-};
-
-/* ---- Link -------------------------------------------------------------- */
-
-const linkPressed = fn();
-
-/** A link is reached by Tab and pressed with Enter; a disabled one is
-    passed, and says so. */
-export const LinkIsReachedAndPressedByKeyboard: Story = {
-  render: () => (
-    <p className="text-body-medium font-body-medium text-on-surface">
-      <Link onPress={linkPressed}>Resend the code</Link> or{" "}
-      <Link isDisabled>use another method</Link>, then{" "}
-      <Link href="#help">read the help</Link>.
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const resend = canvas.getByRole("link", { name: "Resend the code" });
-    const other = canvas.getByRole("link", { name: "use another method" });
-    const help = canvas.getByRole("link", { name: "read the help" });
-
-    linkPressed.mockClear();
-    await userEvent.tab();
-    await expect(resend).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(linkPressed).toHaveBeenCalledTimes(1));
-
-    await expect(other).toHaveAttribute("aria-disabled", "true");
-    await userEvent.tab();
-    await expect(help).toHaveFocus();
-    await expect(help).toHaveAttribute("href", "#help");
   },
 };
 

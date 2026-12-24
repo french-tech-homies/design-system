@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import React, { useMemo, useState } from "react";
-import type { SortDescriptor } from "react-aria-components";
+import React from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import Button from "@french-tech-homies/design-system/components/Button";
@@ -44,64 +43,6 @@ const users = [
   { id: 2, name: "Sami Ben", email: "sami@example.com", role: "Admin" },
   { id: 3, name: "Nour Haddad", email: "nour@example.com", role: "Staff" },
 ];
-
-function SortableTable() {
-  const [sort, setSort] = useState<SortDescriptor>({
-    column: "name",
-    direction: "ascending",
-  });
-  const sorted = useMemo(() => {
-    const rows = [...users].sort((a, b) =>
-      String(a[sort.column as keyof typeof a]).localeCompare(
-        String(b[sort.column as keyof typeof b]),
-      ),
-    );
-    return sort.direction === "descending" ? rows.reverse() : rows;
-  }, [sort]);
-
-  return (
-    <Card variant="outlined" className="w-[640px]">
-      <Table aria-label="Users" sortDescriptor={sort} onSortChange={setSort}>
-        <TableHeader>
-          <Column id="name" isRowHeader allowsSorting>
-            Name
-          </Column>
-          <Column id="role" allowsSorting>
-            Role
-          </Column>
-        </TableHeader>
-        <TableBody items={sorted}>
-          {(user) => (
-            <Row id={user.id}>
-              <Cell>{user.name}</Cell>
-              <Cell>{user.role}</Cell>
-            </Row>
-          )}
-        </TableBody>
-      </Table>
-    </Card>
-  );
-}
-
-/** Activating a sortable column header reverses the order and flips aria-sort. */
-export const TableSortByHeader: Story = {
-  render: () => <SortableTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nameHeader = canvas.getByRole("columnheader", { name: /name/i });
-
-    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
-    let rows = canvas.getAllByRole("row").slice(1); // drop the header row
-    await expect(rows[0]).toHaveTextContent("Nour Haddad");
-
-    await userEvent.click(nameHeader);
-    await waitFor(() =>
-      expect(nameHeader).toHaveAttribute("aria-sort", "descending"),
-    );
-    rows = canvas.getAllByRole("row").slice(1);
-    await expect(rows[0]).toHaveTextContent("Yann Renaudin");
-  },
-};
 
 /** Multi-select adds a checkbox column; the header checkbox selects every row. */
 export const TableSelection: Story = {
