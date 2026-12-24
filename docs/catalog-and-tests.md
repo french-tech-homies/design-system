@@ -89,9 +89,9 @@ defaults (the `Project identity` stories). CI runs the same command; a regressio
 fails the build.
 
 It runs one story file at a time, in one tab, since each tab costs memory.
-`MD3_STORY_TABS=2 npm run test-storybook` runs two side by side; the CI, which
-has its machine to itself, asks for more. What each count costs is measured in
-`vitest.config.ts`.
+`MD3_STORY_TABS=2 npm run test-storybook` runs two side by side; the CI does,
+with the files cut into two shards, each on a machine of its own. What each
+count costs is measured in `vitest.config.ts`.
 
 Two things are not tested:
 
@@ -213,7 +213,8 @@ still cannot be drawn the same way twice is left out with the tag
 `no-screenshot` and its reason in `parameters.screenshot.reason`.
 
 When a comparison fails, CI keeps the expected, actual and diff images in the
-run's `screenshots` artifact and lists the stories in its summary. Without
+run's `screenshots-1` or `screenshots-2` artifact, by the shard that drew them,
+and lists the stories in its summary. Without
 Docker, a picture there that was changed on purpose becomes the baseline as it
 is: `<name>-actual.png` (or `-reference.png`, for a new story) renamed to
 `screenshots/material/<name>.png`. CI also fails on a picture no

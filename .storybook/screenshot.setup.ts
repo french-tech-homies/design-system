@@ -22,6 +22,13 @@
  * is held still too: see `PINNED_NOW` below. A story that still cannot be
  * drawn the same way twice is left out by the `no-screenshot` tag, with its
  * reason in `parameters.screenshot.reason`.
+ *
+ * A story whose `play` clicks a menu open says `screenshot.placeAgain`. React
+ * Aria places the menu once, against its button as it is in that frame, and
+ * the button dips to 97% under the press: on a busy machine the frame comes
+ * late, the button is measured short, and the menu is drawn a pixel higher.
+ * Under reduced motion there is no dip, and a resize has React Aria place the
+ * menu again, against the button at rest.
  */
 import { afterEach, beforeAll, expect, inject, vi } from "vitest";
 import { commands, page } from "vitest/browser";
@@ -45,7 +52,7 @@ declare module "vitest/browser" {
 type StoryInContext = {
   id: string;
   tags: string[];
-  parameters: { screenshot?: { reason?: string } };
+  parameters: { screenshot?: { reason?: string; placeAgain?: boolean } };
   play?: unknown;
 };
 
@@ -105,6 +112,10 @@ afterEach(async (context) => {
     html.classList.add(PICTURED_THEME);
     await document.fonts.ready;
     await nextFrame();
+    if (story.parameters.screenshot?.placeAgain) {
+      window.dispatchEvent(new Event("resize"));
+      await nextFrame();
+    }
     await expect
       .element(page.elementLocator(document.body))
       .toMatchScreenshot(`${story.id.replaceAll("--", "__")}/${PICTURED_THEME}`, {

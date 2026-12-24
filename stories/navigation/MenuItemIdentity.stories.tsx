@@ -36,6 +36,8 @@ const recipes = {
 };
 
 export const InAMenu: Story = {
+  // The menu is clicked open: see .storybook/screenshot.setup.ts.
+  parameters: { screenshot: { placeAgain: true } },
   render: () => (
     <RecipesProvider recipes={recipes}>
       <Menu

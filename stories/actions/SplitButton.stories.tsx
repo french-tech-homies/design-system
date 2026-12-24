@@ -68,6 +68,8 @@ export const Sizes: Story = {
 /** Open: the trailing button's inner corner is round and its icon turned
  *  over, the menu 4 pixels below. */
 export const Open: Story = {
+  // The menu is clicked open: see .storybook/screenshot.setup.ts.
+  parameters: { screenshot: { placeAgain: true } },
   args: { menuLabel: "More watch options", items },
   render: (args) => (
     <div className="h-64">
