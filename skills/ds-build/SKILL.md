@@ -319,8 +319,12 @@ opacity follows the state.
 
 - **A short form or a question, asked where its button stands**, is a
   `GrowSurface` in a `GrowTrigger`, beside a `Button` of any variant, a FAB or an
-  extended FAB. The button grows into it; the page behind has no scrim and stays
-  in use. Which of the four to take:
+  extended FAB. The button grows into it; the page behind has no scrim: it
+  can be read, scrolled and pressed. It cannot be typed in, nor its text stay
+  selected, while the surface is open, since the focus comes back to the
+  surface: beside a search field that must keep working, take a standard
+  `SideSheet`. One is open at a time: opening another folds it, unless that
+  other was opened from inside it. Which of the four to take:
   - `GrowSurface`: one or two fields, or a short confirmation of what can be
     undone or done again. Not closed by a press outside.
   - `ModalDialog`: a decision that cannot be taken back, or that must stop the

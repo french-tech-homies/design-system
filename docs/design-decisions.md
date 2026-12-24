@@ -89,7 +89,9 @@
   one.
 - **A press outside does not fold a `GrowSurface` back**, where it closes a
   `Popover`. The page stays in use while it is open, so such a press is meant
-  for the page, and what was typed in a form is not lost to it. For its first
+  for the page, and what was typed in a form is not lost to it. Another
+  `GrowSurface` opened does fold it: each keeps the focus inside, so of two only
+  the last could be typed in. For its first
   half second the surface takes no pointer: a button that grows into its own
   confirmation may put the confirming button under the pointer, and a double
   click would press both.

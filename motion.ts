@@ -299,6 +299,40 @@ export function MorphLayer({
 
 /* ---- the growth in place ----------------------------------------------- */
 
+/** The box of the words `el` shows, or null where it shows none. */
+function wordsOf(el: Element) {
+  // From its first word to its last: a range over the element would take the
+  // boxes in it too, a state layer's among them.
+  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let isFound = false;
+  while (texts.nextNode()) {
+    const text = texts.currentNode as Text;
+    if (!text.data.trim()) continue;
+    if (!isFound) range.setStart(text, 0);
+    range.setEnd(text, text.length);
+    isFound = true;
+  }
+  return isFound ? range.getBoundingClientRect() : null;
+}
+
+/** How far the head's title starts from its own place, once its row is at the
+    control's, for its words to start where the control's label does. */
+function titleShift(panel: HTMLElement, control: HTMLElement, isRtl: boolean) {
+  const title = panel.querySelector('[data-slot="grow-surface-title"]');
+  const head = title?.parentElement;
+  const [words, label] = [title && wordsOf(title), wordsOf(control)];
+  if (!title || !head || !words || !label) return 0;
+  const [row, box] = [head.getBoundingClientRect(), control.getBoundingClientRect()];
+  // Folded back before it had come to its place, it is still off it.
+  const off = parseFloat(getComputedStyle(title).translate) || 0;
+  // A pressed control is drawn smaller, its label with it.
+  const scale = box.width / restingBox(control).width || 1;
+  return isRtl
+    ? (label.right - box.right) / scale - (words.right - row.right - off)
+    : (label.left - box.left) / scale - (words.left - row.left - off);
+}
+
 /** Writes on the panel what its layer and its head start from: `control`'s
     box within the panel, and how the control is drawn. */
 function writeGrowth(panel: HTMLElement, control: HTMLElement) {
@@ -310,6 +344,8 @@ function writeGrowth(panel: HTMLElement, control: HTMLElement) {
   const above = top - box.top;
   const end = box.width - start - width;
   const outlined = parseFloat(style.borderTopWidth) > 0;
+  const isRtl = getComputedStyle(panel).direction === "rtl";
+  const hasIcon = control.querySelector("svg,img") !== null;
   write(panel, {
     "--grow-from-inset": `${above}px ${end}px ${box.height - above - height}px ${start}px`,
     "--grow-from-radius": cornersOf(style, rest)
@@ -326,11 +362,16 @@ function writeGrowth(panel: HTMLElement, control: HTMLElement) {
     "--grow-from-ink": style.color,
     // The head's row starts at the control's own start edge, and centred on
     // it: the rest of that sum is the head's height, which the class knows.
-    "--grow-from-x": `${getComputedStyle(panel).direction === "rtl" ? -end : start}px`,
+    "--grow-from-x": `${isRtl ? -end : start}px`,
     "--grow-from-y": `${above + height / 2}px`,
+    "--grow-from-title": `${titleShift(panel, control, isRtl)}px`,
+    // The cross comes out of the icon's turn. With no icon it only fades in.
+    "--grow-from-turn": hasIcon ? "45deg" : "0deg",
   });
   // An icon alone: the head's title has no label to come from.
   panel.toggleAttribute("data-bare", !control.textContent?.trim());
+  // A label alone: the cross has no icon to come from.
+  panel.toggleAttribute("data-iconless", !hasIcon);
   panel.setAttribute("data-morph", "");
 }
 
@@ -592,9 +633,10 @@ const growLayer = classes(
  *   the control's colour.
  * - `content`: what the shape makes room for. It waits for half of the way in,
  *   when the shape all but holds it, and is gone by half of the way out.
- * - `bare`: the head's title, which waits with the content where the control
- *   is an icon alone.
- * - `turn`: an icon that turns into the cross.
+ * - `title`: the head's title. It comes from the control's label, and waits
+ *   with the content where the control is an icon alone.
+ * - `cross`: the head's cross. The control's icon turns into it, and it waits
+ *   with the content where the control has none.
  */
 export const growMotion = {
   panel: classes(
@@ -615,15 +657,21 @@ export const growMotion = {
     "motion-safe:group-data-morph/grow:group-data-entering/grow:[transition:none] motion-safe:group-data-morph/grow:group-data-entering/grow:opacity-0",
     "motion-safe:group-data-morph/grow:group-data-exiting/grow:[transition:opacity_calc(var(--md3-duration-short-4)*0.5)_linear] motion-safe:group-data-morph/grow:group-data-exiting/grow:opacity-0",
   ),
-  bare: classes(
+  title: classes(
+    "motion-safe:transition-[translate]",
+    growsInAndOut,
+    "motion-safe:group-data-morph/grow:group-data-entering/grow:[translate:var(--grow-from-title)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[translate:var(--grow-from-title)]",
     "motion-safe:group-data-bare/grow:[transition:opacity_calc(var(--md3-duration-medium-2)*0.5)_linear_calc(var(--md3-duration-medium-2)*0.5)]",
     "motion-safe:group-data-bare/grow:group-data-entering/grow:[transition:none] motion-safe:group-data-bare/grow:group-data-entering/grow:opacity-0",
     "motion-safe:group-data-bare/grow:group-data-exiting/grow:[transition:opacity_calc(var(--md3-duration-short-4)*0.5)_linear] motion-safe:group-data-bare/grow:group-data-exiting/grow:opacity-0",
   ),
-  turn: classes(
+  cross: classes(
     "motion-safe:transition-[rotate]",
     growsInAndOut,
-    "motion-safe:group-data-morph/grow:group-data-entering/grow:rotate-45 motion-safe:group-data-morph/grow:group-data-exiting/grow:rotate-45",
+    "motion-safe:group-data-morph/grow:group-data-entering/grow:rotate-(--grow-from-turn) motion-safe:group-data-morph/grow:group-data-exiting/grow:rotate-(--grow-from-turn)",
+    "motion-safe:group-data-iconless/grow:[transition:opacity_calc(var(--md3-duration-medium-2)*0.5)_linear_calc(var(--md3-duration-medium-2)*0.5)]",
+    "motion-safe:group-data-iconless/grow:group-data-entering/grow:[transition:none] motion-safe:group-data-iconless/grow:group-data-entering/grow:opacity-0",
+    "motion-safe:group-data-iconless/grow:group-data-exiting/grow:[transition:opacity_calc(var(--md3-duration-short-4)*0.5)_linear] motion-safe:group-data-iconless/grow:group-data-exiting/grow:opacity-0",
   ),
 };
 

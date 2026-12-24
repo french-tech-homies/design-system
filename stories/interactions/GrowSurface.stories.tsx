@@ -130,8 +130,17 @@ function Grows({
 
 const VARIANTS = ["filled", "tonal", "elevated", "outlined", "text"] as const;
 
+/** Where the words of `el` begin. */
+const wordsAt = (el: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return range.getBoundingClientRect().left;
+};
+
 /** Its first frame is its trigger's box and its last its own, and the way back
-    is the same: from every button, a FAB and an extended FAB. */
+    is the same: from every button, a FAB and an extended FAB. The head's title
+    starts where the trigger's label is, and a cross is drawn at once only where
+    there was an icon. */
 export const GrowsFromItsTrigger: Story = {
   render: () => (
     <div className="flex h-100 flex-wrap items-start gap-4">
@@ -146,15 +155,27 @@ export const GrowsFromItsTrigger: Story = {
           </Button>
         }
       />
+      <Grows button={<Button variant="fab">No icon</Button>} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const triggers = within(canvasElement).getAllByRole("button");
-    await expect(triggers).toHaveLength(7);
+    await expect(triggers).toHaveLength(8);
     for (const trigger of triggers) {
       const name = trigger.textContent || "FAB";
       const from = restingBoxOf(trigger);
+      const label = trigger.querySelector('[data-slot="button-label"]');
+      const words = label && wordsAt(label);
+      const hasIcon = trigger.querySelector("svg") !== null;
+      const expectTheRow = async (panel: HTMLElement, when: string) => {
+        const title = partOf(panel, "grow-surface-title");
+        const cross = partOf(panel, "icon-button-icon");
+        if (words === null) await expect(Number(getComputedStyle(title).opacity), `${name}, ${when}`).toBeCloseTo(0, 2);
+        else
+          await expect(Math.abs(wordsAt(title) - words), `${name}'s words, ${when}`).toBeLessThanOrEqual(1);
+        await expect(Number(getComputedStyle(cross).opacity), `${name}'s cross, ${when}`).toBeCloseTo(hasIcon ? 1 : 0, 2);
+      };
       let held = hold();
       try {
         await userEvent.click(trigger);
@@ -165,6 +186,7 @@ export const GrowsFromItsTrigger: Story = {
         held.at(0);
         await expectSameBox(boxOf(layer), from, `${name}, opening`);
         await expect(getComputedStyle(layer).backgroundColor).toBe(own.backgroundColor);
+        await expectTheRow(panel, "opening");
         // The trigger is what the surface is drawn as now, and is not seen twice.
         await expect(own.opacity).toBe("0");
         held.at("end");
@@ -181,6 +203,7 @@ export const GrowsFromItsTrigger: Story = {
         await expectSameBox(boxOf(layer), boxOf(panel), `${name}, folding`);
         held.at("end");
         await expectSameBox(boxOf(layer), from, `${name}, folded`);
+        await expectTheRow(panel, "folded");
       } finally {
         held.release();
       }
@@ -245,7 +268,8 @@ export const FadesWithoutItsTrigger: Story = {
   play: async ({ canvasElement }) => {
     const trigger = buttonIn(canvasElement, "Remove");
     const panel = await opened(trigger);
-    trigger.style.visibility = "hidden";
+    within(canvasElement).getByRole("group").scrollTop = 200;
+    await frames();
     const held = hold();
     try {
       await userEvent.keyboard("{Escape}");
@@ -257,7 +281,6 @@ export const FadesWithoutItsTrigger: Story = {
       await expectSameBox(boxOf(layerOf(panel)), boxOf(panel), "its size, faded");
     } finally {
       held.release();
-      trigger.style.visibility = "";
     }
     await departed();
   },
@@ -351,6 +374,59 @@ export const FoldsBack: Story = {
       await expectFolded(trigger);
     });
   },
+};
+
+/** Another trigger pressed folds the one that is open: each keeps the focus
+    inside, so of two only the last could be typed in. One opened from inside a
+    surface leaves it open. */
+export const OneIsOpenAtATime: Story = {
+  render: () => (
+    <div className="flex h-100 justify-between">
+      <Grows title="First" button={<Button>One</Button>}>
+        <TextField label="Source" />
+        <Grows title="Third" button={<Button variant="text">Inside</Button>} />
+      </Grows>
+      <Grows title="Second" button={<Button>Two</Button>}>
+        <TextField label="Name" />
+      </Grows>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const names = () => screen.queryAllByRole("dialog").map((el) => el.textContent?.slice(0, 5));
+    const dialog = (name: string) => arrived(screen.findByRole("dialog", { name }));
+    const two = buttonIn(canvasElement, "Two");
+    await opened(buttonIn(canvasElement, "One"));
+    await userEvent.click(two);
+    const second = await dialog("Second");
+    await waitFor(() => expect(names()).toEqual(["Secon"]));
+    await expect(second).toContainElement(document.activeElement as HTMLElement);
+    await userEvent.keyboard("{Escape}");
+    await expectFolded(two);
+
+    const first = await opened(buttonIn(canvasElement, "One"));
+    await userEvent.click(buttonIn(first, "Inside"));
+    await dialog("Third");
+    await expect(names()).toEqual(["First", "Third"]);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(names()).toEqual(["First"]));
+    await userEvent.keyboard("{Escape}");
+    await expectFolded(buttonIn(canvasElement, "One"));
+  },
+};
+
+/** A trigger the page draws faint is given back as faint. */
+export const GivesItsTriggerBackAsItWas: Story = {
+  render: () => <Grows button={<Button style={{ opacity: 0.6 }}>Remove</Button>} />,
+  play: async ({ canvasElement }) => {
+    const trigger = buttonIn(canvasElement, "Remove");
+    await opened(trigger);
+    await expect(getComputedStyle(trigger).opacity).toBe("0");
+    await userEvent.keyboard("{Escape}");
+    await departed();
+    await expect(getComputedStyle(trigger).opacity).toBe("0.6");
+  },
+  // The point is a trigger drawn faint, whose words then lack contrast.
+  parameters: { a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
 };
 
 const removed = fn();
@@ -640,6 +716,29 @@ export const KeepsTheEdgesItIsGiven: Story = {
         await userEvent.keyboard("{Escape}");
         await expectFolded(trigger);
       }
+
+    // Right-to-left the head's words start at the label's right.
+    const trigger = buttonIn(canvasElement, "rtl top end");
+    const right = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().right;
+    };
+    const label = right(partOf(trigger, "button-label"));
+    const held = hold();
+    try {
+      await userEvent.click(trigger);
+      const panel = await panelOf();
+      await moving(panel);
+      held.at(0);
+      const title = right(partOf(panel, "grow-surface-title"));
+      await expect(Math.abs(title - label)).toBeLessThanOrEqual(1);
+    } finally {
+      held.release();
+    }
+    await arrived(panelOf());
+    await userEvent.keyboard("{Escape}");
+    await departed();
   },
 };
 

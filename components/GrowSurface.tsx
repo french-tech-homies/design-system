@@ -6,6 +6,7 @@ import {
   DialogTrigger,
   type DialogTriggerProps,
   Heading,
+  OverlayTriggerStateContext,
   Popover as AriaPopover,
   PopoverContext,
   useSlottedContext,
@@ -55,7 +56,7 @@ export const growSurfaceRecipe = tv({
         // An extended FAB's measures: its icon 16dp in, its label 8dp on, in
         // its own type.
         head: `ps-2 pe-4 ${growMotion.head}`,
-        title: `text-label-large font-label-large ${growMotion.bare}`,
+        title: `text-label-large font-label-large ${growMotion.title}`,
       },
     },
     {
@@ -291,6 +292,34 @@ function usePlace(
   }, [panel, trigger, isExiting, place]);
 }
 
+/** The surfaces that are open, each with what closes it. */
+const open = new Map<object, () => void>();
+/** Those a surface is drawn in, itself the last. */
+const Around = React.createContext<readonly object[]>([]);
+
+/**
+ * One is open at a time: each keeps the focus inside, so that of two only the
+ * last could be typed in, and a press outside closes neither. The surfaces one
+ * was opened from inside of stay.
+ */
+function useAlone(isOpen: boolean) {
+  const around = React.useContext(Around);
+  const state = React.useContext(OverlayTriggerStateContext);
+  const close = React.useRef<() => void>(undefined);
+  React.useLayoutEffect(() => {
+    close.current = () => state?.close();
+  });
+  React.useEffect(() => {
+    const self = around.at(-1);
+    if (!isOpen || !self) return;
+    for (const [other, fold] of open) if (!around.includes(other)) fold();
+    open.set(self, () => close.current?.());
+    return () => {
+      open.delete(self);
+    };
+  }, [isOpen, around]);
+}
+
 /** The panel's place and its drawn surface. Two components in this order, since
     the surface measures in its effect what the place's has written. */
 function Place({
@@ -307,14 +336,16 @@ function Place({
   isExiting: boolean;
 }) {
   usePlace(panel, trigger, placement, { isEntering, isExiting });
+  useAlone(!isExiting);
   // The surface is the trigger while it is open. By its opacity: hidden
   // otherwise, it could not take the focus back, nor be measured as in view.
   React.useLayoutEffect(() => {
     const el = trigger.current;
     if (!el || isExiting) return;
+    const own = el.style.getPropertyValue("opacity");
     el.style.setProperty("opacity", "0");
     return () => {
-      el.style.removeProperty("opacity");
+      el.style.setProperty("opacity", own);
     };
   }, [trigger, isExiting]);
   return null;
@@ -323,25 +354,33 @@ function Place({
 /** What the panel holds. It takes no pointer at first: the panel does, so that
     the press reaches neither a button of the surface nor the page. */
 function Content({
+  trigger,
   isExiting,
   children,
 }: Pick<React.ComponentProps<typeof AriaDialog>, "children"> & {
+  trigger: React.RefObject<HTMLElement | null>;
   isExiting: boolean;
 }) {
   const dialog = React.useRef<HTMLElement>(null);
   const [isGuarded, setIsGuarded] = React.useState(true);
   React.useEffect(() => {
-    if (isExiting) return;
+    const el = dialog.current;
+    if (isExiting) {
+      // React Aria gives the focus back to what had it as this opened. Where
+      // this folded another surface, that was the other's, or its trigger.
+      if (el?.contains(document.activeElement))
+        trigger.current?.focus({ preventScroll: true });
+      return;
+    }
     // Opened again as it folded back, it is still the same dialog, which React
     // Aria gave the focus when it was first drawn: the trigger has it now.
-    const el = dialog.current;
     if (el && !el.contains(document.activeElement)) el.focus();
     const timer = setTimeout(() => setIsGuarded(false), GUARD_MS);
     return () => {
       clearTimeout(timer);
       setIsGuarded(true);
     };
-  }, [isExiting]);
+  }, [trigger, isExiting]);
   return (
     <AriaDialog
       ref={dialog}
@@ -378,7 +417,9 @@ function Content({
  *       <p>Its plugin stays installed. Add the catalog again to get it back.</p>
  *       <div className="mt-4 flex justify-end gap-2">
  *         <Button variant="text" slot="close">Cancel</Button>
- *         <Button variant="text" color="error" onPress={remove}>Remove</Button>
+ *         <Button variant="text" color="error" slot="close" onPress={remove}>
+ *           Remove
+ *         </Button>
  *       </div>
  *     </GrowSurface>
  *   </GrowTrigger>
@@ -399,6 +440,11 @@ function Content({
  * another width is a `className`. It follows its trigger as the page scrolls.
  * For its first half second it takes no pointer, so that a double click on the
  * trigger does not answer the question that has taken its place.
+ *
+ * **While it is open** a field of the page cannot be typed in, nor its text
+ * stay selected: the focus comes back to the surface. Beside
+ * what must be typed in, take a standard `SideSheet`. One is open at a time: opening another folds
+ * it, unless that other was opened from inside it.
  *
  * **Look.** A recipe (`growSurfaceRecipe`), which a project extends
  * (`extendGrowSurfaceRecipe`): `surface-container-high`, the large corner of an
@@ -445,6 +491,8 @@ export function GrowSurface({
   const [nowhere] = React.useState(() => ({
     current: typeof document === "undefined" ? null : document.createElement("span"),
   }));
+  const outer = React.useContext(Around);
+  const around = React.useMemo(() => [...outer, {}], [outer]);
   const recipe = useRecipe("growSurface", GrowSurfaceRecipeContext, growSurfaceRecipe);
   const s = recipe({ head });
 
@@ -459,7 +507,7 @@ export function GrowSurface({
       className={s.base({ className })}
     >
       {({ isEntering, isExiting }) => (
-        <>
+        <Around value={around}>
           <Place
             panel={panel}
             trigger={trigger}
@@ -473,7 +521,7 @@ export function GrowSurface({
             control={trigger}
             className={s.surface({ className: classNames?.surface })}
           />
-          <Content isExiting={isExiting}>
+          <Content trigger={trigger} isExiting={isExiting}>
             {({ close }) => (
               <>
                 <div
@@ -489,7 +537,7 @@ export function GrowSurface({
                       aria-label={closeLabel}
                       className={s.close({ className: classNames?.close })}
                       // In the row's colour, which comes from the trigger's.
-                      classNames={{ icon: `text-inherit ${growMotion.turn}` }}
+                      classNames={{ icon: `text-inherit ${growMotion.cross}` }}
                     />
                   )}
                   <Heading
@@ -510,7 +558,7 @@ export function GrowSurface({
               </>
             )}
           </Content>
-        </>
+        </Around>
       )}
     </AriaPopover>
   );
