@@ -43,6 +43,21 @@ before it stay as they were written.
 
 ## [Unreleased]
 
+## [0.16.0] — 2026-12-24
+
+### Action needed
+
+#### components: The plain FAB takes Material's corners ([#146](https://github.com/french-tech-homies/design-system/pull/146))
+
+- Every plain FAB (`Button variant="fab"` with an icon alone) changes its resting shape: 12, 16 or 28px corners by size, no longer round. The extended FAB has not changed.
+- To keep it round: `extendButtonRecipe({ variants: { shape: { fab: "rounded-(--button-corner-full)" } }, compoundVariants: [{ shape: "fab", isExtended: true, class: "rounded-shape-large" }] })`.
+- A `large` plain FAB draws its icon at 36px, not 24px.
+- The FAB menu's corner measure `--fab-menu-corner` is now `--fab-corner`. Search for the old name in your recipes and classes.
+
+### Added
+
+- components: The plain FAB takes Material's corners ([#146](https://github.com/french-tech-homies/design-system/pull/146))
+
 ## [0.15.0] — 2026-12-24
 
 ### Action needed
