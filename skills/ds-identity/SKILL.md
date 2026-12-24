@@ -483,6 +483,22 @@ twice, in this order:
      inside it.
    - A component whose axis is `selection` has the values `unselected` and
      `selected`: a `selected` of the project's says every part's colour.
+   - The shape behind a selected destination is the part `indicator` of
+     `bottomNavigation` and `navigationRail`, and `destination` of
+     `navigationDrawer`. Give all three the same constant.
+   - A side sheet or a floating toolbar has its corners from its form, which
+     wins over a slot. Change them with a rule:
+     `extendSideSheetRecipe({ compoundVariants: [{ variant: "modal", class: { base: cut } }] })`.
+     A bottom sheet's are in its slot `base`: `slots` changes both its forms,
+     and a rule is only for the modal one alone.
+   - A tab that is selected and disabled takes your rule for a selected tab:
+     follow it with one of `isDisabled: true`.
+   - `Dialog` has no key: `dialogContent` is its box (colour, corners,
+     elevation, text), `modal` the scrim and the bare panel around it.
+     `ContextMenu` has none either: `menu` and `menuItem` draw it.
+   - Where your classes clip a part (`overflow-hidden`), put
+     `-outline-offset-3` on what takes the focus in it, or the keyboard's ring
+     is cut off.
    - For one part of a page, the component's own context
      (`ButtonRecipeContext`, `<Name>RecipeContext`) gives another recipe, and
      wins over the provider.
@@ -491,7 +507,7 @@ twice, in this order:
      an error in the console. Read the console after writing a recipe.
 
 The components that have a recipe, by the key `RecipesProvider` takes, beside
-`field` and the others of the fields (above), and `loadingIndicator` (below).
+`field` and the others of the fields (above).
 Each is extended with `extend<Name>Recipe`, whose comment, in the component's
 file or in the `<Name>View.tsx` beside it, has an example and what its values
 may read; `base` is the root. Import it, and declare its names, from the
@@ -527,6 +543,28 @@ component's own file.
 | `dialogContent` | `DialogContent.tsx` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
 | `growSurface` | `GrowSurface.tsx` | `surface`, `head`, `close`, `title`, `body` | none |
 | `topAppBar` | `TopAppBar.tsx` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (no new name) |
+| `avatar` | `Avatar.tsx` | `image`, `fallback` | none |
+| `meter` | `Meter.tsx` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator` | `color` |
+| `progressIndicator` | `ProgressIndicator.tsx` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator`, `circle`, `activeStroke`, `remainingStroke` | none; the default of `shape` (`flat`, `wavy`) |
+| `tooltip` | `Tooltip.tsx` | `content`, `headline`, `supportingText`, `arrow` | `variant` |
+| `previewCard` | `PreviewTrigger.tsx` | none | none |
+| `snackbar` | `Snackbar.tsx` | `region`, `content`, `text`, `action`, `actionStateLayer`, `close`, `closeStateLayer` | none |
+| `modal` | `Modal.tsx` | `overlay` | none |
+| `popover` | `Popover.tsx` | `content` | none |
+| `bottomSheet` | `BottomSheet.tsx` | `dragHandle`, `dragHandlePill`, `header`, `content`, `scrim`, `panel` | none |
+| `sideSheet` | `SideSheet.tsx` | `header`, `content`, `footer`, `scrim`, `panel`, `track` | none |
+| `carousel` | `Carousel.tsx` | `scroller`, `frame`, `track`, `spacer`, `layer`, `item`, `container`, `content`, `stateLayer` | none |
+| `disclosure` | `Disclosure.tsx` | `group`, `header`, `trigger`, `stateLayer`, `leadingIcon`, `label`, `indicator`, `panel`, `panelContent` | `variant` |
+| `gridList` | `GridList.tsx` | `item` | none |
+| `table` | `Table.tsx` | `container`, `header`, `column`, `columnContent`, `columnResizable`, `columnLabel`, `resizer`, `sortIcon`, `body`, `row`, `cell`, `cellText`, `footer` | `density` |
+| `tree` | `Tree.tsx` | `item`, `row`, `stateLayer`, `chevron`, `chevronIcon`, `spacer`, `icon`, `title`, `trailing` | `density` |
+| `tabs` | `Tabs.tsx` | `list`, `tab`, `stateLayer`, `content`, `labelRow`, `iconBox`, `icon`, `label`, `indicator`, `panel` | `variant`, `selection` |
+| `bottomNavigation` | `BottomNavigation.tsx` | `list`, `item`, `destination`, `indicator`, `fill`, `stateLayer`, `iconBox`, `icon`, `label` | `selection` |
+| `navigationRail` | `NavigationRail.tsx` | `header`, `headerSpace`, `footer`, `list`, `item`, `destination`, `indicator`, `stateLayer`, `iconBox`, `icon`, `text`, `labelBox`, `labelPlace`, `label`, `badgePlace` | `selection` |
+| `navigationDrawer` | `NavigationDrawer.tsx` | `inner`, `header`, `footer`, `divider`, `headline`, `list`, `destination`, `stateLayer`, `icon`, `label`, `trailing`, `scrim`, `panel` | `selection` |
+| `toolbar` | `Toolbar.tsx` | `group`, `fab` | `color` |
+| `menu` | `Menu.tsx` | `header`, `divider` | none |
+| `loadingIndicator` | `LoadingIndicator.tsx` | `svg`, `container`, `activeIndicator` | `variant` (no new name), and `shapes`, below |
 
 **A grow surface's look goes on `surface`, never on `base`**: its corners,
 colour, outline and shadow are what grows out of the trigger. A surface of
@@ -555,7 +593,8 @@ const recipes = { button, iconButton, loadingIndicator };
 - The choice reaches every loading `Button` (`isLoading`) under the provider:
   a link, a toggle, a FAB and a dialog's actions too. The shapes stand in the
   icon's place, at its size (20 px in the two smaller sizes) and in the
-  button's own colour. There is no second switch.
+  button's own colour. There is no second switch: a recipe that changes only
+  the indicator's colours gives the buttons Material's seven.
 - With no `loadingIndicator` in the recipes, a loading button keeps its round
   arc, while `LoadingIndicator` draws Material's seven. To have the seven in
   the buttons too, give `loadingIndicatorRecipe` itself, from

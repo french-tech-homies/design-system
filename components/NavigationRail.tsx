@@ -3,7 +3,6 @@
 import React from "react";
 import {
   Button as AriaButton,
-  type ButtonRenderProps as AriaButtonRenderProps,
   Link as AriaLink,
 } from "react-aria-components";
 
@@ -13,7 +12,8 @@ import {
   type NavigationItem,
 } from "./BottomNavigation";
 import { useLeaving } from "../motion";
-import StateLayer from "../primitives/StateLayer";
+import { extendRecipe, type RecipeExtension } from "../recipe";
+import { useRecipe } from "../recipes-provider";
 import { Label } from "../primitives/Typography";
 import { focusRing, tv } from "../utils";
 
@@ -31,7 +31,16 @@ import { focusRing, tv } from "../utils";
  */
 const glide = "motion-reduce:transition-none duration-medium-2 ease-emphasized";
 
-const styles = tv({
+/**
+ * Material's navigation rail, as a recipe: its parts (`slots`) and what a selected
+ * destination is. It is the one drawn where neither
+ * `NavigationRailRecipeContext` nor `RecipesProvider` gives one; a project's own
+ * is `extendNavigationRailRecipe`.
+ *
+ * Which of its two states it is in (`isExpanded`, `isNarrow`) places every part,
+ * and is not its look: only a rule names it.
+ */
+export const navigationRailRecipe = tv({
   slots: {
     // `…container.color` = surface, elevation 0, square corners. It does not
     // shrink in a row: its labels are placed over it, and do not prop it open.
@@ -41,12 +50,16 @@ const styles = tv({
     ],
     // `…collapsed.top-space` / `…expanded.top-space`.
     header: "flex shrink-0 flex-col items-center gap-2 px-3 pt-11 pb-10",
+    // In place of a header: the destinations still start at the spec's top
+    // space, so a rail with and without one line up.
+    headerSpace: "h-11 shrink-0",
+    footer: "mt-auto flex shrink-0 flex-col items-center gap-2 px-3 pb-5",
     list: "flex list-none flex-col",
     item: "",
     // Its side space is what gives the pill its width.
     destination: [
       focusRing(),
-      "flex w-full flex-col justify-center transition-[height,padding]",
+      "group/navigation-rail-item flex w-full flex-col justify-center transition-[height,padding]",
       glide,
     ],
     // Does not clip, so a badge on the icon may reach past the pill, and the
@@ -57,6 +70,10 @@ const styles = tv({
       "transition-[background-color,height,margin] motion-reduce:transition-none",
       "duration-[var(--md3-duration-short-4),var(--md3-duration-medium-2),var(--md3-duration-medium-2)]",
       "ease-[var(--default-transition-timing-function),var(--md-sys-motion-easing-emphasized),var(--md-sys-motion-easing-emphasized)]",
+    ],
+    stateLayer: [
+      "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit] bg-on-surface opacity-0 transition-opacity motion-reduce:transition-none",
+      "group-hover/navigation-rail-item:state-opacity-hover group-data-focus-visible/navigation-rail-item:state-opacity-focus group-data-pressed/navigation-rail-item:state-opacity-pressed",
     ],
     // The icon's 24dp box, which a badge is anchored on.
     iconBox: "relative flex shrink-0",
@@ -126,14 +143,16 @@ const styles = tv({
       },
     },
     isNarrow: { true: {}, false: {} },
-    isActive: {
-      true: {
-        indicator: "bg-secondary-container",
-        icon: "text-on-secondary-container",
-      },
-      false: {
+    selection: {
+      unselected: {
         icon: "text-on-surface-variant",
         label: "text-on-surface-variant",
+      },
+      selected: {
+        indicator: "bg-secondary-container",
+        icon: "text-on-secondary-container",
+        // `…item.active.label-text.color`, under the pill.
+        label: "text-secondary",
       },
     },
   },
@@ -151,18 +170,100 @@ const styles = tv({
         badgePlace: "end-8",
       },
     },
-    // The active label is `secondary` collapsed (`…item.active.label-text
-    // .color`) and `on-secondary-container` inside the expanded pill, where it
-    // sits on the indicator rather than beside it.
-    { isActive: true, isExpanded: false, class: { label: "text-secondary" } },
+    // The active label is `on-secondary-container` inside the expanded pill,
+    // where it sits on the indicator rather than under it.
     {
-      isActive: true,
+      selection: "selected",
       isExpanded: true,
       class: { label: "text-on-secondary-container" },
     },
   ],
-  defaultVariants: { isExpanded: false, isNarrow: false, isActive: false },
+  defaultVariants: { isExpanded: false, isNarrow: false, selection: "unselected" },
 });
+
+/** The type of a navigation rail's recipe: the kit's, or a project's extension of it. */
+export type NavigationRailRecipe = typeof navigationRailRecipe;
+
+type FramePart = "header" | "headerSpace" | "list" | "item" | "footer";
+type DestinationPart =
+  | "destination"
+  | "indicator"
+  | "stateLayer"
+  | "iconBox"
+  | "icon"
+  | "text"
+  | "labelBox"
+  | "labelPlace"
+  | "label"
+  | "badgePlace";
+type PartClassNames = Partial<Record<FramePart | DestinationPart, string>>;
+
+/** What a project adds to a navigation rail's recipe, or puts in place of a value of it:
+ *  `RecipeExtension` says what each part does. */
+export type NavigationRailRecipeExtension = RecipeExtension<
+  "base" | FramePart | DestinationPart,
+  { selection: "unselected" | "selected" },
+  { isExpanded?: boolean; isNarrow?: boolean },
+  // A destination says which it is: there is no default to change.
+  Record<never, never>,
+  // The rail is drawn once for all its destinations.
+  { selection: DestinationPart }
+>;
+
+declare module "../recipes-provider" {
+  interface Recipes {
+    navigationRail: NavigationRailRecipe;
+  }
+}
+
+/**
+ * A project's navigation rail: a recipe (Material's unless another is given) with
+ * the project's values added, or put in place of those of the same name. Given to
+ * `RecipesProvider` as `navigationRail`, every rail under it is drawn with it.
+ *
+ *   const navigationRail = extendNavigationRailRecipe({
+ *     slots: {
+ *       indicator: "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]",
+ *       stateLayer: "group-hover/navigation-rail-item:opacity-0",
+ *     },
+ *     variants: {
+ *       selection: {
+ *         selected: {
+ *           indicator: "bg-tertiary-container",
+ *           icon: "text-on-tertiary-container",
+ *           label: "text-tertiary",
+ *         },
+ *       },
+ *     },
+ *     compoundVariants: [
+ *       { selection: "selected", isExpanded: true, class: { label: "text-on-tertiary-container" } },
+ *     ],
+ *   });
+ *
+ * **The active indicator's shape is the part `indicator`'s**, and its state layer
+ * takes it. `selection` is `unselected` or `selected`. A `selected` of the
+ * project's says the indicator's colour, the icon's and the label's, and takes
+ * Material's rule for the expanded rail away: there the label stands on the
+ * indicator, so a rule says its colour again. A state's effect is left out by the
+ * class that undoes it on the part `stateLayer`:
+ * `group-hover/navigation-rail-item:`,
+ * `group-data-focus-visible/navigation-rail-item:` and
+ * `group-data-pressed/navigation-rail-item:`.
+ *
+ * A rule may name `isExpanded` and `isNarrow`. The widths, heights and places
+ * are what the rail glides between: a class that changes one on a part changes
+ * it in both states, and the move is the kit's.
+ */
+export function extendNavigationRailRecipe(
+  extension: NavigationRailRecipeExtension,
+  from: NavigationRailRecipe = navigationRailRecipe,
+): NavigationRailRecipe {
+  return extendRecipe("NavigationRail", from, extension);
+}
+
+/** A recipe for what is under it alone. It wins over `RecipesProvider`, the
+    usual way; empty where none is given. */
+export const NavigationRailRecipeContext = React.createContext<NavigationRailRecipe | null>(null);
 
 export type NavigationRailProps = Omit<
   React.ComponentPropsWithoutRef<"nav">,
@@ -184,6 +285,8 @@ export type NavigationRailProps = Omit<
   header?: React.ReactNode;
   /** Pinned to the bottom of the rail — an account button, a theme toggle. */
   footer?: React.ReactNode;
+  /** Classes for the named parts, in every destination alike. */
+  classNames?: PartClassNames;
 };
 
 /**
@@ -243,6 +346,23 @@ export type NavigationRailProps = Omit<
  * unless the item carries an `activeIcon` (the kit ships no icon library to
  * pull the filled member from), and the baseline rail rather than any
  * Expressive variant.
+ *
+ * Its look is a recipe (`navigationRailRecipe`): a project gives its own shape to
+ * the indicator, its own classes to a part, or its own `selected`, with
+ * `extendNavigationRailRecipe` and `RecipesProvider`.
+ *
+ * Parts, each with its `data-slot` and its key in `classNames`: `header`
+ * (`navigation-rail-header`), or `headerSpace` (`navigation-rail-header-space`)
+ * where there is none, `list` (`navigation-rail-list`), `item`
+ * (`navigation-rail-list-item`) and `footer` (`navigation-rail-footer`); in a
+ * destination, `destination` (`navigation-rail-item`, the link or button),
+ * `indicator` (`navigation-rail-indicator`), `stateLayer` (`state-layer`),
+ * `iconBox` (`navigation-rail-icon-box`), `icon` (the icon itself, which carries
+ * no `data-slot`), `text` (`navigation-rail-text`), `labelBox`
+ * (`navigation-rail-label-box`), `labelPlace` (`navigation-rail-label-place`),
+ * `label` (`navigation-rail-label`) and `badgePlace`
+ * (`navigation-rail-badge-place`). The root is `data-slot="navigation-rail"` and
+ * takes `className`.
  */
 export function NavigationRail({
   items,
@@ -254,13 +374,19 @@ export function NavigationRail({
   header,
   footer,
   className,
+  classNames,
   "aria-label": ariaLabel = "Primary",
   ...navProps
 }: NavigationRailProps) {
   const [ownKey, setOwnKey] = React.useState(defaultSelectedKey);
   const activeKey = selectedKey !== undefined ? selectedKey : ownKey;
 
-  const s = styles({ isExpanded, isNarrow });
+  const recipe = useRecipe(
+    "navigationRail",
+    NavigationRailRecipeContext,
+    navigationRailRecipe,
+  );
+  const s = recipe({ isExpanded, isNarrow });
 
   return (
     <nav
@@ -271,19 +397,32 @@ export function NavigationRail({
       {...navProps}
     >
       {header ? (
-        <div data-slot="navigation-rail-header" className={s.header()}>
+        <div
+          data-slot="navigation-rail-header"
+          className={s.header({ className: classNames?.header })}
+        >
           {header}
         </div>
       ) : (
-        // Without a header the destinations still start at the spec's top
-        // space, so a rail with and without one line up.
-        <div className="h-11 shrink-0" />
+        <div
+          data-slot="navigation-rail-header-space"
+          className={s.headerSpace({ className: classNames?.headerSpace })}
+        />
       )}
 
-      <ul className={s.list()}>
+      <ul
+        data-slot="navigation-rail-list"
+        className={s.list({ className: classNames?.list })}
+      >
         {items.map((destination) => (
-          <li key={destination.id} className={s.item()}>
+          <li
+            key={destination.id}
+            data-slot="navigation-rail-list-item"
+            className={s.item({ className: classNames?.item })}
+          >
             <Destination
+              recipe={recipe}
+              classNames={classNames}
               item={destination}
               isActive={destination.id === activeKey}
               isExpanded={isExpanded}
@@ -301,7 +440,7 @@ export function NavigationRail({
       {footer ? (
         <div
           data-slot="navigation-rail-footer"
-          className="mt-auto flex shrink-0 flex-col items-center gap-2 px-3 pb-5"
+          className={s.footer({ className: classNames?.footer })}
         >
           {footer}
         </div>
@@ -310,26 +449,28 @@ export function NavigationRail({
   );
 }
 
-/** The states the styles read — common to React Aria `Link` and `Button`. */
-type DestinationRenderProps = Pick<
-  AriaButtonRenderProps,
-  "isHovered" | "isPressed" | "isFocusVisible"
->;
-
 function Destination({
+  recipe,
+  classNames,
   item,
   isActive,
   isExpanded,
   isNarrow,
   onSelect,
 }: {
+  recipe: NavigationRailRecipe;
+  classNames?: PartClassNames;
   item: NavigationItem;
   isActive: boolean;
   isExpanded: boolean;
   isNarrow: boolean;
   onSelect: () => void;
 }) {
-  const s = styles({ isActive, isExpanded, isNarrow });
+  const s = recipe({
+    selection: isActive ? "selected" : "unselected",
+    isExpanded,
+    isNarrow,
+  });
   const Icon = (isActive && item.activeIcon) || item.icon;
   const name = destinationName(item);
   // The dot stays on the icon; a count goes from the icon to the end of the
@@ -346,39 +487,53 @@ function Destination({
   ) : null;
 
   // One anatomy in both states: the same elements stay, and glide.
-  const content = ({
-    isHovered,
-    isPressed,
-    isFocusVisible,
-  }: DestinationRenderProps) => (
-    <span className={s.indicator()}>
+  const content = (
+    <span
+      data-slot="navigation-rail-indicator"
+      className={s.indicator({ className: classNames?.indicator })}
+    >
       {/* The state layer belongs to the indicator, as in the bar: the
           ripple passes through the pill, not the whole 64dp row. */}
-      <StateLayer
-        color="on-surface"
-        isHovered={isHovered}
-        isPressed={isPressed}
-        isFocusVisible={isFocusVisible}
-        className="rounded-[inherit]"
+      <span
+        data-slot="state-layer"
+        className={s.stateLayer({ className: classNames?.stateLayer })}
       />
-      <span className={s.iconBox()}>
-        <Icon size={24} className={s.icon()} />
+      <span
+        data-slot="navigation-rail-icon-box"
+        className={s.iconBox({ className: classNames?.iconBox })}
+      >
+        <Icon size={24} className={s.icon({ className: classNames?.icon })} />
         {isDot ? badge : null}
       </span>
-      <span className={s.text()}>
-        <span className={s.labelBox()}>
-          <span className={s.labelPlace()}>
+      <span
+        data-slot="navigation-rail-text"
+        className={s.text({ className: classNames?.text })}
+      >
+        <span
+          data-slot="navigation-rail-label-box"
+          className={s.labelBox({ className: classNames?.labelBox })}
+        >
+          <span
+            data-slot="navigation-rail-label-place"
+            className={s.labelPlace({ className: classNames?.labelPlace })}
+          >
             <Label
               component="span"
               size={isExpanded ? "large" : "medium"}
-              className={s.label()}
+              data-slot="navigation-rail-label"
+              className={s.label({ className: classNames?.label })}
             >
               {item.label}
             </Label>
           </span>
         </span>
         {badge && !isDot ? (
-          <span className={s.badgePlace()}>{badge}</span>
+          <span
+            data-slot="navigation-rail-badge-place"
+            className={s.badgePlace({ className: classNames?.badgePlace })}
+          >
+            {badge}
+          </span>
         ) : null}
       </span>
     </span>
@@ -390,7 +545,7 @@ function Destination({
     "aria-current": isActive ? ("page" as const) : undefined,
     "aria-label": name,
     onPress: onSelect,
-    className: s.destination(),
+    className: s.destination({ className: classNames?.destination }),
   };
 
   if (item.href !== undefined) {

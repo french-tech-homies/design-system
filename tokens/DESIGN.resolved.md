@@ -211,10 +211,10 @@ itself.
   menu's items take 250 ms (`medium-1`) each, since they wait their turn. Only
   corners, widths and positions bounce. Colour and opacity never do, nor does
   the press dip, nor do dialogs, sheets, a surface that grows in place,
-  pop-ups, tabs, rail items, rows,
-  calendar months or a sheet let go after a swipe. A look that wants no bounce
-  writes a flat curve for `--md-sys-motion-easing-expressive-fast-spatial` in
-  its reference block, and edits no component: the Editorial preset does.
+  pop-ups, tabs, rail items, rows, calendar months or a sheet let go after a
+  swipe. A look that wants no bounce writes a flat curve for
+  `--md-sys-motion-easing-expressive-fast-spatial` in its reference block, and
+  edits no component: the Editorial preset does.
 - **Still when asked.** Under `prefers-reduced-motion: reduce` everything is
   drawn at once, fades included.
 - **Four exceptions, by name.** LoadingIndicator, the indeterminate

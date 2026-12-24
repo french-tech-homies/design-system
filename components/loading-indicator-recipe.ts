@@ -3,10 +3,11 @@
 import { createContext, type ReactNode } from "react";
 
 import { useRecipe } from "../recipes-provider";
+import { tv } from "../utils";
 
 /**
  * What the components that draw a project's loading indicator share: the names
- * of its shapes, its recipe's type, the key `loadingIndicator` of
+ * of its shapes, its classes, its recipe's type, the key `loadingIndicator` of
  * `RecipesProvider`, the context, and the hook a loading `Button` asks. It
  * holds no outline: those are in `./LoadingIndicator.tsx`, which a button
  * never imports, so a project that chooses no shapes does not carry them.
@@ -26,9 +27,31 @@ export type LoadingIndicatorShape =
 export type LoadingIndicatorShapes = readonly [LoadingIndicatorShape, ...LoadingIndicatorShape[]];
 
 /**
+ * The classes of Material's loading indicator: the field `look` of its recipe
+ * (`loadingIndicatorRecipe`), whose shapes are data. Marked pure, so that a
+ * button, which does not read them, does not carry them.
+ */
+export const loadingIndicatorLook = /*#__PURE__*/ tv({
+  slots: {
+    base: "inline-flex shrink-0 items-center justify-center align-middle",
+    svg: "md3-loading-indicator-spin block overflow-visible",
+    container: "fill-primary-container",
+    activeIndicator: "md3-loading-indicator-morph fill-primary",
+  },
+  variants: {
+    variant: {
+      default: {},
+      contained: { activeIndicator: "fill-on-primary-container" },
+    },
+  },
+  defaultVariants: { variant: "default" },
+});
+
+/**
  * What a project chooses of the loading indicator: `shapes`, the ones it
- * draws, in the order it morphs through them. It is data where another
- * component's recipe is a `tv`, since which outlines are drawn is not a class.
+ * draws, in the order it morphs through them, which is data, since which
+ * outlines are drawn is not a class; and `look`, its classes, a `tv` as another
+ * component's recipe is.
  *
  * `draw` is made with it (`extendLoadingIndicatorRecipe`), never written by
  * hand: those shapes as a bare, silent svg in the text's colour, `size` px
@@ -36,6 +59,7 @@ export type LoadingIndicatorShapes = readonly [LoadingIndicatorShape, ...Loading
  */
 export type LoadingIndicatorRecipe = {
   readonly shapes: LoadingIndicatorShapes;
+  readonly look: typeof loadingIndicatorLook;
   readonly draw: (props: { size: number; className?: string }) => ReactNode;
 };
 
