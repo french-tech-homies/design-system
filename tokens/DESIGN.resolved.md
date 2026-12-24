@@ -210,10 +210,11 @@ itself.
   and come back, on `expressive-fast-spatial` over 350 ms (`medium-3`); a FAB
   menu's items take 250 ms (`medium-1`) each, since they wait their turn. Only
   corners, widths and positions bounce. Colour and opacity never do, nor does
-  the press dip, nor do dialogs, sheets, pop-ups, tabs, rail items, rows,
-  calendar months or a sheet let go after a swipe. A look that wants no bounce
-  writes a flat curve for `--md-sys-motion-easing-expressive-fast-spatial` in
-  its reference block, and edits no component: the Editorial preset does.
+  the press dip, nor do dialogs, sheets, a surface that grows in place,
+  pop-ups, tabs, rail items, rows, calendar months or a sheet let go after a
+  swipe. A look that wants no bounce writes a flat curve for
+  `--md-sys-motion-easing-expressive-fast-spatial` in its reference block, and
+  edits no component: the Editorial preset does.
 - **Still when asked.** Under `prefers-reduced-motion: reduce` everything is
   drawn at once, fades included.
 - **Four exceptions, by name.** LoadingIndicator, the indeterminate
@@ -227,6 +228,15 @@ A dialog and a modal side sheet grow out of the control that opened them, over
 dialog fades and zooms in slightly, a full-screen one fades, and a side sheet
 slides from its edge. A bottom sheet, a navigation drawer and a search view
 keep their own slide or fade, over the same times. A tooltip takes 150 ms.
+
+A surface that grows in place (GrowSurface: a short form, a confirmation)
+spreads from its trigger's box to its own, over a dialog's times and curves, and
+folds back the same way. It changes size and is not scaled, so an outline stays
+one pixel wide and a cut corner a cut. The trigger's row rides to the surface's
+head, its icon turning into a cross, or the cross fading in where it has none;
+the rest fades in over the second half, once the shape holds it, and out over
+the first half of the way back. With its trigger out of view it fades. Material
+gives this to FABs; here any button may grow, which is a departure.
 
 A bottom sheet and a modal navigation drawer follow a swipe, and go on from
 where it let them go at the finger's speed, without a bounce: within 200 ms

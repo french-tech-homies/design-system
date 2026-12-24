@@ -25,6 +25,7 @@ import {
 } from "@french-tech-homies/design-system/components/ComboBox";
 import { ContextMenu } from "@french-tech-homies/design-system/components/ContextMenu";
 import { DatePicker } from "@french-tech-homies/design-system/components/DatePicker";
+import { extendDialogContentRecipe } from "@french-tech-homies/design-system/components/DialogContent";
 import {
   Disclosure,
   DisclosureHeader,
@@ -80,6 +81,9 @@ import {
   TooltipTrigger,
 } from "@french-tech-homies/design-system/components/Tooltip";
 
+import { RecipesProvider } from "@french-tech-homies/design-system/recipes-provider";
+
+import { CUT } from "../identity";
 import { arrived, hold, motionMisses, token } from "./motion-reading";
 
 /**
@@ -307,6 +311,83 @@ export const SideSheetGrowsFromItsButton: Story = {
     for (const trigger of within(canvasElement).getAllByRole("button")) {
       await expectGrowsFrom(trigger, press(trigger), sheetPanel);
       await expectGrowsFrom(trigger, enterOn(trigger), sheetPanel);
+    }
+  },
+};
+
+const cutDialog = { dialogContent: extendDialogContentRecipe({ slots: { base: CUT } }) };
+
+/** A project's cut corner stays a cut while a dialog and a side sheet grow out
+    of a cut button, and while they shrink back into it: `corner-shape` is
+    carried with the radius. */
+export const MorphKeepsACutCorner: Story = {
+  render: function CutOverlays() {
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
+    return (
+      <RecipesProvider recipes={cutDialog}>
+        <div className="flex gap-4">
+          <WithDialog>
+            {(open) => (
+              <Button className={CUT} onPress={open}>
+                Dialog
+              </Button>
+            )}
+          </WithDialog>
+          <Button className={CUT} onPress={() => setIsSheetOpen(true)}>
+            Sheet
+          </Button>
+          <SideSheet
+            variant="modal"
+            align="right"
+            className={CUT}
+            isOpen={isSheetOpen}
+            title="Filters"
+            onClose={() => setIsSheetOpen(false)}
+          >
+            Only the tables in use.
+          </SideSheet>
+        </div>
+      </RecipesProvider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    for (const [name, panelOf] of [
+      ["Dialog", dialogPanel],
+      ["Sheet", sheetPanel],
+    ] as const) {
+      const trigger = within(canvasElement).getByRole("button", { name });
+      let held = hold();
+      try {
+        await userEvent.click(trigger);
+        const panel = await panelOf();
+        const layer = panel.querySelector('[data-slot="morph-layer"]')!;
+        const expectCutAt = async (when: number | "end", what: string) => {
+          held.at(when);
+          const style = getComputedStyle(layer);
+          for (const [part, shape] of [
+            [what, style.getPropertyValue("corner-top-right-shape")],
+            [
+              `${what}, the control's colour`,
+              getComputedStyle(layer, "::before").getPropertyValue("corner-top-right-shape"),
+            ],
+          ] as const)
+            await expect(shape, `${name}, ${part}`).toMatch(/^(bevel|superellipse\(0\))$/);
+          await expect(parseFloat(style.borderTopRightRadius)).toBeGreaterThan(0);
+        };
+        const time = await timeOf(panel);
+        for (const when of [0, time / 2, "end"] as const) await expectCutAt(when, `in at ${when}`);
+        held.release();
+        await focusIsIn(panel);
+
+        held = hold();
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(panel).toHaveAttribute("data-exiting"));
+        const out = await timeOf(panel);
+        for (const when of [0, out / 2, "end"] as const) await expectCutAt(when, `out at ${when}`);
+      } finally {
+        held.release();
+      }
+      await gone();
     }
   },
 };

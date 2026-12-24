@@ -541,6 +541,7 @@ component's own file.
 | `listItem` | `ListItem.tsx` | `stateLayer`, `leadingElement`, `content`, `headline`, `supportingText`, `trailingElement` | `selection` |
 | `menuItem` | `MenuItem.tsx` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
 | `dialogContent` | `DialogContent.tsx` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
+| `growSurface` | `GrowSurface.tsx` | `surface`, `head`, `close`, `title`, `body` | none |
 | `topAppBar` | `TopAppBar.tsx` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (no new name) |
 | `avatar` | `Avatar.tsx` | `image`, `fallback` | none |
 | `meter` | `Meter.tsx` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator` | `color` |
@@ -564,6 +565,11 @@ component's own file.
 | `toolbar` | `Toolbar.tsx` | `group`, `fab` | `color` |
 | `menu` | `Menu.tsx` | `header`, `divider` | none |
 | `loadingIndicator` | `LoadingIndicator.tsx` | `svg`, `container`, `activeIndicator` | `variant` (no new name), and `shapes`, below |
+
+**A grow surface's look goes on `surface`, never on `base`**: its corners,
+colour, outline and shadow are what grows out of the trigger. A surface of
+another colour also says it to the fields it holds, on `base`:
+`[--md3-field-notch:var(--md-sys-color-surface-container)]`.
 
 **The loading indicator's shapes** are chosen the same way. Material's
 indicator morphs through seven shapes; a project may keep one, or a few in its

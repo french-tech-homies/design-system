@@ -251,6 +251,7 @@ root. What only a rule may name (`isDisabled`, …) is in the comment on each
 | `listItem` | `stateLayer`, `leadingElement`, `content`, `headline`, `supportingText`, `trailingElement` | `selection` |
 | `menuItem` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
 | `dialogContent` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
+| `growSurface` | `surface`, `head`, `close`, `title`, `body` | none |
 | `topAppBar` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (**small**; its four names alone) |
 | `avatar` | `image`, `fallback` | none |
 | `meter` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator` | `color` (**primary**) |
@@ -303,6 +304,24 @@ the same way, and adds what a menu has:
 
 `stories/actions/FabMenuIdentity.stories.tsx` draws one whole: a FAB whose cut
 closes and whose colour changes, items as plates, and a line from each.
+
+**A surface that grows in place** (`extendGrowSurfaceRecipe`, the provider's key
+`growSurface`) has its look on `surface`, never on `base`: that part is what
+grows, from the trigger's own corners, colour and outline to these.
+
+```tsx
+const growSurface = extendGrowSurfaceRecipe({
+  slots: {
+    // The ground of an outlined field's label, where the surface's colour changes.
+    base: "[--md3-field-notch:var(--md-sys-color-surface-container)]",
+    surface:
+      "rounded-none rounded-tr-[16px] [corner-shape:bevel] border border-outline bg-surface-container shadow-none",
+  },
+});
+```
+
+A rule may name `head`, `trigger` (the trigger's row, with the cross) or
+`title`. `stories/containment/GrowSurfaceIdentity.stories.tsx` draws one.
 
 **The selected destination's indicator** has its shape in one part: `indicator`
 in `bottomNavigation` and `navigationRail`, `destination` (the whole row) in

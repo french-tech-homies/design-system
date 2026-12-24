@@ -13,8 +13,9 @@ import {
 /**
  * How the kit's overlays come and go, and how its compact controls answer a
  * press. A dialog and a modal side sheet grow out of the control that opened
- * them and shrink back into it, a pop-up unrolls from the edge that touches
- * its trigger, and the other overlays slide or fade; a bottom sheet and a
+ * them and shrink back into it, a surface that grows in place spreads from its
+ * trigger's box to its own, a pop-up unrolls from the edge that touches its
+ * trigger, and the other overlays slide or fade; a bottom sheet and a
  * modal navigation drawer also follow a swipe; a button, a chip or a segment
  * dips while it is pressed. The rule every part follows is `DESIGN.md`,
  * "Motion".
@@ -29,7 +30,7 @@ import {
  * that reduced motion draws each overlay at once and removes it at once.
  *
  * What this file holds, in order: which control opened a dialog, the layer
- * and the measures of the morph, what stays on the page until it has left, the
+ * and the measures of the morph, the growth in place, what stays on the page until it has left, the
  * classes the overlays share, the press's, the FAB menu's, and the swipe.
  */
 
@@ -175,13 +176,8 @@ function surfaceOf(panel: HTMLElement, layer: HTMLElement) {
   );
 }
 
-/** Writes on the panel where it starts from and ends at: `control`'s box,
-    with its corners and its colour. */
-function writeFrom(
-  panel: HTMLElement,
-  layer: HTMLElement,
-  control: HTMLElement,
-) {
+/** `control`'s own box in the window: at rest, whatever it is drawn at now. */
+export function restingBox(control: HTMLElement) {
   const box = control.getBoundingClientRect();
   // The control's resting size about its centre, so that one drawn smaller
   // while it is pressed does not shrink the start. `offset*` rounds to whole
@@ -189,31 +185,65 @@ function writeFrom(
   // its own size, and keeps its exact one.
   const resting = (offset: number, drawn: number) =>
     offset && Math.abs(offset - drawn) > 0.5 ? offset : drawn;
-  const w = resting(control.offsetWidth, box.width);
-  const h = resting(control.offsetHeight, box.height);
-  // The panel's by `offset*`, which its own transform does not change.
-  const x = box.left + box.width / 2 - w / 2 - panel.offsetLeft;
-  const y = box.top + box.height / 2 - h / 2 - panel.offsetTop;
-  const sx = w / panel.offsetWidth;
-  const sy = h / panel.offsetHeight;
-  const style = getComputedStyle(control);
-  // Divided by the scale the corner is drawn under, or a pill opens square.
-  const radii = CORNERS.map((corner) =>
-    Math.min(parseFloat(style[corner]) || 0, w / 2, h / 2),
+  const width = resting(control.offsetWidth, box.width);
+  const height = resting(control.offsetHeight, box.height);
+  return {
+    left: box.left + box.width / 2 - width / 2,
+    top: box.top + box.height / 2 - height / 2,
+    width,
+    height,
+  };
+}
+
+/** Its corners in px, none larger than half its side. */
+const cornersOf = (
+  style: CSSStyleDeclaration,
+  { width, height }: { width: number; height: number },
+) =>
+  CORNERS.map((corner) =>
+    Math.min(parseFloat(style[corner]) || 0, width / 2, height / 2),
   );
+
+/** How the corners are drawn, a cut say. A browser without `corner-shape`
+    draws them round. */
+const cornerShapeOf = (style: CSSStyleDeclaration | null) =>
+  style?.getPropertyValue("corner-shape") || "round";
+
+function write(panel: HTMLElement, vars: Record<string, string>) {
+  for (const [name, value] of Object.entries(vars))
+    panel.style.setProperty(name, value);
+}
+
+/** Writes on the panel where it starts from and ends at: `control`'s box,
+    with its corners and its colour. */
+function writeFrom(
+  panel: HTMLElement,
+  layer: HTMLElement,
+  control: HTMLElement,
+) {
+  const rest = restingBox(control);
+  const { left, top, width, height } = rest;
+  const style = getComputedStyle(control);
+  const radii = cornersOf(style, rest);
+  // The panel's by `offset*`, which its own transform does not change.
+  const x = left - panel.offsetLeft;
+  const y = top - panel.offsetTop;
+  const sx = width / panel.offsetWidth;
+  const sy = height / panel.offsetHeight;
+  // Divided by the scale the corner is drawn under, or a pill opens square.
   const under = (scale: number) =>
     radii.map((radius) => `${radius / scale}px`).join(" ");
   const surface = surfaceOf(panel, layer);
   const drawn = surface ? getComputedStyle(surface) : null;
-  const vars = {
+  write(panel, {
     "--motion-from": `translate(${x}px, ${y}px) scale(${sx}, ${sy})`,
     "--motion-from-radius": `${under(sx)} / ${under(sy)}`,
+    "--motion-from-corner-shape": cornerShapeOf(style),
     "--motion-from-color": style.backgroundColor,
     "--motion-surface-radius": drawn?.borderRadius ?? "0px",
+    "--motion-surface-corner-shape": cornerShapeOf(drawn),
     "--motion-surface-color": drawn?.backgroundColor ?? "transparent",
-  };
-  for (const [name, value] of Object.entries(vars))
-    panel.style.setProperty(name, value);
+  });
   panel.setAttribute("data-morph", "");
 }
 
@@ -264,6 +294,131 @@ export function MorphLayer({
     "aria-hidden": true,
     "data-slot": "morph-layer",
     className: morphLayer,
+  });
+}
+
+/* ---- the growth in place ----------------------------------------------- */
+
+/** The box of the words `el` shows, or null where it shows none. */
+function wordsOf(el: Element) {
+  // From its first word to its last: a range over the element would take the
+  // boxes in it too, a state layer's among them.
+  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let isFound = false;
+  while (texts.nextNode()) {
+    const text = texts.currentNode as Text;
+    if (!text.data.trim()) continue;
+    if (!isFound) range.setStart(text, 0);
+    range.setEnd(text, text.length);
+    isFound = true;
+  }
+  return isFound ? range.getBoundingClientRect() : null;
+}
+
+/** How far the head's title starts from its own place, once its row is at the
+    control's, for its words to start where the control's label does. */
+function titleShift(panel: HTMLElement, control: HTMLElement, isRtl: boolean) {
+  const title = panel.querySelector('[data-slot="grow-surface-title"]');
+  const head = title?.parentElement;
+  const [words, label] = [title && wordsOf(title), wordsOf(control)];
+  if (!title || !head || !words || !label) return 0;
+  const [row, box] = [head.getBoundingClientRect(), control.getBoundingClientRect()];
+  // Folded back before it had come to its place, it is still off it.
+  const off = parseFloat(getComputedStyle(title).translate) || 0;
+  // A pressed control is drawn smaller, its label with it.
+  const scale = box.width / restingBox(control).width || 1;
+  return isRtl
+    ? (label.right - box.right) / scale - (words.right - row.right - off)
+    : (label.left - box.left) / scale - (words.left - row.left - off);
+}
+
+/** Writes on the panel what its layer and its head start from: `control`'s
+    box within the panel, and how the control is drawn. */
+function writeGrowth(panel: HTMLElement, control: HTMLElement) {
+  const rest = restingBox(control);
+  const { left, top, width, height } = rest;
+  const style = getComputedStyle(control);
+  const box = panel.getBoundingClientRect();
+  const start = left - box.left;
+  const above = top - box.top;
+  const end = box.width - start - width;
+  const outlined = parseFloat(style.borderTopWidth) > 0;
+  const isRtl = getComputedStyle(panel).direction === "rtl";
+  const hasIcon = control.querySelector("svg,img") !== null;
+  write(panel, {
+    "--grow-from-inset": `${above}px ${end}px ${box.height - above - height}px ${start}px`,
+    "--grow-from-radius": cornersOf(style, rest)
+      .map((radius) => `${radius}px`)
+      .join(" "),
+    "--grow-from-corner-shape": cornerShapeOf(style),
+    "--grow-from-color": style.backgroundColor,
+    "--grow-from-border-width": style.borderTopWidth,
+    // With no outline, the surface's own comes out of the control's ground.
+    "--grow-from-border-color": outlined
+      ? style.borderTopColor
+      : style.backgroundColor,
+    "--grow-from-shadow": style.boxShadow,
+    "--grow-from-ink": style.color,
+    // The head's row starts at the control's own start edge, and centred on
+    // it: the rest of that sum is the head's height, which the class knows.
+    "--grow-from-x": `${isRtl ? -end : start}px`,
+    "--grow-from-y": `${above + height / 2}px`,
+    "--grow-from-title": `${titleShift(panel, control, isRtl)}px`,
+    // The cross comes out of the icon's turn. With no icon it only fades in.
+    "--grow-from-turn": hasIcon ? "45deg" : "0deg",
+  });
+  // An icon alone: the head's title has no label to come from.
+  panel.toggleAttribute("data-bare", !control.textContent?.trim());
+  // A label alone: the cross has no icon to come from.
+  panel.toggleAttribute("data-iconless", !hasIcon);
+  panel.setAttribute("data-morph", "");
+}
+
+/**
+ * The surface of a panel that grows, in place, out of `control`: drawn under
+ * the content at rest too, `className` being its look (its corners, colour,
+ * outline and shadow). Render it as the panel's own child, before the content,
+ * and give the panel and its parts `growMotion`. The panel stands over its
+ * control before this measures: what places it runs in an earlier effect.
+ *
+ * `MorphLayer` scales a dialog's panel, which crosses the page. Here the layer
+ * alone changes size: a scale would stretch an outline and squeeze the row the
+ * head keeps from its control.
+ *
+ * The panel carries `data-morph` where it grows from its control or shrinks
+ * into it, and fades where the control is out of view.
+ */
+export function GrowLayer({
+  isEntering,
+  isExiting,
+  control,
+  className,
+}: {
+  isEntering: boolean;
+  isExiting: boolean;
+  control: RefObject<HTMLElement | null>;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  // In a child's layout effect, for `MorphLayer`'s reason.
+  useLayoutEffect(() => {
+    const panel = ref.current?.parentElement;
+    if (!panel || (!isEntering && !isExiting)) return;
+    if (control.current && isInView(control.current))
+      writeGrowth(panel, control.current);
+    else panel.removeAttribute("data-morph");
+  }, [isEntering, isExiting, control]);
+  // eslint-disable-next-line react-hooks/refs -- as in MorphLayer: the ref is handed on, never read here.
+  return createElement("span", {
+    ref,
+    "aria-hidden": true,
+    "data-slot": "grow-surface-surface",
+    className: classes(
+      "pointer-events-none absolute inset-0 -z-10",
+      growLayer,
+      className ?? "",
+    ),
   });
 }
 
@@ -429,21 +584,96 @@ export const morphOrSlide = {
 // content has faded in over it. The control's colour, its `::before`, is gone
 // by the first quarter and is back in the last quarter of the way out.
 const morphLayer = classes(
-  "pointer-events-none absolute inset-0 -z-10 rounded-(--motion-surface-radius) bg-(--motion-surface-color) opacity-0",
-  "before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--motion-from-color) before:opacity-0",
-  "motion-safe:[transition:opacity_0s_linear_var(--md3-duration-medium-2),border-radius_var(--md3-duration-medium-2)_var(--md-sys-motion-easing-emphasized-decelerate)]",
+  "pointer-events-none absolute inset-0 -z-10 rounded-(--motion-surface-radius) [corner-shape:var(--motion-surface-corner-shape)] bg-(--motion-surface-color) opacity-0",
+  "before:absolute before:inset-0 before:rounded-[inherit] before:[corner-shape:inherit] before:bg-(--motion-from-color) before:opacity-0",
+  "motion-safe:[transition:opacity_0s_linear_var(--md3-duration-medium-2),border-radius_var(--md3-duration-medium-2)_var(--md-sys-motion-easing-emphasized-decelerate),corner-shape_var(--md3-duration-medium-2)_var(--md-sys-motion-easing-emphasized-decelerate)]",
   "motion-safe:before:[transition:opacity_calc(var(--md3-duration-medium-2)*0.25)_linear]",
   "motion-safe:group-data-morph/morph:group-data-entering/morph:rounded-(--motion-from-radius)",
+  "motion-safe:group-data-morph/morph:group-data-entering/morph:[corner-shape:var(--motion-from-corner-shape)]",
   "motion-safe:group-data-morph/morph:group-data-entering/morph:opacity-100",
   "motion-safe:group-data-morph/morph:group-data-entering/morph:before:opacity-100",
   "motion-safe:group-data-entering/morph:[transition:none]",
   "motion-safe:group-data-entering/morph:before:[transition:none]",
   "motion-safe:group-data-morph/morph:group-data-exiting/morph:rounded-(--motion-from-radius)",
+  "motion-safe:group-data-morph/morph:group-data-exiting/morph:[corner-shape:var(--motion-from-corner-shape)]",
   "motion-safe:group-data-morph/morph:group-data-exiting/morph:opacity-100",
   "motion-safe:group-data-morph/morph:group-data-exiting/morph:before:opacity-100",
-  "motion-safe:group-data-exiting/morph:[transition:border-radius_var(--md3-duration-short-4)_var(--md-sys-motion-easing-emphasized-accelerate)]",
+  "motion-safe:group-data-exiting/morph:[transition:border-radius_var(--md3-duration-short-4)_var(--md-sys-motion-easing-emphasized-accelerate),corner-shape_var(--md3-duration-short-4)_var(--md-sys-motion-easing-emphasized-accelerate)]",
   "motion-safe:group-data-exiting/morph:before:[transition:opacity_calc(var(--md3-duration-short-4)*0.25)_linear_calc(var(--md3-duration-short-4)*0.75)]",
 );
+
+// What moves in a panel that grows in place, on the panel's own state: `in`
+// over medium-2 and out over short-4, on the curves of `inAndOut`.
+const growsInAndOut = classes(
+  "motion-safe:duration-medium-2 motion-safe:ease-emphasized-decelerate",
+  "motion-safe:group-data-entering/grow:transition-none",
+  "motion-safe:group-data-exiting/grow:duration-short-4 motion-safe:group-data-exiting/grow:ease-emphasized-accelerate",
+);
+
+const growLayer = classes(
+  "motion-safe:transition-[inset,border-radius,corner-shape,background-color,border-color,border-width,box-shadow]",
+  growsInAndOut,
+  "motion-safe:group-data-morph/grow:group-data-entering/grow:[inset:var(--grow-from-inset)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[inset:var(--grow-from-inset)]",
+  "motion-safe:group-data-morph/grow:group-data-entering/grow:[border-radius:var(--grow-from-radius)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[border-radius:var(--grow-from-radius)]",
+  "motion-safe:group-data-morph/grow:group-data-entering/grow:[corner-shape:var(--grow-from-corner-shape)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[corner-shape:var(--grow-from-corner-shape)]",
+  "motion-safe:group-data-morph/grow:group-data-entering/grow:[background-color:var(--grow-from-color)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[background-color:var(--grow-from-color)]",
+  "motion-safe:group-data-morph/grow:group-data-entering/grow:[border-width:var(--grow-from-border-width)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[border-width:var(--grow-from-border-width)]",
+  "motion-safe:group-data-morph/grow:group-data-entering/grow:[border-color:var(--grow-from-border-color)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[border-color:var(--grow-from-border-color)]",
+  "motion-safe:group-data-morph/grow:group-data-entering/grow:[box-shadow:var(--grow-from-shadow)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[box-shadow:var(--grow-from-shadow)]",
+);
+
+/**
+ * A panel that grows in place, with `GrowLayer` under its content.
+ *
+ * - `panel`: the panel. React Aria waits for the element it marks and not for
+ *   what is in it, so the panel runs a number of its own (`--motion-rolled`,
+ *   which draws nothing here) for as long as its parts move. With no control
+ *   to come from it fades.
+ * - `head`: the row the control becomes. It comes from the control's place in
+ *   the control's colour.
+ * - `content`: what the shape makes room for. It waits for half of the way in,
+ *   when the shape all but holds it, and is gone by half of the way out.
+ * - `title`: the head's title. It comes from the control's label, and waits
+ *   with the content where the control is an icon alone.
+ * - `cross`: the head's cross. The control's icon turns into it, and it waits
+ *   with the content where the control has none.
+ */
+export const growMotion = {
+  panel: classes(
+    "group/grow isolate data-exiting:pointer-events-none",
+    "motion-safe:transition-[--motion-rolled,opacity]",
+    inAndOut,
+    "motion-safe:data-entering:[--motion-rolled:1] motion-safe:data-exiting:[--motion-rolled:1]",
+    "motion-safe:not-data-morph:data-entering:opacity-0 motion-safe:not-data-morph:data-exiting:opacity-0",
+  ),
+  head: classes(
+    "motion-safe:transition-[translate,color]",
+    growsInAndOut,
+    "motion-safe:group-data-morph/grow:group-data-entering/grow:[translate:var(--grow-from-x)_calc(var(--grow-from-y)-50%)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[translate:var(--grow-from-x)_calc(var(--grow-from-y)-50%)]",
+    "motion-safe:group-data-morph/grow:group-data-entering/grow:text-(--grow-from-ink) motion-safe:group-data-morph/grow:group-data-exiting/grow:text-(--grow-from-ink)",
+  ),
+  content: classes(
+    "motion-safe:group-data-morph/grow:[transition:opacity_calc(var(--md3-duration-medium-2)*0.5)_linear_calc(var(--md3-duration-medium-2)*0.5)]",
+    "motion-safe:group-data-morph/grow:group-data-entering/grow:[transition:none] motion-safe:group-data-morph/grow:group-data-entering/grow:opacity-0",
+    "motion-safe:group-data-morph/grow:group-data-exiting/grow:[transition:opacity_calc(var(--md3-duration-short-4)*0.5)_linear] motion-safe:group-data-morph/grow:group-data-exiting/grow:opacity-0",
+  ),
+  title: classes(
+    "motion-safe:transition-[translate]",
+    growsInAndOut,
+    "motion-safe:group-data-morph/grow:group-data-entering/grow:[translate:var(--grow-from-title)] motion-safe:group-data-morph/grow:group-data-exiting/grow:[translate:var(--grow-from-title)]",
+    "motion-safe:group-data-bare/grow:[transition:opacity_calc(var(--md3-duration-medium-2)*0.5)_linear_calc(var(--md3-duration-medium-2)*0.5)]",
+    "motion-safe:group-data-bare/grow:group-data-entering/grow:[transition:none] motion-safe:group-data-bare/grow:group-data-entering/grow:opacity-0",
+    "motion-safe:group-data-bare/grow:group-data-exiting/grow:[transition:opacity_calc(var(--md3-duration-short-4)*0.5)_linear] motion-safe:group-data-bare/grow:group-data-exiting/grow:opacity-0",
+  ),
+  cross: classes(
+    "motion-safe:transition-[rotate]",
+    growsInAndOut,
+    "motion-safe:group-data-morph/grow:group-data-entering/grow:rotate-(--grow-from-turn) motion-safe:group-data-morph/grow:group-data-exiting/grow:rotate-(--grow-from-turn)",
+    "motion-safe:group-data-iconless/grow:[transition:opacity_calc(var(--md3-duration-medium-2)*0.5)_linear_calc(var(--md3-duration-medium-2)*0.5)]",
+    "motion-safe:group-data-iconless/grow:group-data-entering/grow:[transition:none] motion-safe:group-data-iconless/grow:group-data-entering/grow:opacity-0",
+    "motion-safe:group-data-iconless/grow:group-data-exiting/grow:[transition:opacity_calc(var(--md3-duration-short-4)*0.5)_linear] motion-safe:group-data-iconless/grow:group-data-exiting/grow:opacity-0",
+  ),
+};
 
 /** A snackbar rises 8 px into place and drops 8 px as it fades out. React
     Aria's Toast has neither state: its start is CSS's own (`@starting-style`),

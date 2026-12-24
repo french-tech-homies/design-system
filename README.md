@@ -223,7 +223,7 @@ where every variant is drawn, in light and dark.
 | Foundations | [Colour][color], [typography][typography] (`Display`, `Headline`, `Title`, `Body`, `Label`), [shape and elevation][shape], [motion][motion], [interaction states][states] (`StateLayer`), [focus ring][focus] |
 | Actions | [`Button`][button], [FAB][fab] (`Button variant="fab"`), [`FabMenu`][fabmenu], [`IconButton`][iconbutton], [`ButtonGroup`][buttongroup], [`SegmentedButton`][segmented], [`SplitButton`][split] |
 | Communication | [`Badge`][badge], [`Divider`][divider], [`LoadingIndicator`][loading], [`ProgressIndicator`][progress], [`Snackbar`][snackbar], [`Tooltip`][tooltip] |
-| Containment | [`BottomSheet`][bottomsheet], [`Card`][card], [`Carousel`][carousel], [`Dialog`][dialog] and `ModalDialog`, [`DialogContent`][dialogcontent], [`GridList`][list], [`ListItem`][listitem], [`Modal`][modal], [`SideSheet`][sidesheet], [`Tabs`][tabs] |
+| Containment | [`BottomSheet`][bottomsheet], [`Card`][card], [`Carousel`][carousel], [`Dialog`][dialog] and `ModalDialog`, [`DialogContent`][dialogcontent], [`GridList`][list], [`GrowSurface`][growsurface], [`ListItem`][listitem], [`Modal`][modal], [`SideSheet`][sidesheet], [`Tabs`][tabs] |
 | Navigation | [`BottomNavigation`][bottomnav], [`Menu`][menu], [`MenuItem`][menuitem], [`NavigationDrawer`][drawer], [`NavigationRail`][rail], [`Search`][search], [`Toolbar`][toolbar], [`TopAppBar`][topappbar] |
 | Selection | [`Checkbox`][checkbox], [`Chip`][chip], `ChipGroup` and `ChipSet`, [`DatePicker`][datepicker] and `DateRangePicker`, [`Radio`][radio], [`Select`][select], [`Slider`][slider], [`Switch`][switch], [`TimePicker`][timepicker] |
 | Text inputs | [`TextField`][textfield], [`ComboBox`][combobox], and the [react-hook-form adapter][form] |
@@ -318,6 +318,7 @@ on, and an update of the kit never replaces it. What a block is:
 [list]: https://french-tech-homies.github.io/design-system/?path=/story/md3-containment-list--single-selection
 [listitem]: https://french-tech-homies.github.io/design-system/?path=/story/md3-containment-list-item--default
 [modal]: https://french-tech-homies.github.io/design-system/?path=/story/md3-containment-modal--default
+[growsurface]: https://french-tech-homies.github.io/design-system/?path=/story/md3-containment-growsurface--extended-fab-to-form
 [sidesheet]: https://french-tech-homies.github.io/design-system/?path=/story/md3-containment-side-sheet--default
 [tabs]: https://french-tech-homies.github.io/design-system/?path=/story/md3-containment-tabs--primary
 [bottomnav]: https://french-tech-homies.github.io/design-system/?path=/story/md3-navigation-bottom-navigation--three-destinations
