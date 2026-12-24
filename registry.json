@@ -725,6 +725,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/license"
       ],
       "files": [
@@ -750,6 +752,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/glide",
         "@ds/icons",
         "@ds/render-props",
@@ -858,6 +862,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/glide",
         "@ds/render-props",
         "@ds/icons",
@@ -920,6 +926,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/render-props",
         "@ds/license"
@@ -1003,6 +1011,8 @@
       "description": "Round person picture with an initials fallback when the image is missing or fails, sized by `size`.",
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/license"
       ],
@@ -1054,6 +1064,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/glide",
         "@ds/render-props",
         "@ds/icons",
@@ -1114,6 +1126,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/menu-item",
         "@ds/license"
@@ -1198,6 +1212,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/license"
       ],
@@ -1247,6 +1263,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/icons",
         "@ds/render-props",
         "@ds/license"
@@ -1274,6 +1292,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/icon-button",
@@ -1303,6 +1323,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/icon-button",
@@ -1332,6 +1354,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/typography",
         "@ds/license"
@@ -1359,6 +1383,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/license"
       ],
@@ -1385,6 +1411,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -1415,6 +1443,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
         "@ds/render-props",
@@ -1443,9 +1473,10 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
-        "@ds/state-layer",
         "@ds/typography",
         "@ds/badge",
         "@ds/license"
@@ -1498,6 +1529,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
@@ -1554,9 +1587,10 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
-        "@ds/state-layer",
         "@ds/typography",
         "@ds/bottom-navigation",
         "@ds/license"
@@ -1584,9 +1618,10 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/motion",
         "@ds/icons",
-        "@ds/state-layer",
         "@ds/typography",
         "@ds/divider",
         "@ds/bottom-navigation",
@@ -1745,6 +1780,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],
@@ -1765,8 +1802,9 @@
       "name": "loading-indicator-recipe",
       "type": "registry:lib",
       "title": "Loading indicator recipe",
-      "description": "The client half of the loading indicator's recipe, with none of its outlines: the shapes' names, the recipe's type, its context, the provider's key `loadingIndicator`, and the hook a loading button draws the project's shapes by.",
+      "description": "The client half of the loading indicator's recipe, with none of its outlines: the shapes' names, its classes, the recipe's type, its context, the provider's key `loadingIndicator`, and the hook a loading button draws the project's shapes by.",
       "registryDependencies": [
+        "@ds/utils",
         "@ds/recipes-provider",
         "@ds/license"
       ],
@@ -1792,7 +1830,6 @@
         "react-aria-components@^1.20.0"
       ],
       "registryDependencies": [
-        "@ds/utils",
         "@ds/recipe",
         "@ds/recipes-provider",
         "@ds/render-props",
@@ -1822,6 +1859,8 @@
       ],
       "registryDependencies": [
         "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
         "@ds/render-props",
         "@ds/license"
       ],

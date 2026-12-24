@@ -1,4 +1,5 @@
 import { expect, userEvent, waitFor } from "storybook/test";
+import { realPointer } from "./interactions/real-pointer";
 import { settled } from "./settled";
 
 /**
@@ -56,4 +57,43 @@ export async function pressing(
 export async function tabTo(control: HTMLElement) {
   for (let i = 0; i < 10 && document.activeElement !== control; i++) await userEvent.tab();
   await expect(control).toHaveFocus();
+}
+
+/** `control` holds the keyboard's focus and shows the kit's ring, inside its
+ *  own box where `inside`: a box around it that clips cuts one drawn outside. */
+export async function expectRing(control: HTMLElement, { inside = false } = {}) {
+  await tabTo(control);
+  await expect(style(control).outlineStyle).toBe("solid");
+  await expect(style(control).outlineWidth).toBe("3px");
+  const offset = parseFloat(style(control).outlineOffset);
+  await expect(inside ? offset < 0 : offset > 0).toBe(true);
+}
+
+/** With the pointer on `control`, its state layer stays unseen: the project
+ *  left the hover out. With `pressed`, the focus and a press under that same
+ *  pointer still show: only the hover was left out. Outside the test runner
+ *  there is no real pointer. */
+export async function expectNoHover(
+  control: HTMLElement,
+  layer: HTMLElement,
+  { pressed = false } = {},
+) {
+  const pointer = await realPointer();
+  if (!pointer) return;
+  await pointer.hover(control);
+  await waitFor(() => expect(control.matches(":hover")).toBe(true));
+  await settled();
+  await expect(style(layer).opacity).toBe("0");
+  if (pressed) {
+    const shown = (state: string) =>
+      String(parseFloat(style(layer).getPropertyValue(`--md-sys-state-${state}-state-layer-opacity`)) / 100);
+    await tabTo(control);
+    await settled();
+    await expect(style(layer).opacity).toBe(shown("focus"));
+    await pressing(control, async () => {
+      await settled();
+      await expect(style(layer).opacity).toBe(shown("pressed"));
+    });
+  }
+  await pointer.unhover(control);
 }

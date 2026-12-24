@@ -446,7 +446,7 @@ const components = [
       "Material 3 carousel in its six layouts (multi-browse, uncontained, uncontained multi-aspect ratio, hero, center-aligned hero, full-screen) on React Aria Button and Link: scroll snap, keyline sizing with parallax, reduced-motion fallback, arrow keys.",
     files: [file("components/Carousel.tsx")],
     dependencies: [RAC],
-    deps: ["utils"],
+    deps: ["utils", "recipe", "recipes-provider"],
   }),
   item({
     name: "table",
@@ -455,7 +455,7 @@ const components = [
       "Data table on React Aria Table: sortable columns, optional row selection (checkbox column added), empty state, dense rows, cells cut to one line — M2 data-table measurements on M3 roles.",
     files: [file("components/Table.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "glide", "icons", "render-props", "checkbox", "tooltip"],
+    deps: ["utils", "recipe", "recipes-provider", "glide", "icons", "render-props", "checkbox", "tooltip"],
   }),
   item({
     name: "tag",
@@ -490,7 +490,7 @@ const components = [
       "A hierarchy opened level by level, on React Aria Tree: a list item's row at each level, 24dp of indent, selection by row or by checkbox, a dense variant.",
     files: [file("components/Tree.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "glide", "render-props", "icons", "checkbox"],
+    deps: ["utils", "recipe", "recipes-provider", "glide", "render-props", "icons", "checkbox"],
   }),
   item({
     name: "drop-zone",
@@ -508,7 +508,7 @@ const components = [
       "A surface for any content beside its trigger, on React Aria Popover and Dialog: not modal, focus kept in, closed by Escape or a press outside. The rich tooltip's container.",
     files: [file("components/Popover.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "render-props"],
   }),
   item({
     name: "breadcrumbs",
@@ -533,7 +533,7 @@ const components = [
     description:
       "Round person picture with an initials fallback when the image is missing or fails, sized by `size`.",
     files: [file("components/Avatar.tsx")],
-    deps: ["utils", "icons"],
+    deps: ["utils", "recipe", "recipes-provider", "icons"],
   }),
   item({
     name: "list-item",
@@ -550,7 +550,7 @@ const components = [
       "React Aria GridList collection with MD3 state layers on items.",
     files: [file("components/GridList.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "glide", "render-props", "icons", "icon-button"],
+    deps: ["utils", "recipe", "recipes-provider", "glide", "render-props", "icons", "icon-button"],
   }),
   item({
     name: "menu-item",
@@ -565,7 +565,7 @@ const components = [
     description: "Popover menu from any trigger, items as data.",
     files: [file("components/Menu.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "menu-item"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "menu-item"],
   }),
   item({
     name: "dialog-content",
@@ -589,7 +589,7 @@ const components = [
     description: "Modal overlay with MD3 enter/exit motion.",
     files: [file("components/Modal.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion"],
+    deps: ["utils", "recipe", "recipes-provider", "motion"],
   }),
   item({
     name: "modal-dialog",
@@ -605,7 +605,7 @@ const components = [
       "Expand/collapse on React Aria Disclosure: one section, or a DisclosureGroup (the accordion, single or allowsMultipleExpanded). MD3 publishes no page for this component — the anatomy is a 56dp list row with a state layer, outline-variant hairlines and MD3 motion, documented in the doc comment.",
     files: [file("components/Disclosure.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "icons", "render-props"],
   }),
   item({
     name: "side-sheet",
@@ -613,7 +613,7 @@ const components = [
     description: "Standard (inline) or modal side sheet.",
     files: [file("components/SideSheet.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "icon-button", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "icon-button", "typography"],
   }),
   item({
     name: "bottom-sheet",
@@ -622,7 +622,7 @@ const components = [
       "Standard or modal bottom sheet: surface-container-low with extra-large top corners, a drag handle that cycles partial and expanded heights by press, keyboard or swipe, a swipe down that closes it, and the modal form on React Aria ModalOverlay + Modal + Dialog.",
     files: [file("components/BottomSheet.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "icon-button", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "icon-button", "typography"],
   }),
   item({
     name: "tooltip",
@@ -630,7 +630,7 @@ const components = [
     description: "Plain and rich tooltips.",
     files: [file("components/Tooltip.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "typography"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "typography"],
   }),
   item({
     name: "preview-trigger",
@@ -639,7 +639,7 @@ const components = [
       "A non-modal popover that opens on hover, focus and long press and may hold interactive content — React Aria PreviewTrigger on a Material container surface. MD3 has no page for it; the doc comment says so and points at the rich tooltip for the simpler case.",
     files: [file("components/PreviewTrigger.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion"],
+    deps: ["utils", "recipe", "recipes-provider", "motion"],
   }),
   item({
     name: "tabs",
@@ -648,7 +648,7 @@ const components = [
       "Material primary and secondary tabs on React Aria Tabs: 48dp rows (64dp with a stacked icon), the 1dp divider, a 3dp rounded indicator that hugs its label for primary and a 2dp full-width one for secondary, fixed or scrollable.",
     files: [file("components/Tabs.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props", "typography", "badge"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props", "typography", "badge"],
   }),
   item({
     name: "snackbar",
@@ -657,7 +657,7 @@ const components = [
       "One-at-a-time bottom snackbar on React Aria Toast: a global queue and snackbar(text, { action, close, timeout }) helper, auto-dismiss paused on hover / focus, persistent when actionable.",
     files: [file("components/Snackbar.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "render-props"],
   }),
   item({
     name: "bottom-navigation",
@@ -666,7 +666,7 @@ const components = [
       "Material navigation bar: a <nav> of three to five destinations as React Aria links or buttons, with aria-current on the active one and a pill indicator behind its icon.",
     files: [file("components/BottomNavigation.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "state-layer", "typography", "badge"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "typography", "badge"],
   }),
   item({
     name: "top-app-bar",
@@ -683,7 +683,7 @@ const components = [
       "Material toolbar on React Aria Toolbar: docked (64dp, full width, square) or floating (64dp pill at elevation 3, horizontal or vertical), standard or vibrant colours painted onto the kit's icon buttons, and an optional FAB beside a floating one.",
     files: [file("components/Toolbar.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "search",
@@ -701,7 +701,7 @@ const components = [
       "The vertical destination list of a medium or expanded window, in both spec states: collapsed at 96dp with vertical items and a 56x32 pill indicator, expanded at 220dp with horizontal items in a full-width pill. A <nav> of links or buttons, not a tab set.",
     files: [file("components/NavigationRail.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "motion", "icons", "state-layer", "typography", "bottom-navigation"],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "typography", "bottom-navigation"],
   }),
   item({
     name: "navigation-drawer",
@@ -712,9 +712,10 @@ const components = [
     dependencies: [RAC],
     deps: [
       "utils",
+      "recipe",
+      "recipes-provider",
       "motion",
       "icons",
-      "state-layer",
       "typography",
       "divider",
       "bottom-navigation",
@@ -766,16 +767,16 @@ const components = [
       "Linear and circular progress indicators, each flat or wavy, determinate or indeterminate, on React Aria ProgressBar — primary active indicator, secondary-container track, a 4dp gap, and a stop indicator on the determinate linear bar. Carries its own keyframe; no animation library.",
     files: [file("components/ProgressIndicator.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "loading-indicator-recipe",
     type: "registry:lib",
     title: "Loading indicator recipe",
     description:
-      "The client half of the loading indicator's recipe, with none of its outlines: the shapes' names, the recipe's type, its context, the provider's key `loadingIndicator`, and the hook a loading button draws the project's shapes by.",
+      "The client half of the loading indicator's recipe, with none of its outlines: the shapes' names, its classes, the recipe's type, its context, the provider's key `loadingIndicator`, and the hook a loading button draws the project's shapes by.",
     files: [file("components/loading-indicator-recipe.ts", "registry:lib")],
-    deps: ["recipes-provider"],
+    deps: ["utils", "recipes-provider"],
   }),
   item({
     name: "loading-indicator",
@@ -784,7 +785,7 @@ const components = [
       "Material 3 Expressive loading indicator on React Aria ProgressBar, always indeterminate: a looping morph through seven Material shapes, or through those a project chooses among them, default or contained, 24–240dp. Carries its own keyframes; no animation library.",
     files: [file("components/LoadingIndicator.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "recipe", "recipes-provider", "render-props", "loading-indicator-recipe"],
+    deps: ["recipe", "recipes-provider", "render-props", "loading-indicator-recipe"],
   }),
   item({
     name: "meter",
@@ -793,7 +794,7 @@ const components = [
       "A quantity within a known range (a quota, a disk's use) on React Aria Meter, drawn with the determinate linear progress indicator's anatomy: a colour-role active indicator, secondary-container track, a 4dp gap and a stop indicator. No motion. One of the kit's own: Material 3 does not describe a meter.",
     files: [file("components/Meter.tsx")],
     dependencies: [RAC],
-    deps: ["utils", "render-props"],
+    deps: ["utils", "recipe", "recipes-provider", "render-props"],
   }),
   item({
     name: "color-area",

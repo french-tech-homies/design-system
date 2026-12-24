@@ -44,6 +44,13 @@ import {
   TableHeader,
 } from "@french-tech-homies/design-system/components/Table";
 
+import {
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from "@french-tech-homies/design-system/components/Tabs";
+
 /**
  * Behaviour tests for the containment surfaces. See
  * `stories/interactions/Fields.stories.tsx` for why these live apart from the
@@ -1025,5 +1032,70 @@ export const TreeIsWalkedByTheKeyboard: Story = {
     );
     // The closed level's rows fade before they go.
     await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(2));
+  },
+};
+
+/**
+ * A root inside another of its kind takes the default, not the look of the one
+ * around it; a single `Disclosure` alone reads its group's.
+ */
+export const NestedRootsKeepTheirDefault: Story = {
+  render: () => (
+    <>
+      <Tabs variant="secondary">
+        <TabList aria-label="Outer">
+          <Tab id="a">Outer</Tab>
+        </TabList>
+        <TabPanel id="a">
+          <Tabs data-testid="tabs">
+            <TabList aria-label="Inner">
+              <Tab id="b">Inner</Tab>
+            </TabList>
+            <TabPanel id="b">Inside</TabPanel>
+          </Tabs>
+        </TabPanel>
+      </Tabs>
+      <DisclosureGroup variant="outlined" defaultExpandedKeys={["a"]}>
+        <Disclosure id="a" data-testid="disclosure">
+          <DisclosureHeader>Outer section</DisclosureHeader>
+          <DisclosurePanel>
+            <DisclosureGroup data-testid="group">
+              <Disclosure id="b">
+                <DisclosureHeader>Inner section</DisclosureHeader>
+                <DisclosurePanel>Inside</DisclosurePanel>
+              </Disclosure>
+            </DisclosureGroup>
+          </DisclosurePanel>
+        </Disclosure>
+      </DisclosureGroup>
+      <Table aria-label="Outer table" density="dense">
+        <TableHeader>
+          <Column isRowHeader>Outer</Column>
+        </TableHeader>
+        <TableBody>
+          <Row>
+            <Cell>
+              <Table aria-label="Inner table" data-testid="table">
+                <TableHeader>
+                  <Column isRowHeader>Inner</Column>
+                </TableHeader>
+                <TableBody>
+                  <Row>
+                    <Cell>Inside</Cell>
+                  </Row>
+                </TableBody>
+              </Table>
+            </Cell>
+          </Row>
+        </TableBody>
+      </Table>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId("tabs")).toHaveAttribute("data-variant", "primary");
+    await expect(canvas.getByTestId("disclosure")).toHaveAttribute("data-variant", "outlined");
+    await expect(canvas.getByTestId("group")).toHaveAttribute("data-variant", "plain");
+    await expect(canvas.getByTestId("table")).toHaveAttribute("data-density", "default");
   },
 };

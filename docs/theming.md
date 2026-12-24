@@ -221,9 +221,7 @@ Each is given to `RecipesProvider` by its key, and extended with
 `extend<Name>Recipe`, from the component's file (`ChipGroup`'s from
 `Chip.tsx`, the groups of `Checkbox` and `Radio` from theirs). `base` is the
 root. What only a rule may name (`isDisabled`, …) is in the comment on each
-`extend<Name>Recipe`'s type. The fields' are in "The fields", below, and
-`loadingIndicator`, which has shapes in place of parts and axes, is after the
-table.
+`extend<Name>Recipe`'s type. The fields' are in "The fields", below.
 
 | Key | Parts beside `base` | Axes (**default**) |
 | --- | --- | --- |
@@ -254,6 +252,28 @@ table.
 | `menuItem` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
 | `dialogContent` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
 | `topAppBar` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (**small**; its four names alone) |
+| `avatar` | `image`, `fallback` | none |
+| `meter` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator` | `color` (**primary**) |
+| `progressIndicator` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator`, `circle`, `activeStroke`, `remainingStroke` | none; the default of `shape` (**flat**, `wavy`) |
+| `tooltip` | `content`, `headline`, `supportingText`, `arrow` | `variant` (**plain**) |
+| `previewCard` (`PreviewTrigger`'s card) | none | none |
+| `snackbar` | `region`, `content`, `text`, `action`, `actionStateLayer`, `close`, `closeStateLayer` | none |
+| `modal` (the scrim and the bare panel a `Dialog` stands in) | `overlay` | none |
+| `popover` | `content` | none |
+| `bottomSheet` | `dragHandle`, `dragHandlePill`, `header`, `content`, `scrim`, `panel` | none |
+| `sideSheet` | `header`, `content`, `footer`, `scrim`, `panel`, `track` | none |
+| `carousel` | `scroller`, `frame`, `track`, `spacer`, `layer`, `item`, `container`, `content`, `stateLayer` | none |
+| `disclosure` | `group`, `header`, `trigger`, `stateLayer`, `leadingIcon`, `label`, `indicator`, `panel`, `panelContent` | `variant` (**plain**) |
+| `gridList` | `item` | none |
+| `table` | `container`, `header`, `column`, `columnContent`, `columnResizable`, `columnLabel`, `resizer`, `sortIcon`, `body`, `row`, `cell`, `cellText`, `footer` | `density` (**default**) |
+| `tree` | `item`, `row`, `stateLayer`, `chevron`, `chevronIcon`, `spacer`, `icon`, `title`, `trailing` | `density` (**default**) |
+| `tabs` | `list`, `tab`, `stateLayer`, `content`, `labelRow`, `iconBox`, `icon`, `label`, `indicator`, `panel` | `variant` (**primary**), `selection` |
+| `bottomNavigation` | `list`, `item`, `destination`, `indicator`, `fill`, `stateLayer`, `iconBox`, `icon`, `label` | `selection` |
+| `navigationRail` | `header`, `headerSpace`, `footer`, `list`, `item`, `destination`, `indicator`, `stateLayer`, `iconBox`, `icon`, `text`, `labelBox`, `labelPlace`, `label`, `badgePlace` | `selection` |
+| `navigationDrawer` | `inner`, `header`, `footer`, `divider`, `headline`, `list`, `destination`, `stateLayer`, `icon`, `label`, `trailing`, `scrim`, `panel` | `selection` |
+| `toolbar` | `group`, `fab` | `color` (**standard**) |
+| `menu` (a `ContextMenu` too) | `header`, `divider` | none |
+| `loadingIndicator` | `svg`, `container`, `activeIndicator` | `variant` (**default**, `contained`), and `shapes`, below |
 
 `selection` is `unselected` or `selected`, each a whole look: in `checkbox`,
 `radio` and `switch` its disabled and invalid colours are part of the value.
@@ -283,6 +303,37 @@ the same way, and adds what a menu has:
 
 `stories/actions/FabMenuIdentity.stories.tsx` draws one whole: a FAB whose cut
 closes and whose colour changes, items as plates, and a line from each.
+
+**The selected destination's indicator** has its shape in one part: `indicator`
+in `bottomNavigation` and `navigationRail`, `destination` (the whole row) in
+`navigationDrawer`. The state layer, the focus and the fill follow it:
+
+```tsx
+const cut = "rounded-none rounded-tr-[12px] rounded-bl-[12px] [corner-shape:bevel]";
+const bottomNavigation = extendBottomNavigationRecipe({ slots: { indicator: cut } });
+const navigationRail = extendNavigationRailRecipe({ slots: { indicator: cut } });
+const navigationDrawer = extendNavigationDrawerRecipe({ slots: { destination: cut } });
+```
+
+**A form the component does not let a project replace is changed by a rule**,
+which comes after Material's: a side sheet's corners, or a floating toolbar's,
+which are their form's and win over a slot. The bottom sheet's are in its slot
+`base`, so a slot changes both its forms and a rule the modal one alone.
+
+```tsx
+const sideSheet = extendSideSheetRecipe({
+  compoundVariants: [{ variant: "modal", class: { base: "rounded-none" } }],
+});
+const toolbar = extendToolbarRecipe({
+  compoundVariants: [{ variant: "floating", class: { base: "rounded-shape-small" } }],
+});
+```
+
+`Dialog` has no key: `dialogContent` draws the box, its colour, corners and
+elevation as well as its text, and `modal` the scrim and the bare panel it
+stands in.
+`ContextMenu` has none either: `menu` and `menuItem` draw it. How these parts
+open and close stays the kit's.
 
 **A tag's colour is one entry**, which works in every variant: it sets the
 measures the variants read. The two of the outline may be left out.
@@ -315,8 +366,9 @@ gzipped, on a page with nothing else that runs there, and 2.6 KB beside a kit
 `Button`. A server page draws them as before (`docs/design-decisions.md`,
 "Server components").
 
-**The loading indicator's recipe is data**, not classes: which of Material's
-seven shapes it draws, and in which order.
+**The loading indicator's recipe is data beside classes**: which of Material's
+seven shapes it draws, and in which order, with `slots`, `variants` and
+`compoundVariants` as the others take them.
 
 ```tsx
 const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["pill", "oval"] });
@@ -332,7 +384,8 @@ itself with its `shapes` prop, which wins over any recipe;
 
 A loading `Button` (`isLoading`) draws the recipe's shapes too, in its icon's
 place, at the icon's size and in the button's colour: a FAB and a dialog's
-actions included. Where no recipe is given it keeps its round arc, and the
+actions included, and with a recipe that changes the colours alone (its shapes
+are then the seven). Where no recipe is given it keeps its round arc, and the
 shapes' outlines stay out of the bundle; give `loadingIndicatorRecipe` itself
 to have Material's seven in the buttons.
 
@@ -345,7 +398,7 @@ no update writes them.
 Write the look in words in your `DESIGN.md` first, under `## Shapes and
 variants`; the recipe file is written from it (`skills/ds-identity/SKILL.md`,
 "What tokens cannot say"). `docs/handoff-identity-seams.md` is how the
-components with no recipe yet get theirs.
+components with no recipe yet (those of `components/color/`) get theirs.
 
 ### The fields: one recipe for all of them
 

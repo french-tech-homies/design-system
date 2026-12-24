@@ -377,10 +377,11 @@ list, since each release opens more. A shape, a variant or a colour of the
 project's, another default, a pressed shape or none, the dip under a press, how
 a FAB menu opens, and a class on one of its parts are values the project adds with it, in a file of
 its own, all given once at the root by `RecipesProvider`
-(`<kit>/recipes-provider.tsx`). For `LoadingIndicator`, the value is which of
+(`<kit>/recipes-provider.tsx`). `LoadingIndicator`'s says also which of
 Material's seven shapes are drawn (`extendLoadingIndicatorRecipe`), in a
-loading `Button` too. Never copy the component for its look, and never write
-the same classes on every instance.
+loading `Button` too. A `Dialog` is restyled by `dialogContent` (its box) and
+`modal` (its scrim), a `ContextMenu` by `menu` and `menuItem`. Never copy
+the component for its look, and never write the same classes on every instance.
 Use the names the project's recipe has (read its file, and its `## Shapes and
 variants` in `DESIGN.md`); a name it lacks is an error in the console. How a
 recipe is written: the `ds-identity` skill, "What tokens cannot say", and the
@@ -409,7 +410,11 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   `className` on the component, a class on one of its
   named parts through `classNames` (on a component whose doc comment lists
   its parts: `Tooltip`, `Card`, `Carousel` and `CarouselItem`, `Table`'s
-  `Column` and `Cell`, `IconButton`, `FabMenu`, `Chip` and `ChipGroup`, `SplitButton`,
+  `Column` and `Cell`, `Avatar`, `Meter`, `ProgressIndicator`,
+  `LoadingIndicator`, `Snackbar`, `BottomSheet`, `SideSheet`, `Modal`,
+  `DisclosureTrigger`, `Tab`, `TreeItem`, `BottomNavigation`,
+  `NavigationRail`, `NavigationDrawer`, `Toolbar`, `Menu`, `IconButton`,
+  `FabMenu`, `Chip` and `ChipGroup`, `SplitButton`,
   `Segment`, `Pressable`, `Breadcrumb`, `Checkbox`, `Radio`, their groups,
   `Switch`, `Slider`, the fields, `ImageField`, the search,
   `Tag`, `Badge`, `EmptyState`, `ListItem`, `MenuItem`, `DialogContent`,
