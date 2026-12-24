@@ -187,7 +187,7 @@ The check is `.storybook/motion.setup.ts`, and its reader
 ### Screenshots — every catalog story has a baseline
 
 ```bash
-npm run screenshots                                          # compare, as CI does (Docker)
+npm run screenshots                                          # compare, as CI does
 npm run screenshots:update -- stories/actions/Button.stories.tsx  # re-baseline what changed on purpose
 ```
 
@@ -200,10 +200,21 @@ from wrong, only changed from unchanged: a part repainted by accident fails
 its pull request with that story's diff, and whether a change is right stays
 a person's look in the catalog.
 
-The pictures are made and compared in one place, the Playwright image for the
+The pictures are made and compared on one ground, the Playwright image for the
 version `package.json` pins (`mcr.microsoft.com/playwright:v<version>-noble`):
-CI runs in it, and `npm run screenshots` runs the story tests in it through
-Docker, with whatever Vitest arguments follow `--`. A plain
+CI runs in it. `npm run screenshots` runs the story tests, with whatever Vitest
+arguments follow `--`, in the first of these that can:
+
+1. **On this machine, with no Docker**, where it matches the image: the system,
+   the pinned Playwright and its Chromium, every font file and the font
+   configuration, as `scripts/screenshots-image.json` records them.
+2. **In the image, through Docker**, on any other machine (macOS, Windows, other
+   fonts, no pinned browser), after saying what differs.
+3. **Nowhere**, without either: it says what differs, exits 1 and writes no
+   baseline. The pictures are then CI's, as below.
+
+A change of the pinned Playwright records its image again, by the command in
+the header of `scripts/screenshots.mjs`; CI holds the record to the image. A plain
 `npm run test-storybook` compares no pictures, since a machine's own fonts
 and rendering would make every one differ. What moves is held still: the page
 is drawn under `prefers-reduced-motion: reduce` with Playwright finishing any
@@ -214,7 +225,8 @@ still cannot be drawn the same way twice is left out with the tag
 
 When a comparison fails, CI keeps the expected, actual and diff images in the
 run's `screenshots-1` or `screenshots-2` artifact, by the shard that drew them,
-and lists the stories in its summary. Without Docker, a picture there that was
+and lists the stories in its summary. Where neither this machine nor Docker can
+draw them, a picture there that was
 changed on purpose becomes the baseline as it is: `<name>-actual.png` (or `-reference.png`, for a new story) renamed to
 `screenshots/material/<name>.png`. CI also fails on a picture no
 story keeps (`scripts/check-screenshots.mjs`).

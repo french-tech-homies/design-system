@@ -4,12 +4,15 @@
 
      npm run storybook:check     # node's test runner, with the serve checks
 
-   No browser and no Docker here: the image a baseline is made in, the one
-   the CI compares in, and what counts as a missing or left-behind picture.
+   No story is drawn and no Docker runs here: the image a baseline is made in,
+   the one the CI compares in, which machine draws as it does, and what counts
+   as a missing or left-behind picture. In the CI, which runs in the image, the
+   record of it is held to the image, whose browser starts for that.
    ========================================================================== */
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -17,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 import { compare, comparedStories, listed } from "./check-screenshots.mjs";
 import { failures } from "./screenshots-report.mjs";
-import { imageFor, userFor } from "./screenshots.mjs";
+import { differences, drawingEnv, imageFor, machine, placeFor, userFor } from "./screenshots.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -50,6 +53,72 @@ test("the container writes as the caller, except under rootless Docker, whose ro
   assert.deepEqual(userFor(["name=seccomp,profile=builtin", "name=rootless"], 1000, 1000), []);
   assert.deepEqual(userFor(["name=seccomp,profile=builtin"], undefined, undefined), []);
 });
+
+const image = JSON.parse(read("scripts/screenshots-image.json"));
+const [aFont] = Object.keys(image.fonts);
+const without = (files, path) => Object.fromEntries(Object.entries(files).filter(([file]) => file !== path));
+
+test("the record is of the image package.json's playwright pins", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.equal(image.image, imageFor(pkg));
+  assert.equal(image.playwright, pkg.devDependencies.playwright);
+});
+
+test(
+  "the record is what the image holds",
+  { skip: process.env.GITHUB_ACTIONS !== "true" && "only the CI is known to run in the image" },
+  async () => assert.deepEqual(await machine(), image),
+);
+
+for (const [name, here, about] of [
+  ["a matching machine", image, []],
+  ["another system", { image: image.image, system: "darwin arm64" }, ["system"]],
+  ["no browser", { ...image, chromium: "none" }, ["chromium"]],
+  ["another Playwright", { ...image, playwright: "1.0.0" }, ["playwright"]],
+  ["a record of another image", { ...image, image: "playwright:next" }, ["image"]],
+  ["a font missing", { ...image, fonts: without(image.fonts, aFont) }, ["fonts"]],
+  ["a font more", { ...image, fonts: { ...image.fonts, "/home/a/.fonts/Own.ttf": "0" } }, ["fonts"]],
+  ["a font of another version", { ...image, fonts: { ...image.fonts, [aFont]: "0" } }, ["fonts"]],
+  ["a font setting more", { ...image, fontconfig: { ...image.fontconfig, "/etc/fonts/local.conf": "0" } }, ["fontconfig"]],
+]) {
+  test(`${name}: ${about.length ? "Docker draws, or nothing does" : "it draws, Docker or not"}`, () => {
+    const differs = differences(here, image);
+    assert.deepEqual(differs.map((line) => line.split(":")[0]), about);
+    assert.equal(placeFor(differs, true), about.length ? "docker" : "here");
+    assert.equal(placeFor(differs, false), about.length ? "nowhere" : "here");
+  });
+}
+
+test("this machine draws in the image's locale, whatever the caller's", () => {
+  const caller = { LANG: "fr_FR.UTF-8", LC_ALL: "fr_FR.UTF-8", LANGUAGE: "fr", FC_LANG: "fr", MD3_STORY_TABS: "2" };
+  assert.deepEqual(drawingEnv(caller), {
+    LANG: "C.UTF-8", LC_ALL: "C.UTF-8", CI: "1", MD3_SCREENSHOTS: "1", MD3_STORY_TABS: "2",
+  });
+});
+
+// The commands the script may start stand in a folder that is the whole PATH:
+// with no fc-list there, the machine has none of the image's fonts.
+for (const [name, dockerRuns] of [["no Docker: nothing is drawn or written", false], ["Docker: it draws there", true]]) {
+  test(`an update on a machine that does not match, with ${name}`, () => {
+    const bin = mkdtempSync(join(tmpdir(), "md3-bin-"));
+    const stub = (command, body) => writeFileSync(join(bin, command), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+    stub("npx", `: > "${bin}/drew-here"`);
+    if (dockerRuns) stub("docker", `if [ "$1" = info ]; then echo '[]'; else echo "$@" > "${bin}/drew-in-docker"; fi`);
+    const story = "stories/actions/Button.stories.tsx";
+    const update = spawnSync(process.execPath, [join(root, "scripts/screenshots.mjs"), "--update=all", story], {
+      env: { ...process.env, PATH: bin },
+      encoding: "utf8",
+    });
+    assert.equal(update.status, dockerRuns ? 0 : 1, update.stderr);
+    assert.equal(existsSync(join(bin, "drew-here")), false);
+    assert.equal(existsSync(join(bin, "drew-in-docker")), dockerRuns);
+    if (dockerRuns) {
+      assert.ok(readFileSync(join(bin, "drew-in-docker"), "utf8").trimEnd().endsWith(`--update=all ${story}`));
+    } else {
+      assert.match(update.stderr, /screenshots-1/);
+    }
+  });
+}
 
 test("a catalog story has one picture, a behaviour test none, and nothing else is kept", () => {
   const index = {

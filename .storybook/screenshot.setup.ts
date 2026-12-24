@@ -11,9 +11,9 @@
  * fails its pull request, and a part repainted on purpose is re-baselined by
  * `npm run screenshots:update`.
  *
- * The comparison runs only where the baselines were made: the Playwright
- * image the CI runs in, which `scripts/screenshots.mjs` also runs, sets
- * `MD3_SCREENSHOTS`. Anywhere else a machine's fonts and rendering would make
+ * The comparison runs only where the baselines can be made: the CI, in the
+ * Playwright image, and `scripts/screenshots.mjs`, in that image or on a
+ * machine that matches it, set `MD3_SCREENSHOTS`. Anywhere else a machine's fonts and rendering would make
  * every picture differ, so a plain `npm run test-storybook` compares none.
  *
  * What moves is held still: the page is compared under

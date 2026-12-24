@@ -50,7 +50,8 @@ are its own is listed once: `README.md`, "The kit's own".
   once, under Material. The Editorial preset is an example and is not tested.
 - `screenshots/`: the committed baseline of each catalog and identity story,
   `material/<story-id>.dark.png`, one a story, in dark, compared by the story
-  tests inside the Playwright image (`.storybook/screenshot.setup.ts`). A
+  tests inside the Playwright image or on a machine that matches it
+  (`.storybook/screenshot.setup.ts`). A
   behaviour test and `MD3/Your theme` have none (`scripts/pictured.mjs`).
 - `skills/`: what a project's agent reads (`ds-identity`, `ds-build`,
   `ds-spec`).
@@ -118,8 +119,8 @@ npm run build-storybook
 npx playwright install chromium # once: the story tests' browser
 node node_modules/@playwright/mcp/node_modules/playwright-core/cli.js install chromium  # once: the browser server's own
 npm run test-storybook          # every story, rendered, played and axe-checked, once, under Material
-npm run screenshots             # the same in the CI's Playwright image (Docker), each pictured story's screenshot compared
-npm run screenshots:update -- <story file>   # re-baseline what changed on purpose, in that image
+npm run screenshots             # the same, each pictured story's screenshot compared: on this machine where it matches the CI's Playwright image, else in it (Docker)
+npm run screenshots:update -- <story file>   # re-baseline what changed on purpose, in the same place
 npm run md3 -- page <component> guidelines   # the live Material 3 spec
 npx playwright screenshot <url> <file>       # the fallback picture of one story (see "Seeing a story")
 ```
@@ -155,8 +156,9 @@ that leaves a difference means its output was not committed.
 `npm run build-storybook` and `npm run test-storybook` are the heavy checks.
 `.github/workflows/checks.yml` runs both, after the cheap ones, on every pull
 request, inside the Playwright image, with each pictured story's screenshot
-compared to `screenshots/`. `npm run screenshots` is the same comparison locally, in
-the same image through Docker, and as heavy. Run one locally only where a change needs it to be trusted: one at a
+compared to `screenshots/`. `npm run screenshots` is the same comparison locally, and
+as heavy: on this machine where its system, browser and fonts are the image's,
+else in the image through Docker. Run one locally only where a change needs it to be trusted: one at a
 time, in the foreground, never beside a running Storybook: run
 `npm run storybook:stop` first.
 
@@ -198,7 +200,9 @@ npm run storybook:stop       # says the port is free
   `npm run screenshots:update -- <story file>` (or `-t`), the
   pictures committed with the change, and the closeout names them. Look at
   the new pictures before committing: a baseline holds whatever it is given.
-  Without Docker, the CI's `screenshots-1` and `screenshots-2` artifacts hold
+  It needs no Docker on a machine that matches the CI's image. On one that
+  does not, it says what differs and uses Docker; with neither, it writes
+  nothing, and the CI's `screenshots-1` and `screenshots-2` artifacts hold
   each changed picture (`docs/catalog-and-tests.md`, "Screenshots").
 - **Stop.** `npm run storybook:stop` stops the process group its own record
   names, waits until the port is free and says so. Never stop a Storybook

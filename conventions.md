@@ -357,7 +357,7 @@ MD3 dictate anatomy, tokens and behaviour on top.
     npm run build-storybook    # what CI runs
     npm run theme:resolve      # refresh tokens/resolved.json
     npm run test-storybook   # every story, rendered + axe
-    npm run screenshots      # the same, with each pictured story's screenshot compared (Docker)
+    npm run screenshots      # the same, with each pictured story's screenshot compared: on a machine that matches the CI's image, else in it (Docker)
 
 Stories live in `stories/`, grouped by Material's taxonomy —
 Foundations, Actions, Communication, Containment, Navigation, Selection. Each
