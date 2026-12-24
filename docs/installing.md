@@ -210,9 +210,10 @@ npm ci && npm run registry:build
 which writes what git does not hold: `RELEASE.json`, the release your copy is
 from, and the skills as your agent reads them, in `built/skills/` (copy those
 into your `.claude/skills/`, not `skills/`, whose pages are not put together
-yet). Then copy the folder, without its `node_modules/`, anywhere in your
-source tree, as `ds/` (`src/ds`, `app/ui/ds`). Its imports are relative, so
-any path works.
+yet). Then copy the folder, without its `node_modules/`, its `.git` and its
+`.gitignore`, anywhere in your source tree, as `ds/` (`src/ds`, `app/ui/ds`).
+Its imports are relative, so any path works. The kit's `.gitignore` would keep
+`RELEASE.json` out of your repository, and the update check reads it.
 
 **2. Install the dependencies**, at the ranges the kit is tested on:
 

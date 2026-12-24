@@ -7,8 +7,8 @@ What a recipe is, how it is given and what every one follows:
 | --- | --- | --- |
 | `fabMenu` | `fab`, `fabStateLayer`, `fabIcons`, `fabIcon`, `closeIcon`, `list`, `row`, `connector`, `item`, `itemStateLayer`, `icon`, `label` | `color` (**primary**), `size` (**medium**), `shape` (**round**), `motion` (**grow**, `none`), `press` (**dip**) |
 
-**A FAB menu** (`extendFabMenuRecipe`, the provider's key `fabMenu`) opens
-the same way, and adds what a menu has:
+**A FAB menu** is extended with `extendFabMenuRecipe` and given to
+`RecipesProvider` as `fabMenu`, as every recipe is. It adds what a menu has:
 
 - **`row`** is an item's place, and keeps still. **`connector`**, beside the
   item in it, is what a project draws between an item and the FAB, a line say.

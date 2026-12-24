@@ -72,8 +72,8 @@ spec gives `primary`) until its own fix card.
 
 A token changes a value. A **recipe** changes what a name means: it is the
 table of classes a component is drawn from, by part and by prop. A component
-that has one exports it (`buttonRecipe`, Material's; each has its page in
-[theming/](theming/)) and is drawn with the project's where
+that has one exports it (`buttonRecipe`, Material's; "The components that have
+a recipe" and "The fields", below, say which) and is drawn with the project's where
 `RecipesProvider` gives one, so a project changes the look without copying a
 component or editing a kit file:
 
