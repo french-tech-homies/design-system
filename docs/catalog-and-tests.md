@@ -214,9 +214,8 @@ still cannot be drawn the same way twice is left out with the tag
 
 When a comparison fails, CI keeps the expected, actual and diff images in the
 run's `screenshots-1` or `screenshots-2` artifact, by the shard that drew them,
-and lists the stories in its summary. Without
-Docker, a picture there that was changed on purpose becomes the baseline as it
-is: `<name>-actual.png` (or `-reference.png`, for a new story) renamed to
+and lists the stories in its summary. Without Docker, a picture there that was
+changed on purpose becomes the baseline as it is: `<name>-actual.png` (or `-reference.png`, for a new story) renamed to
 `screenshots/material/<name>.png`. CI also fails on a picture no
 story keeps (`scripts/check-screenshots.mjs`).
 

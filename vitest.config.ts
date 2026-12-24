@@ -102,12 +102,12 @@ export default defineConfig({
     //     2      379s             5.1 GB           3.0
     //     3      269s             5.7 GB           4.1
     //     4      248s and 298s    6.4 and 5.5 GB   5.8 and 6.6
-    //     6      239s and 220s    6.9 and 7.3 GB   8.2 and 9.1
+    //     6      184s to 270s     6.9 and 7.3 GB   8.2 and 9.1
     //
     // Past 3 tabs the four cores are full: little is gained, and what a story
     // does late on a busy machine shows. So the CI cuts the files into two
-    // shards, each on a runner of its own at 2 tabs: 174s to 221s a shard over
-    // eight runs. The two were measured at 3 tabs too: 126s and 195s.
+    // shards, each on a runner of its own at 2 tabs: 166s to 247s a shard, over
+    // sixteen runs. At 3 tabs the shards took 127s and 195s.
     //
     // The knob is the variable, not `--maxWorkers`: the browser pool reads the
     // count off the project's own config, which sets it here.
