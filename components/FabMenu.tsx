@@ -7,7 +7,7 @@ import { configOf, extendRecipe, type RecipeExtension, sayUnknownNames } from ".
 import { useRecipe } from "../recipes-provider";
 import { focusRing, tv } from "../utils";
 import { type IconComponent, XIcon } from "../icons";
-import { fabCorners } from "./Button";
+import { fabCorners, fabIconSizes } from "./Button";
 
 /**
  * Material's FAB menu, as a recipe: its parts (`slots`), and on each axis
@@ -277,9 +277,6 @@ export function extendFabMenuRecipe(
 /** A recipe for the FAB menus under it alone. It wins over `RecipesProvider`,
     wherever each one sits; empty where none is given. */
 export const FabMenuRecipeContext = React.createContext<FabMenuRecipe | null>(null);
-
-/** The FAB's icon by size; the close button's is 20dp. */
-const fabIconSizes: Record<FabMenuSize, number> = { small: 24, medium: 24, large: 36 };
 
 export type FabMenuItem = {
   id: string;

@@ -403,6 +403,10 @@ function checkLook(recipe: ButtonRecipe, look: Named) {
   }
 }
 
+/** `md.comp.fab.*.icon.size`, for the plain FAB and the closed button of
+ *  `FabMenu`. An extended FAB's icon is 24dp at every size. */
+export const fabIconSizes: Record<FabSize, number> = { small: 24, medium: 24, large: 36 };
+
 /** `md.comp.button.<size>.icon.size`. */
 const iconSizes: Record<ButtonSize, number> = {
   xsmall: 20,
@@ -585,7 +589,8 @@ type ButtonComponent = {
  * `RecipesProvider` (`docs/theming.md`, "A component's recipe").
  * `variant="fab"` is the FAB, and with children the extended FAB; its corners
  * are the recipe's shape `fab`: 12dp, 16dp or 28dp at `small`, `medium` or
- * `large`, and 16dp extended.
+ * `large`, and 16dp extended. Its icon is 24dp, and 36dp in a `large` FAB with
+ * no label.
  * `color="error"` is the destructive button (see the styles).
  *
  * | `size` | height | side padding | icon | icon–label | label | outline |
@@ -712,7 +717,7 @@ function ButtonContent({
   const recipe = useButtonRecipe();
   const { stateLayer, content, icon, label } = recipe(styleProps);
   const chosen = useChosenLoadingIndicator();
-  const iconSize = isFab ? 24 : iconSizes[size];
+  const iconSize = isExtendedFab ? 24 : isFab ? fabIconSizes[size as FabSize] : iconSizes[size];
   const hasLabel = isExtendedFab || (!isFab && children !== undefined);
   return (
     <>

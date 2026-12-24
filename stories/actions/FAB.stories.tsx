@@ -35,10 +35,14 @@ export const Extended: Story = {
 
 export const Loading: Story = { args: { isLoading: true } };
 
-const SIZES = { small: "12px", medium: "16px", large: "28px" } as const;
+const SIZES = {
+  small: { corner: "12px", icon: "24px" },
+  medium: { corner: "16px", icon: "24px" },
+  large: { corner: "28px", icon: "36px" },
+} as const;
 
 /** A FAB and the closed button of a FAB menu, side by side at each size: at
- *  rest they are one drawing, on Material's corners. */
+ *  rest they are one drawing, with Material's corners and icon. */
 export const BesideTheFabMenu: Story = {
   render: () => (
     <div className="flex items-center gap-8">
@@ -60,13 +64,20 @@ export const BesideTheFabMenu: Story = {
   ),
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
-    for (const [size, corner] of Object.entries(SIZES))
+    for (const [size, { corner, icon }] of Object.entries(SIZES))
       await step(size, async () => {
-        const fab = getComputedStyle(canvas.getByRole("button", { name: `Add, ${size}` }));
-        const closed = getComputedStyle(canvas.getByRole("button", { name: `Create, ${size}` }));
+        const buttons = ["Add", "Create"].map((name) =>
+          canvas.getByRole("button", { name: `${name}, ${size}` }),
+        );
+        const [fab, closed] = buttons.map((el) => getComputedStyle(el)) as [
+          CSSStyleDeclaration,
+          CSSStyleDeclaration,
+        ];
         await expect(fab.borderTopLeftRadius).toBe(corner);
         for (const property of ["width", "height", "borderRadius", "backgroundColor"] as const)
           await expect(closed[property], property).toBe(fab[property]);
+        for (const button of buttons)
+          await expect(getComputedStyle(button.querySelector("svg")!).width, "icon").toBe(icon);
       });
   },
 };
