@@ -78,8 +78,8 @@ const holdTheNetwork: BrowserCommand<[]> = async ({ page, context }) => {
  * the catalog's toolbar, and nothing here runs under it. A project answers
  * for the contrast of its own colours, with the generator's warning.
  *
- * Inside the Playwright image (`MD3_SCREENSHOTS`, set by the CI and by
- * `npm run screenshots`), a catalog or identity story's page is also compared
+ * In the Playwright image, or on a machine that matches it (`MD3_SCREENSHOTS`,
+ * set by the CI and by `npm run screenshots`), a catalog or identity story's page is also compared
  * to its baseline in `screenshots/`: see `pictureIn` above and
  * `.storybook/screenshot.setup.ts`.
  */
@@ -117,8 +117,7 @@ export default defineConfig({
     // to fs" and leaves no actual or diff picture.
     api: { allowWrite: true },
     // A catalog story's screenshot, after it played and passed axe. Compared only
-    // inside the Playwright image (`MD3_SCREENSHOTS`), where the baselines
-    // were made: see `.storybook/screenshot.setup.ts`. An array, never a
+    // where a baseline can be made (`MD3_SCREENSHOTS`): see `.storybook/screenshot.setup.ts`. An array, never a
     // string: `storybookTest` copies a string into its own list, the merge
     // adds it again, and every hook in it then runs twice.
     // `focus.setup.ts` first: hooks run last-registered first, so its walk
