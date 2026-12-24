@@ -198,8 +198,8 @@ npm run storybook:stop       # says the port is free
   `npm run screenshots:update -- <story file>` (or `-t`), the
   pictures committed with the change, and the closeout names them. Look at
   the new pictures before committing: a baseline holds whatever it is given.
-  Without Docker, the CI's `screenshots` artifact holds each changed
-  picture (`docs/catalog-and-tests.md`, "Screenshots").
+  Without Docker, the CI's `screenshots-1` and `screenshots-2` artifacts hold
+  each changed picture (`docs/catalog-and-tests.md`, "Screenshots").
 - **Stop.** `npm run storybook:stop` stops the process group its own record
   names, waits until the port is free and says so. Never stop a Storybook
   any other way: not by a name or a port pattern (`pkill`, `killall`, a

@@ -41,6 +41,8 @@ async function expectOwn() {
 }
 
 export const OneLookForBoth: Story = {
+  // The menu is clicked open: see .storybook/screenshot.setup.ts.
+  parameters: { screenshot: { placeAgain: true } },
   render: () => (
     <RecipesProvider recipes={recipes}>
       <div className="flex h-60 w-80 items-start justify-between">

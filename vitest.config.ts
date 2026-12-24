@@ -7,6 +7,7 @@ import type { BrowserCommand } from "vitest/node";
 import { defineConfig } from "vitest/config";
 
 import { PICTURED_PRESET } from "./scripts/pictured.mjs";
+import { storyTabs } from "./scripts/story-tabs.mjs";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -87,26 +88,30 @@ export default defineConfig({
     storybookTest({ configDir: path.join(dirname, ".storybook") }),
   ],
   test: {
-    // One browser, one tab. Left to itself Vitest's browser pool
-    // opens `min(12, cores - 1)` tabs (`createBrowserPool` →
-    // `getThreadsCount`): two such runs at once took a 20 GB WSL box down on
-    // 2026-08-28.
+    // One browser, one tab, unless `MD3_STORY_TABS` asks for more
+    // (`scripts/story-tabs.mjs`). Left to itself Vitest opens a tab a core, up
+    // to 12: two such runs at once took a 20 GB WSL box down on 2026-08-28.
     //
-    // Measured on that box while the suite still ran twice, under two presets
-    // side by side (warm Vite cache, 104 files / 664 tests, peak sampled every
-    // 2 s). It runs once now, with half the tabs and processes of each line:
+    // Measured on the CI's runner, GitHub's standard public one (4 cores,
+    // 16 GB), in the Playwright image with the screenshots compared
+    // (2026-12-24, 151 files / 874 tests; RAM is the whole machine's, about
+    // 1.8 GB before the tests start):
     //
-    //     setting                  wall   chromium procs (tabs)   peak RAM
-    //     default                   21s   34 (24)                  17.6 GB
-    //     maxWorkers: 2             28s   14  (4)                   6.9 GB
-    //     fileParallelism: false    37s   12  (2)                   5.6 GB
+    //     tabs   wall             peak RAM         peak load
+    //     1      775s             3.9 GB           2.4
+    //     2      379s             5.1 GB           3.0
+    //     3      269s             5.7 GB           4.1
+    //     4      248s and 298s    6.4 and 5.5 GB   5.8 and 6.6
+    //     6      184s to 270s     6.9 and 7.3 GB   8.2 and 9.1
     //
-    // 1.8x the wall clock for a third of the memory, and a cost that no
-    // longer scales with the core count. `maxWorkers` is the knob to reach
-    // for if that ever gets too slow — but set it *here*, not on the CLI:
-    // the browser pool reads it off the project's own config, so a
-    // `--maxWorkers` flag silently leaves the run unbounded.
-    fileParallelism: false,
+    // Past 3 tabs the four cores are full: little is gained, and what a story
+    // does late on a busy machine shows. So the CI cuts the files into two
+    // shards, each on a runner of its own at 2 tabs: 166s to 247s a shard, over
+    // sixteen runs. At 3 tabs the shards took 127s and 195s.
+    //
+    // The knob is the variable, not `--maxWorkers`: the browser pool reads the
+    // count off the project's own config, which sets it here.
+    maxWorkers: storyTabs(process.env),
     // Storybook's add-on turns the test server's file writing off unless this
     // file sets it, and a failed comparison then ends in "Couldn't write file
     // to fs" and leaves no actual or diff picture.

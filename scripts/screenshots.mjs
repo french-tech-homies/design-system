@@ -17,7 +17,7 @@
  * Its own Linux `node_modules` is kept apart from this checkout's, under
  * `node_modules/.cache/md3-screenshots/`, and installed again only when the
  * lockfile moves. Where Docker cannot run, the CI is the fallback: a failed
- * comparison keeps its actual image in the run's `screenshots` artifact, and
+ * comparison keeps its actual image in the run's `screenshots-<shard>` artifact, and
  * that image, renamed to the baseline's name, is the new baseline.
  */
 import { spawnSync } from "node:child_process";
@@ -82,6 +82,8 @@ function run(image, args) {
       "-e", "HOME=/tmp/home",
       "-e", "CI=1",
       "-e", "MD3_SCREENSHOTS=1",
+      // Handed on only where the caller set it: one tab otherwise.
+      "-e", "MD3_STORY_TABS",
       "-v", `${root}:/work`,
       "-v", `${modules}:/work/node_modules`,
       "-w", "/work",
@@ -91,7 +93,7 @@ function run(image, args) {
     { stdio: "inherit" },
   );
   if (docker.error) {
-    console.error(`docker could not run (${docker.error.message}). Without it, the CI's screenshots artifact is the fallback: see this file's header.`);
+    console.error(`docker could not run (${docker.error.message}). Without it, the CI's screenshots artifacts are the fallback: see this file's header.`);
     process.exit(1);
   }
   process.exit(docker.status ?? 1);
