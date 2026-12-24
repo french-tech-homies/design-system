@@ -72,8 +72,8 @@ spec gives `primary`) until its own fix card.
 
 A token changes a value. A **recipe** changes what a name means: it is the
 table of classes a component is drawn from, by part and by prop. A component
-that has one exports it (`buttonRecipe`, Material's; the table below lists
-them, and "The fields" the fields') and is drawn with the project's where
+that has one exports it (`buttonRecipe`, Material's; each has its page in
+[theming/](theming/)) and is drawn with the project's where
 `RecipesProvider` gives one, so a project changes the look without copying a
 component or editing a kit file:
 
@@ -153,12 +153,6 @@ layout renders `<Identity>`.
   rule of its own as above, and so does one of Material's the project
   replaced. Asked a colour it has no rule for, the button says so as an error
   in the console.
-- **An icon button's variant says what it is in each state**, with a rule
-  each, and nothing warns of one left out. `selection: "selected"`: without
-  it a toggle looks the same on and off. `container: "none"` and `"drawn"`,
-  what `isContained` asks: without them the prop changes nothing.
-  `isDisabled: true`: without it a disabled button has Material's grey
-  container, a transparent variant included.
 - **A wrong name throws** where the recipe is made, naming the ones there
   are. A button given a name its recipe lacks says so as an error in the
   console, and does not take the page down.
@@ -203,9 +197,6 @@ layout renders `<Identity>`.
   group's `press`, `widen` or `none`, and with `none` the button's own dip is
   back. A default `size` of the group's sets its space alone; one given as a
   prop reaches its buttons.
-- **A FAB's corners are `Button`'s shape `fab`**, which a default shape does
-  not change: `variants: { shape: { fab: cut } }` gives it to the FAB and the
-  extended FAB.
 - **A component with no axis is changed through its parts**, by `slots`. A
   class added to a part wins over the kit's of the same property and state, so
   a state's effect is left out by the class that undoes it
@@ -217,64 +208,15 @@ layout renders `<Identity>`.
 
 #### The components that have a recipe
 
+Each has a page of its own in the folder [theming/](theming/), named as the
+component is: its key, its parts, its axes and their defaults, and what is its
+own to say.
+
 Each is given to `RecipesProvider` by its key, and extended with
 `extend<Name>Recipe`, from the component's file (`ChipGroup`'s from
 `Chip.tsx`, the groups of `Checkbox` and `Radio` from theirs). `base` is the
 root. What only a rule may name (`isDisabled`, …) is in the comment on each
 `extend<Name>Recipe`'s type. The fields' are in "The fields", below.
-
-| Key | Parts beside `base` | Axes (**default**) |
-| --- | --- | --- |
-| `button` | `stateLayer`, `content`, `icon`, `label` | `variant` (**filled**), `size` (**small**), `shape` (**round**, `square`; `fab` for a FAB), `color` (**primary**), `press` (**dip**) |
-| `iconButton` | `stateLayer`, `icon` | `variant` (**filled**), `size` (**small**), `shape` (**round**), `press` (**dip**), `container` |
-| `buttonGroup` | `item`, `button`, `iconButton` | `size` (**small**), `shape` (**round**), `press` (**widen**) |
-| `splitButton` | `leading`, `trailing`, `chevron` | `variant` (**filled**), `size` (**small**), `shape` (**round**) |
-| `fabMenu` | `fab`, `fabStateLayer`, `fabIcons`, `fabIcon`, `closeIcon`, `list`, `row`, `connector`, `item`, `itemStateLayer`, `icon`, `label` | `color` (**primary**), `size` (**medium**), `shape` (**round**), `motion` (**grow**, `none`), `press` (**dip**) |
-| `segmentedButton` | `segment`, `stateLayer`, `content`, `icon`, `label` | `selection`, `press` (**dip**) |
-| `pressable` | `stateLayer` | none |
-| `chip` | `row`, `stateLayer`, `label`, `icon`, `checkIcon`, `trailingIcon`, `action`, `remove`, `partLayer` | `variant` (its three names alone), `press` (**dip**) |
-| `chipGroup` (a `ChipSet` takes its `row`) | `label`, `row`, `strip`, `message` | none |
-| `link` | none | `color` (**primary**), `underline` (**always**) |
-| `breadcrumbs` | `item`, `link`, `separator` | none |
-| `checkbox` | `target`, `stateLayer`, `box`, `icon`, `field`, `error` | `selection` |
-| `checkboxGroup` | `label`, `supportingText`, `error` | none |
-| `radio` | `target`, `stateLayer`, `ring`, `dot` | `selection` |
-| `radioGroup` | `label`, `supportingText`, `error` | `orientation` (**vertical**) |
-| `switch` | `track`, `target`, `stateLayer`, `handle`, `icon`, `text`, `label`, `supportingText` | `selection`, `labelPosition` (**end**) |
-| `slider` | `label`, `output`, `track`, `segment`, `stop`, `thumb` | `track` (`active`, `inactive`) |
-| `tag` | `label` | `variant` (**tonal**), `color` (**secondary**) |
-| `card` (its `CardContent` too) | `stateLayer`, `content`, `media`, `header`, `headline`, `supportingText`, `actions` | `variant` (**filled**) |
-| `badge` | `text` | `color` (**error**) |
-| `divider` | none | `variant` (**full-width**) |
-| `emptyState` | `content`, `mediaContainer`, `media`, `textContainer`, `title`, `description`, `actionsContainer` | `size` (**md**) |
-| `skeleton` | none | `shape` (**text**) |
-| `listItem` | `stateLayer`, `leadingElement`, `content`, `headline`, `supportingText`, `trailingElement` | `selection` |
-| `menuItem` | `stateLayer`, `leadingIcon`, `content`, `label`, `supportingText`, `shortcut`, `trailingIcon` | `selection` |
-| `dialogContent` | `header`, `icon`, `title`, `supportingText`, `body`, `actions` | none |
-| `growSurface` | `surface`, `head`, `close`, `title`, `body` | none |
-| `topAppBar` | `row`, `leading`, `inlineTitle`, `stackedTitle`, `title`, `subtitle`, `search`, `actions` | `variant` (**small**; its four names alone) |
-| `avatar` | `image`, `fallback` | none |
-| `meter` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator` | `color` (**primary**) |
-| `progressIndicator` | `header`, `label`, `value`, `track`, `activeIndicator`, `remainingTrack`, `stopIndicator`, `circle`, `activeStroke`, `remainingStroke` | none; the default of `shape` (**flat**, `wavy`) |
-| `tooltip` | `content`, `headline`, `supportingText`, `arrow` | `variant` (**plain**) |
-| `previewCard` (`PreviewTrigger`'s card) | none | none |
-| `snackbar` | `region`, `content`, `text`, `action`, `actionStateLayer`, `close`, `closeStateLayer` | none |
-| `modal` (the scrim and the bare panel a `Dialog` stands in) | `overlay` | none |
-| `popover` | `content` | none |
-| `bottomSheet` | `dragHandle`, `dragHandlePill`, `header`, `content`, `scrim`, `panel` | none |
-| `sideSheet` | `header`, `content`, `footer`, `scrim`, `panel`, `track` | none |
-| `carousel` | `scroller`, `frame`, `track`, `spacer`, `layer`, `item`, `container`, `content`, `stateLayer` | none |
-| `disclosure` | `group`, `header`, `trigger`, `stateLayer`, `leadingIcon`, `label`, `indicator`, `panel`, `panelContent` | `variant` (**plain**) |
-| `gridList` | `item` | none |
-| `table` | `container`, `header`, `column`, `columnContent`, `columnResizable`, `columnLabel`, `resizer`, `sortIcon`, `body`, `row`, `cell`, `cellText`, `footer` | `density` (**default**) |
-| `tree` | `item`, `row`, `stateLayer`, `chevron`, `chevronIcon`, `spacer`, `icon`, `title`, `trailing` | `density` (**default**) |
-| `tabs` | `list`, `tab`, `stateLayer`, `content`, `labelRow`, `iconBox`, `icon`, `label`, `indicator`, `panel` | `variant` (**primary**), `selection` |
-| `bottomNavigation` | `list`, `item`, `destination`, `indicator`, `fill`, `stateLayer`, `iconBox`, `icon`, `label` | `selection` |
-| `navigationRail` | `header`, `headerSpace`, `footer`, `list`, `item`, `destination`, `indicator`, `stateLayer`, `iconBox`, `icon`, `text`, `labelBox`, `labelPlace`, `label`, `badgePlace` | `selection` |
-| `navigationDrawer` | `inner`, `header`, `footer`, `divider`, `headline`, `list`, `destination`, `stateLayer`, `icon`, `label`, `trailing`, `scrim`, `panel` | `selection` |
-| `toolbar` | `group`, `fab` | `color` (**standard**) |
-| `menu` (a `ContextMenu` too) | `header`, `divider` | none |
-| `loadingIndicator` | `svg`, `container`, `activeIndicator` | `variant` (**default**, `contained`), and `shapes`, below |
 
 `selection` is `unselected` or `selected`, each a whole look: in `checkbox`,
 `radio` and `switch` its disabled and invalid colours are part of the value.
@@ -282,46 +224,6 @@ It names no part drawn once for both: not `base` in `segmentedButton`, nor
 `field` and `error` in `checkbox`. Nor does the slider's `track`, which colours
 `segment` and `stop` alone. A button group's `variant` is not replaced: a rule
 names it (`{ variant: "connected", class: { base: "gap-1" } }`).
-
-A FAB's corners are the shape `fab`, and win over corners written in a variant
-`fab` of the project's.
-
-**A FAB menu** (`extendFabMenuRecipe`, the provider's key `fabMenu`) opens
-the same way, and adds what a menu has:
-
-- **`row`** is an item's place, and keeps still. **`connector`**, beside the
-  item in it, is what a project draws between an item and the FAB, a line say.
-  Material draws nothing there, and without a class it is not in the page.
-- **`motion`** is `grow`, or `none` to open and close at once. `color` takes
-  the names a project adds to `FabMenuColors`.
-- **Open and closed** are named by a rule: `{ state: "open", class: { fab:
-  "…" } }`. A menu that is closing is `closed`; its items and connectors carry
-  `data-exiting` until the last of them has gone, so a connector can wait for
-  its item to leave first.
-- **An item's place** is two variables on its row: `--fab-menu-index`, the
-  number of items between it and the FAB, and `--fab-menu-rank`, the same from
-  0 to 1.
-
-`stories/actions/FabMenuIdentity.stories.tsx` draws one whole: a FAB whose cut
-closes and whose colour changes, items as plates, and a line from each.
-
-**A surface that grows in place** (`extendGrowSurfaceRecipe`, the provider's key
-`growSurface`) has its look on `surface`, never on `base`: that part is what
-grows, from the trigger's own corners, colour and outline to these.
-
-```tsx
-const growSurface = extendGrowSurfaceRecipe({
-  slots: {
-    // The ground of an outlined field's label, where the surface's colour changes.
-    base: "[--md3-field-notch:var(--md-sys-color-surface-container)]",
-    surface:
-      "rounded-none rounded-tr-[16px] [corner-shape:bevel] border border-outline bg-surface-container shadow-none",
-  },
-});
-```
-
-A rule may name `head`, `trigger` (the trigger's row, with the cross) or
-`title`. `stories/containment/GrowSurfaceIdentity.stories.tsx` draws one.
 
 **The selected destination's indicator** has its shape in one part: `indicator`
 in `bottomNavigation` and `navigationRail`, `destination` (the whole row) in
@@ -354,30 +256,6 @@ stands in.
 `ContextMenu` has none either: `menu` and `menuItem` draw it. How these parts
 open and close stays the kit's.
 
-**A tag's colour is one entry**, which works in every variant: it sets the
-measures the variants read. The two of the outline may be left out.
-
-```tsx
-// kit.d.ts
-declare module "@/components/ui/ds/components/Tag" {
-  interface TagColors { waiting: true }
-}
-
-// identity.tsx, in `recipes` as `tag`
-const tag = extendTagRecipe({
-  variants: {
-    color: {
-      waiting:
-        "[--tag-tonal:#ffe08a] [--tag-on-tonal:#3d2e00] [--tag-filled:#7a5c00] [--tag-on-filled:#ffffff] [--tag-outline:#7a5c00] [--tag-on-outline:#7a5c00]",
-    },
-  },
-});
-
-// anywhere
-<Tag color="waiting">Waiting</Tag>
-<Tag color="waiting" variant="outlined">Waiting</Tag>
-```
-
 `Tag`, `Card`, `Badge`, `Divider`, `EmptyState`, `Skeleton`, `ListItem`,
 `MenuItem`, `DialogContent` and `TopAppBar` are drawn by the browser too, as
 the buttons are, so that the provider reaches them: 29.0 KB more script,
@@ -385,31 +263,8 @@ gzipped, on a page with nothing else that runs there, and 2.6 KB beside a kit
 `Button`. A server page draws them as before (`docs/design-decisions.md`,
 "Server components").
 
-**The loading indicator's recipe is data beside classes**: which of Material's
-seven shapes it draws, and in which order, with `slots`, `variants` and
-`compoundVariants` as the others take them.
-
-```tsx
-const loadingIndicator = extendLoadingIndicatorRecipe({ shapes: ["pill", "oval"] });
-const recipes = { button, iconButton, loadingIndicator };
-```
-
-The names are `soft-burst`, `9-sided-cookie`, `pentagon`, `pill`, `sunny`,
-`4-sided-cookie` and `oval`, Material's order and the default. One shape alone
-turns without morphing. The first of a list is what reduced motion rests on,
-and what a browser that cannot morph (Safari) turns. One indicator chooses for
-itself with its `shapes` prop, which wins over any recipe;
-`LoadingIndicatorRecipeContext` serves one part of a page.
-
-A loading `Button` (`isLoading`) draws the recipe's shapes too, in its icon's
-place, at the icon's size and in the button's colour: a FAB and a dialog's
-actions included, and with a recipe that changes the colours alone (its shapes
-are then the seven). Where no recipe is given it keeps its round arc, and the
-shapes' outlines stay out of the bundle; give `loadingIndicatorRecipe` itself
-to have Material's seven in the buttons.
-
 What an update promises: a recipe's part names, its axes, the states
-its rules name, Material's value names, the loading indicator's shape names, `RecipesProvider` and its keys are
+its rules name, Material's value names, `RecipesProvider` and its keys are
 kept, and a release that renames one lists it as a break. What a value contains
 may change. The project's recipe, its names and its provider are its own files:
 no update writes them.
@@ -453,17 +308,8 @@ const recipes = { button, iconButton, field };
   not a default: for another `variant` on one component everywhere, set the
   prop or wrap the component.
 - **What a component draws beside the box is its own key's**, and changing it
-  leaves the box as the `field` recipe draws it:
-
-  | Key | Draws | Extended with |
-  | --- | --- | --- |
-  | `numberField` | the − and + buttons | `extendNumberFieldRecipe` |
-  | `phoneField` | the country picker and its list | `extendPhoneFieldRecipe` |
-  | `select` | the chevron and the menu | `extendSelectRecipe` |
-  | `comboBox` | the chips, the trigger and the menu | `extendComboBoxRecipe` |
-  | `datePicker` | the calendar | `extendDatePickerRecipe` |
-  | `timePicker` | the selectors and the dial | `extendTimePickerRecipe` |
-  | `pickerDialog` | the dialog of the date and time pickers | `extendPickerDialogRecipe` |
+  leaves the box as the `field` recipe draws it. Each key has its page in
+  [theming/](theming/), with what it draws and what extends it.
 
   `imageField`, `dropZone`, `searchBar`, `searchView` and `searchViewItem` are
   drawn by their own recipe alone. A row of a menu is `MenuItem`'s.

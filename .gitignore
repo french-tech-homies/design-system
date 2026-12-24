@@ -5,6 +5,10 @@
 /storybook-static/
 # dependencies, the built registry and the assembled site (never committed)
 node_modules/
+/registry.json
+/RELEASE.json
+/releases/
+/built/
 /r/
 /_site/
 # the actual and diff images of a failed screenshot comparison

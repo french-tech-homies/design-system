@@ -3,7 +3,7 @@ name: Release PR
 # Keeps one pull request "Release x.y.z" open and current, from the branch
 # `release` into `main`, when pull requests other than `internal` merged
 # since the newest `v*` tag. Merging it is the release: its push moves the
-# version in the five places and pages.yml publishes, then tags it. See
+# version in the three places and pages.yml publishes, then tags it. See
 # CONTRIBUTING.md, "Releasing (maintainers)", and scripts/release.mjs.
 #
 # On every push to `main`, and again after every run of Pages, whose `tag`
@@ -65,7 +65,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        # `npm run registry:build` needs them.
+        # scripts/release.mjs reads the version's places through
+        # scripts/decide-publish.mjs, which needs `yaml`.
         run: npm ci
 
       - name: Open or update the release pull request

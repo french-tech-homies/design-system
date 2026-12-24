@@ -11,22 +11,25 @@
    called by one step of .github/workflows/checks.yml, whose answer gates the
    `publish` job of pages.yml. It publishes nothing itself.
 
-   A release writes the version in five places (PLACES), in one commit. The
+   A release writes the version in the places of PLACES, in one commit. The
    decision reads them in the tree and in the commit before:
 
-   - a push to `main` publishes when the tree says one version in all five
+   - a push to `main` publishes when the tree says one version in them all
      and the commit before the push said it in none. A tree whose places
      disagree is refused (exit 1). A version that was already in some place
-     of the commit before does not publish: a release moves all five in one
+     of the commit before does not publish: a release moves them all in one
      push, so a version cannot be walked in one place at a time;
    - a pull request never publishes, and is told what its merge would;
    - started by hand (`workflow_dispatch`), it publishes only what the last
      release holds: on `main`, and only while registry.json and RELEASE.json
-     are still that release's, byte for byte. Otherwise it publishes nothing
-     and says which release `main` has moved past. The release's commit is
-     the oldest on `main`'s first-parent line that says the tree's version
-     in all five places, read back from the tip for as long as a commit
-     still says it in some place. A shallow clone is refused (exit 1).
+     are still that release's, byte for byte. git keeps neither, so both are
+     built at the tip and at the release's commit, each by that commit's own
+     scripts/build-registry.mjs, in a temporary folder. Otherwise it
+     publishes nothing and says which release `main` has moved past. The
+     release's commit is the oldest on `main`'s first-parent line that says
+     the tree's version in every place, read back from the tip for as long
+     as a commit still says it in some place. A shallow clone, or a commit
+     whose registry does not build, is refused (exit 1).
 
    It compares against the commit before, not against what Pages serves, so
    it reads no network and says the same in a test.
@@ -37,7 +40,9 @@
    ========================================================================== */
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parse } from "yaml";
@@ -53,18 +58,14 @@ export const PLACES = [
     read: (text) => [json(text).version, json(text).packages?.[""]?.version],
   },
   {
-    path: "registry.json",
-    read: (text) => json(text).items.map((item) => item.meta?.version),
-  },
-  { path: "RELEASE.json", read: (text) => [json(text).version] },
-  {
     // The newest numbered heading: `[Unreleased]` is not a version.
     path: "CHANGELOG.md",
     read: (text) => [/^## \[(\d+\.\d+\.\d+[^\]\s]*)\]/m.exec(text)?.[1]],
   },
 ];
 
-/** What a hand start holds against the release: the whole registry. */
+/** What a hand start holds against the release: the whole registry, as
+    scripts/build-registry.mjs writes it. */
 export const RELEASED = ["registry.json", "RELEASE.json"];
 
 /**
@@ -120,9 +121,9 @@ const list = (paths) => paths.join(" and ");
  *   commit before the push, or of the pull request's base; null when there
  *   is none to read
  * @param {{ commit: string, differs: string[] } | { problem: string } | null} [run.release]
- *   on a hand start: the release's commit, and which of RELEASED the tree no
- *   longer holds as that commit does; null when no such commit was found,
- *   `problem` when the history could not be read to find it
+ *   on a hand start: the release's commit, and which of RELEASED the tip no
+ *   longer builds as that commit does; null when no such commit was found,
+ *   `problem` when it could not be found or compared
  * @returns {{ publish: boolean, reason: string, problems: string[] }}
  *   `problems` is not empty when it cannot decide: the run is then red
  */
@@ -197,7 +198,7 @@ export function decide({ event, ref, head, base = null, release = null }) {
         ? `Merged, this publishes ${V}: the base says it in none of the ${PLACES.length} places.`
         : moved === false
           ? `Merged, this publishes nothing: the version is ${V} here and at the base.`
-          : `Merged, this publishes nothing: ${list(already.map(([p]) => p))} already said ${V} at the base, and a release moves all five in one push.`;
+          : `Merged, this publishes nothing: ${list(already.map(([p]) => p))} already said ${V} at the base, and a release moves every place in one push.`;
     return no(`Publish nothing: a pull request never publishes. ${forecast}`);
   }
 
@@ -217,7 +218,7 @@ export function decide({ event, ref, head, base = null, release = null }) {
     );
   }
   return no(
-    `Publish nothing: ${list(already.map(([p]) => p))} already said ${V} in ${before}, and a release moves all five in one push. Start the workflow by hand to publish ${V}.`,
+    `Publish nothing: ${list(already.map(([p]) => p))} already said ${V} in ${before}, and a release moves every place in one push. Start the workflow by hand to publish ${V}.`,
   );
 }
 
@@ -373,6 +374,46 @@ const at = (commit) => (path) => {
 
 const inTree = (path) => (existsSync(path) ? readFileSync(path, "utf8") : null);
 
+/** The texts of RELEASED at a commit: built there, by its own script, which
+    needs no node_modules. Throws when the commit does not build. */
+function builtAt(commit) {
+  const folder = mkdtempSync(join(tmpdir(), "ds-built-"));
+  try {
+    const archive = join(folder, "commit.tar");
+    git("archive", "-o", archive, commit, "--", ".", ":(exclude)screenshots");
+    const tree = mkdtempSync(join(folder, "tree-"));
+    execFileSync("tar", ["-xf", archive, "-C", tree]);
+    // What the commit itself holds of them is not its build's.
+    for (const path of RELEASED) rmSync(join(tree, path), { force: true });
+    execFileSync(process.execPath, ["scripts/build-registry.mjs"], {
+      cwd: tree,
+      encoding: "utf8",
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    return RELEASED.map((path) => readFileSync(join(tree, path), "utf8"));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+/** The release `HEAD` is held against, in the shape `decide` takes. */
+function releaseOf(version) {
+  const found = releaseCommit(version);
+  if (!found?.commit) return found;
+  const texts = {};
+  for (const commit of ["HEAD", found.commit]) {
+    try {
+      texts[commit] = builtAt(commit);
+    } catch (error) {
+      return {
+        problem: `the registry could not be built at ${commit}, so it cannot be compared with release ${version}: ${String(error.stderr || error.message).trim()}`,
+      };
+    }
+  }
+  const differs = RELEASED.filter((_, i) => texts.HEAD[i] !== texts[found.commit][i]);
+  return { commit: found.commit, differs };
+}
+
 /** The release's commit: back from the tip along the first parents, for as
     long as a commit still says `version` in some place, the oldest that
     says it in every place. Not the first stop: a torn commit between the
@@ -418,18 +459,12 @@ function main(argv) {
 
   const head = versions(inTree);
   // No commit before (a first push says forty zeros): nothing to read. A
-  // commit that is not in this clone reads as five places that say nothing.
+  // commit that is not in this clone reads as places that say nothing.
   const base = sha && !/^0+$/.test(sha) ? versions(at(sha)) : null;
   let release = null;
   if (event === "workflow_dispatch" && ref === "refs/heads/main") {
     const { version } = whole(head);
-    const found = version ? releaseCommit(version) : null;
-    release = found?.commit
-      ? {
-          commit: found.commit,
-          differs: RELEASED.filter((path) => inTree(path) !== at(found.commit)(path)),
-        }
-      : found;
+    release = version ? releaseOf(version) : null;
   }
 
   const said = decide({ event, ref, head, base, release });

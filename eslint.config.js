@@ -23,6 +23,7 @@ export default tseslint.config(
       ".storybook/**",
       "scripts/**",
       "skills/**",
+      "built/**",
       "tokens/*.mjs",
     ],
   },

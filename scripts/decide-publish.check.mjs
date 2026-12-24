@@ -3,12 +3,13 @@
 
      npm run registry:check-install     # node's test runner
 
-   `decide` is held on fixtures of the five places a release writes the
+   `decide` is held on fixtures of the places a release writes the
    version in, one event at a time. `checkWiring` is held on the two workflow
    files as committed, then with one thing changed: the deploy itself cannot
    run before a release, so the shape of the workflows is what is tested.
    The command is run in a temporary git repository of three commits, where
-   it reads two commits as it does in CI. Nothing here publishes.
+   it reads two commits as it does in CI; the build a hand start runs there is
+   a stand-in (BUILD). Nothing here publishes.
    ========================================================================== */
 
 import assert from "node:assert/strict";
@@ -43,7 +44,7 @@ const kit = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCRIPT = join(kit, "scripts/decide-publish.mjs");
 const MAIN = "refs/heads/main";
 
-/** The five places of a tree, as texts by path. `at` moves places one by one:
+/** The places of a tree, as texts by path. `at` moves places one by one:
     a place's name → the version it says instead of `version`. */
 const tree = (version, at = {}) => {
   const v = (place) => at[place] ?? version;
@@ -54,13 +55,6 @@ const tree = (version, at = {}) => {
       version: v("package-lock.json"),
       packages: { "": { version: at["package-lock.json packages"] ?? v("package-lock.json") } },
     }),
-    "registry.json": JSON.stringify({
-      items: [
-        { name: "button", meta: { version: v("registry.json") } },
-        { name: "ds", meta: { version: at["registry.json one item"] ?? v("registry.json") } },
-      ],
-    }),
-    "RELEASE.json": JSON.stringify({ version: v("RELEASE.json"), kit: {}, project: {} }),
     "CHANGELOG.md": `# Changelog\n\n## [Unreleased]\n\n## [${v("CHANGELOG.md")}] — 2026-01-01\n\n## [0.1.0] — 2025-01-01\n`,
   };
 };
@@ -72,12 +66,12 @@ const found = (version, at) => {
 
 const push = (head, base) => decide({ event: "push", ref: MAIN, head, base });
 
-/* ---- the five places --------------------------------------------------- */
+/* ---- the places -------------------------------------------------------- */
 
-test("the five places are the ones a release writes, and the tree here says one version in all", () => {
+test("the places are the ones a release writes, and the tree here says one version in all", () => {
   assert.deepEqual(
     PLACES.map((p) => p.path),
-    ["package.json", "package-lock.json", "registry.json", "RELEASE.json", "CHANGELOG.md"],
+    ["package.json", "package-lock.json", "CHANGELOG.md"],
   );
   const here = versions((path) => readFileSync(join(kit, path), "utf8"));
   assert.deepEqual(Object.keys(here), PLACES.map((p) => p.path));
@@ -91,21 +85,19 @@ test("versions: `[Unreleased]` is skipped, a place that is not there says nothin
   assert.deepEqual(found("0.4.0"), {
     "package.json": ["0.4.0"],
     "package-lock.json": ["0.4.0"],
-    "registry.json": ["0.4.0"],
-    "RELEASE.json": ["0.4.0"],
     "CHANGELOG.md": ["0.4.0"],
   });
   const none = versions(() => null);
-  assert.deepEqual(Object.values(none), [[], [], [], [], []]);
+  assert.deepEqual(Object.values(none), [[], [], []]);
   assert.equal(whole(none).version, null);
-  assert.equal(whole(none).problems.length, 5);
+  assert.equal(whole(none).problems.length, 3);
   // A text that does not parse is a place that says nothing, not a crash.
   assert.deepEqual(versions(() => "{")["package.json"], []);
 });
 
 /* ---- a push to main ---------------------------------------------------- */
 
-test("push: the version moved in all five places publishes", () => {
+test("push: the version moved in every place publishes", () => {
   const said = push(found("0.4.0"), found("0.3.0"));
   assert.equal(said.publish, true);
   assert.deepEqual(said.problems, []);
@@ -124,9 +116,6 @@ test("push: a version that moved in one place only is refused, whichever place",
     [{ "package.json": "0.4.0" }, /package\.json says 0\.4\.0/],
     [{ "package-lock.json": "0.4.0" }, /package-lock\.json says 0\.4\.0/],
     [{ "package-lock.json packages": "0.4.0" }, /package-lock\.json says 0\.3\.0 and 0\.4\.0/],
-    [{ "registry.json": "0.4.0" }, /registry\.json says 0\.4\.0/],
-    [{ "registry.json one item": "0.4.0" }, /registry\.json says 0\.3\.0 and 0\.4\.0/],
-    [{ "RELEASE.json": "0.4.0" }, /RELEASE\.json says 0\.4\.0/],
     [{ "CHANGELOG.md": "0.4.0" }, /CHANGELOG\.md says 0\.4\.0/],
   ]) {
     const said = push(found("0.3.0", at), found("0.3.0"));
@@ -134,7 +123,7 @@ test("push: a version that moved in one place only is refused, whichever place",
     assert.ok(said.problems.length > 0, JSON.stringify(at));
     assert.ok(said.problems.some((p) => named.test(p)), said.problems.join("\n"));
   }
-  // The other way round: four moved and one was left behind.
+  // The other way round: the others moved and one was left behind.
   for (const place of PLACES.map((p) => p.path)) {
     const said = push(found("0.4.0", { [place]: "0.3.0" }), found("0.3.0"));
     assert.equal(said.publish, false, place);
@@ -147,7 +136,7 @@ test("push: a release completed over two pushes is not published by the second",
   assert.equal(said.publish, false);
   assert.deepEqual(said.problems, []);
   assert.match(said.reason, /package\.json already said 0\.4\.0/);
-  assert.match(said.reason, /a release moves all five in one push/);
+  assert.match(said.reason, /a release moves every place in one push/);
 });
 
 test("push: a bump put back publishes nothing", () => {
@@ -160,7 +149,7 @@ test("push: a commit before that cannot be read is refused", () => {
   for (const base of [
     null,
     versions(() => null),
-    versions((path) => (path === "RELEASE.json" ? null : tree("0.3.0")[path])),
+    versions((path) => (path === "CHANGELOG.md" ? null : tree("0.3.0")[path])),
   ]) {
     const said = push(found("0.4.0"), base);
     assert.equal(said.publish, false);
@@ -192,7 +181,7 @@ test("pull request: never publishes, and says what its merge would", () => {
   const ordinary = pr(found("0.3.0"), found("0.3.0"));
   assert.equal(ordinary.publish, false);
   assert.match(ordinary.reason, /Merged, this publishes nothing/);
-  // Its five places are held like any tree's.
+  // Its places are held like any tree's.
   const torn = pr(found("0.3.0", { "package.json": "0.4.0" }), found("0.3.0"));
   assert.equal(torn.publish, false);
   assert.ok(torn.problems.length > 0);
@@ -256,7 +245,25 @@ test("any other event publishes nothing", () => {
 
 /* ---- the command, on two commits --------------------------------------- */
 
-/** A git repository holding the five places, one commit per call of `commit`. */
+/** A stand-in for scripts/build-registry.mjs: the version and the one kit
+    file there is, in the two files the real one writes. */
+const BUILD = `import { readFileSync, writeFileSync } from "node:fs";
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const kit = readFileSync("kit.ts", "utf8");
+writeFileSync("RELEASE.json", JSON.stringify({ version, kit }));
+writeFileSync("registry.json", JSON.stringify({ items: [{ name: "kit", meta: { version } }] }));
+`;
+
+/** A tree at a release, as the repository below holds it: the places, the
+    kit and its build. */
+const released = (version) => ({
+  ...tree(version),
+  "kit.ts": "export {};\n",
+  "scripts/build-registry.mjs": BUILD,
+});
+const KIT_CHANGE = { "kit.ts": "export const changed = true;\n" };
+
+/** A git repository holding the places, one commit per call of `commit`. */
 function repository(t) {
   const root = mkdtempSync(join(tmpdir(), "ds-publish-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -301,8 +308,8 @@ function repository(t) {
 
 test("the command reads the tree and the commit before, and writes the step's output", (t) => {
   const repo = repository(t);
-  const root = repo.commit("before any release", tree("0.2.0"));
-  const first = repo.commit("release 0.3.0", tree("0.3.0"));
+  const root = repo.commit("before any release", released("0.2.0"));
+  const first = repo.commit("release 0.3.0", released("0.3.0"));
   const ordinary = repo.commit("an ordinary change", { "README.md": "words\n" });
 
   // Across the ordinary commit: nothing.
@@ -311,19 +318,18 @@ test("the command reads the tree and the commit before, and writes the step's ou
   assert.match(said.stdout, /^Publish nothing: /m);
   assert.equal(said.output, "publish=false\n");
 
-  // By hand there: the release's registry and record still stand.
+  // By hand there: both still build as the release's did.
   said = repo.run("--event", "workflow_dispatch", "--ref", MAIN);
   assert.equal(said.status, 0, said.stderr);
   assert.match(said.stdout, new RegExp(`^Publish 0\\.3\\.0 again: .*${first.slice(0, 7)}`, "m"));
   assert.equal(said.output, "publish=true\n");
 
-  // By hand once the record moved without a release: nothing, the release named.
-  repo.write({ "RELEASE.json": JSON.stringify({ version: "0.3.0", kit: { "a.ts": {} }, project: {} }) });
+  // By hand once the kit moved without a release: nothing, the release named.
+  const moved = repo.commit("a kit change", KIT_CHANGE);
   said = repo.run("--event", "workflow_dispatch", "--ref", MAIN);
   assert.equal(said.status, 0, said.stderr);
   assert.match(said.stdout, new RegExp(`has moved past release 0\\.3\\.0 \\(${first.slice(0, 7)}\\).*RELEASE\\.json`));
   assert.equal(said.output, "publish=false\n");
-  const moved = repo.commit("the record moved", {});
 
   // The second release, pushed over the commit before it: publish.
   const second = repo.commit("release 0.4.0", tree("0.4.0"));
@@ -357,11 +363,10 @@ test("the command reads the tree and the commit before, and writes the step's ou
 
 test("by hand, the release is not wherever the walk back stops: a torn commit in between hides none", (t) => {
   const repo = repository(t);
-  repo.commit("before any release", tree("0.2.0"));
-  const release = repo.commit("release 0.3.0", tree("0.3.0"));
-  // A kit change after the release: the record moves, the version does not.
-  const moved = JSON.stringify({ version: "0.3.0", kit: { "a.ts": {} }, project: {} });
-  repo.commit("a kit change", { "RELEASE.json": moved });
+  repo.commit("before any release", released("0.2.0"));
+  const release = repo.commit("release 0.3.0", released("0.3.0"));
+  // A kit change after the release: the version does not move.
+  repo.commit("a kit change", KIT_CHANGE);
   // A torn commit that was merged all the same, then the bump put back.
   repo.commit("package.json alone at 0.4.0", {
     "package.json": tree("0.3.0", { "package.json": "0.4.0" })["package.json"],
@@ -380,11 +385,11 @@ test("by hand, the release is not wherever the walk back stops: a torn commit in
 
 test("by hand, a release completed over two pushes: the commit that completed it is the release", (t) => {
   const repo = repository(t);
-  repo.commit("release 0.3.0", tree("0.3.0"));
+  repo.commit("release 0.3.0", released("0.3.0"));
   repo.commit("package.json first", {
     "package.json": tree("0.3.0", { "package.json": "0.4.0" })["package.json"],
   });
-  const completed = repo.commit("and the other four", tree("0.4.0"));
+  const completed = repo.commit("and the others", tree("0.4.0"));
   const said = repo.run("--event", "workflow_dispatch", "--ref", MAIN);
   assert.equal(said.status, 0, said.stderr);
   assert.match(said.stdout, new RegExp(`^Publish 0\\.4\\.0 again: .*${completed.slice(0, 7)}`, "m"));
@@ -393,10 +398,8 @@ test("by hand, a release completed over two pushes: the commit that completed it
 
 test("by hand, in a clone without its whole history: it cannot decide", (t) => {
   const repo = repository(t);
-  repo.commit("release 0.3.0", tree("0.3.0"));
-  repo.commit("a kit change", {
-    "RELEASE.json": JSON.stringify({ version: "0.3.0", kit: { "a.ts": {} }, project: {} }),
-  });
+  repo.commit("release 0.3.0", released("0.3.0"));
+  repo.commit("a kit change", KIT_CHANGE);
   const shallow = mkdtempSync(join(tmpdir(), "ds-shallow-"));
   t.after(() => rmSync(shallow, { recursive: true, force: true }));
   repo.git("clone", "-q", "--depth", "1", `file://${repo.root}`, shallow);
@@ -408,6 +411,22 @@ test("by hand, in a clone without its whole history: it cannot decide", (t) => {
   const full = repo.run("--event", "workflow_dispatch", "--ref", MAIN);
   assert.equal(full.status, 0);
   assert.equal(full.output, "publish=false\n");
+});
+
+test("by hand, where a commit's registry does not build: it cannot decide", (t) => {
+  const repo = repository(t);
+  repo.commit("release 0.3.0", released("0.3.0"));
+  // The two files committed beside a build that writes neither: a commit's
+  // own copies are not taken for its build's.
+  repo.commit("a build that fails", {
+    "scripts/build-registry.mjs": "process.exitCode = 1;\n",
+    "RELEASE.json": "{}",
+    "registry.json": "{}",
+  });
+  const said = repo.run("--event", "workflow_dispatch", "--ref", MAIN);
+  assert.equal(said.status, 1, said.stdout);
+  assert.match(said.stderr, /could not be built at HEAD/);
+  assert.equal(said.output, "publish=false\n");
 });
 
 test("the command, here: this tree over itself publishes nothing", () => {

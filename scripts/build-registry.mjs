@@ -29,12 +29,19 @@
    Kit files import each other with relative paths, which the shadcn
    transformer leaves untouched, so every file carries an explicit `target`
    that mirrors the kit tree under the consumer's ui alias (`@ui/ds/…`).
+
+   Everything written here is a build output, ignored by git: registry.json,
+   RELEASE.json, releases/, built/skills/ and, by `shadcn build`, r/. A file
+   that digests every other would conflict whenever two branches change
+   anything. Node builtins only: scripts/decide-publish.mjs runs this script
+   on a bare checkout of a commit, with no node_modules.
    ========================================================================== */
 
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 import { RECORD, digests, itemRecord, landedText } from "../changed.mjs";
 import { kitRange } from "./ranges.mjs";
+import { BUILT_SKILLS, writeSkills } from "./skill-pages.mjs";
 
 const KIT = ".";
 const NS = "@ds";
@@ -1043,19 +1050,20 @@ const components = [
 // shadcn target `~/` is the project root (the CLI joins it to its cwd), never
 // the person's home. They are project skills, so the agent opened in the
 // project finds them and they are versioned with it. Every file of the
-// skill's folder travels, so a skill can point at a file beside it.
+// skill's folder travels, so a skill can point at a file beside it. The
+// files are the assembled ones, written here first: a page of skills/ holds
+// marks where the lines of its parts/ go (scripts/skill-pages.mjs).
+const builtSkills = writeSkills(`${KIT}/skills`, `${KIT}/${BUILT_SKILLS}`);
 const skill = ({ name, folder, title, description, deps }) => ({
   name,
   type: "registry:file",
   title,
   description,
-  files: readdirSync(`${KIT}/skills/${folder}`)
-    .sort()
-    .map((f) => ({
-      path: `skills/${folder}/${f}`,
-      type: "registry:file",
-      target: `~/.claude/skills/${folder}/${f}`,
-    })),
+  files: builtSkills[folder].map((f) => ({
+    path: `${BUILT_SKILLS}/${folder}/${f}`,
+    type: "registry:file",
+    target: `~/.claude/skills/${folder}/${f}`,
+  })),
   registryDependencies: [...deps, LICENSE].map((d) => `${NS}/${d}`),
   ...stamp,
 });

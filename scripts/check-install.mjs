@@ -6,13 +6,13 @@
      npm run registry:check-install     # the same rules, as tests
 
    A project runs `npx shadcn add @ds/ds` and opens its agent. This checks,
-   on registry.json and the skills as they are in the kit, that what it then
-   holds needs nothing else from the kit:
+   on registry.json and the skills as `npm run registry:build` last wrote
+   them, that what it then holds needs nothing else from the kit:
 
    - `ds` writes nothing into a project's entry CSS: it carries no `cssVars`
      and no `css`, and neither does anything an update names or reaches;
    - `ds` reaches the DESIGN.md generator, with its template beside it;
-   - `ds` reaches every file under skills/, landed in the project's
+   - `ds` reaches every file under built/skills/, landed in the project's
      `.claude/skills/`;
    - every file a skill names (`<kit>/…`, `.claude/skills/…`, a file beside
      it) is one the install brings;
@@ -32,7 +32,7 @@
    - the update command is written one way in the README, docs/ and the skills:
      `npx shadcn add @ds/ds`, each optional item held, `--overwrite -y`;
      its preview the same way, ending `--dry-run` or `--diff <path>`;
-   - no item lands a skill that is not one of the kit's own three, named
+   - no item lands a skill that is not one of the kit's own four, named
      here and not read from what skills/ holds, and Adobe's React Aria skill is named, never shipped: its
      install command is in the `ds-build` skill and once in the README and
      docs/ together, nowhere else an install reaches, and its MCP server nowhere at all.
@@ -42,13 +42,14 @@
    Run from the kit's folder or from anywhere; the paths are the script's own.
    ========================================================================== */
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parse } from "yaml";
 
 import { RANGES_OUTSIDE_PACKAGE, kitRange } from "./ranges.mjs";
+import { BUILT_SKILLS } from "./skill-pages.mjs";
 
 export { RANGES_OUTSIDE_PACKAGE, kitRange };
 
@@ -56,6 +57,8 @@ const ENTRY = "ds";
 const NS = "@ds/";
 const KIT_TARGET = "@ui/ds/";
 const SKILLS_TARGET = "~/.claude/skills/";
+/** The skill a path is of: assembled, or a source carried as it is. */
+const skillOf = (path) => /^(?:built\/)?skills\/([^/]+)\//.exec(path)?.[1] ?? null;
 const GENERATOR = "tokens/generate-theme.mjs";
 const GENERATOR_FILES = [GENERATOR, "tokens/design-md.mjs"];
 const TEMPLATE = "tokens/theme.v4.css";
@@ -79,7 +82,7 @@ export const OWN_SKILLS = ["ds-identity", "ds-build", "ds-spec", "ds-update"];
 /** Adobe's React Aria skill: how it is installed, where the kit may say so,
     and the MCP server the kit names nowhere an install reaches. */
 const ARIA_SKILL = /\bnpx\s+skills\s+add\b/g;
-const ARIA_SKILL_IN = "skills/ds-build/SKILL.md";
+const ARIA_SKILL_IN = `${BUILT_SKILLS}/ds-build/SKILL.md`;
 const ARIA_MCP = /@react-aria\/mcp|react[- ]aria[^\n]{0,40}\bMCP\b|\bMCP\b[^\n]{0,40}react[- ]aria/i;
 
 /** A `shadcn add` that overwrites, as far as its line or its code span
@@ -142,7 +145,7 @@ const imports = (source) =>
  * @param {object} kit
  * @param {object} kit.registry    registry.json, parsed
  * @param {object} kit.pkg         the kit's package.json, parsed
- * @param {string[]} kit.skillFiles every file under skills/, kit-relative
+ * @param {string[]} kit.skillFiles every file under built/skills/, kit-relative
  * @param {Record<string, string>} kit.texts kit-relative path → content, for
  *   every skill file and every file the registry carries
  * @param {string} kit.readme     the kit's README.md
@@ -236,7 +239,7 @@ export function checkInstall({ registry, pkg, skillFiles, texts, readme, docs = 
 
   // 2. Every skill file, in the project's own skills folder.
   for (const path of skillFiles) {
-    const expected = SKILLS_TARGET + path.slice("skills/".length);
+    const expected = SKILLS_TARGET + path.slice(`${BUILT_SKILLS}/`.length);
     const found = landed.get(path);
     if (!found) {
       problems.push(
@@ -368,8 +371,8 @@ export function checkInstall({ registry, pkg, skillFiles, texts, readme, docs = 
 
   // 6. A skill's frontmatter is what a harness lists it by: it parses, as
   //    strict YAML, to the skill's own name and a description.
-  for (const path of skillFiles.filter((p) => /^skills\/[^/]+\/SKILL\.md$/.test(p))) {
-    const folder = path.split("/")[1];
+  for (const path of skillFiles.filter((p) => p === `${BUILT_SKILLS}/${skillOf(p)}/SKILL.md`)) {
+    const folder = skillOf(path);
     const block = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(texts[path] ?? "");
     if (!block) {
       problems.push(
@@ -417,7 +420,7 @@ export function checkInstall({ registry, pkg, skillFiles, texts, readme, docs = 
   //    item; Adobe's React Aria skill is named, in two places, and its MCP
   //    server in none.
   const own = new Set(OWN_SKILLS);
-  for (const folder of new Set(skillFiles.map((p) => p.split("/")[1]))) {
+  for (const folder of new Set(skillFiles.map(skillOf))) {
     if (!own.has(folder)) {
       problems.push(
         `skills/${folder}/ is not one of the kit's own skills (${OWN_SKILLS.join(", ")}): the kit ships no skill of anyone else's. A new skill of the kit's is named in OWN_SKILLS (scripts/check-install.mjs)`,
@@ -429,8 +432,7 @@ export function checkInstall({ registry, pkg, skillFiles, texts, readme, docs = 
       const lands = f.target?.startsWith(SKILLS_TARGET)
         ? f.target.slice(SKILLS_TARGET.length).split("/")[0]
         : null;
-      const from = f.path.startsWith("skills/") ? f.path.split("/")[1] : null;
-      for (const folder of [lands, from]) {
+      for (const folder of [lands, skillOf(f.path)]) {
         if (folder !== null && !own.has(folder)) {
           problems.push(
             `item "${found.name}" carries ${f.path} (${f.target}), a skill "${folder}" that is not one of the kit's own (${[...own].join(", ")}): the kit ships no skill of anyone else's`,
@@ -557,20 +559,21 @@ export function checkInstall({ registry, pkg, skillFiles, texts, readme, docs = 
 export function readKit() {
   const kit = dirname(dirname(fileURLToPath(import.meta.url)));
   const read = (p) => readFileSync(join(kit, p), "utf8");
+  for (const path of ["registry.json", BUILT_SKILLS]) {
+    if (!existsSync(join(kit, path))) {
+      throw new Error(`${path} is not built: run 'npm run registry:build'`);
+    }
+  }
+  /** Every file under a folder, at any depth, kit-relative. */
+  const under = (folder) =>
+    readdirSync(join(kit, folder), { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) =>
+        posix.join(e.parentPath.slice(kit.length + 1).replaceAll("\\", "/"), e.name),
+      )
+      .sort();
   const registry = JSON.parse(read("registry.json"));
-  const skillFiles = readdirSync(join(kit, "skills"), {
-    recursive: true,
-    withFileTypes: true,
-  })
-    .filter((e) => e.isFile())
-    .map((e) =>
-      posix.join(
-        "skills",
-        e.parentPath.slice(join(kit, "skills").length + 1).replaceAll("\\", "/"),
-        e.name,
-      ),
-    )
-    .sort();
+  const skillFiles = under(BUILT_SKILLS);
   const carried = registry.items
     .flatMap((i) => i.files ?? [])
     .map((f) => f.path);
@@ -584,10 +587,9 @@ export function readKit() {
     texts,
     readme: read("README.md"),
     docs: Object.fromEntries(
-      readdirSync(join(kit, "docs"))
-        .filter((name) => name.endsWith(".md"))
-        .sort()
-        .map((name) => [`docs/${name}`, read(`docs/${name}`)]),
+      under("docs")
+        .filter((path) => path.endsWith(".md"))
+        .map((path) => [path, read(path)]),
     ),
   };
 }
@@ -601,7 +603,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
     for (const p of problems) console.error(`  ${p}`);
     console.error(
-      "\nFix scripts/build-registry.mjs or the skill, then run 'npm run registry:build'.",
+      `\nFix scripts/build-registry.mjs or the skill, then run 'npm run registry:build'. A line of ${BUILT_SKILLS}/ is written in skills/: in the skill's page, or in one of its parts/.`,
     );
     process.exit(1);
   }

@@ -1,8 +1,8 @@
 name: Checks
 
 # Keeps the kit honest on every change, and builds what Pages publishes: the
-# generated theme, the resolved token snapshot and the registry index must
-# match their sources, the one install must be whole, and the Storybook
+# generated theme and the resolved token snapshot must match their sources,
+# the registry must build, the one install must be whole, and the Storybook
 # catalog must build under the Vite pipeline (which silently drops misordered
 # @imports — see docs/troubleshooting.md) with every story
 # passing its interaction test and axe.
@@ -104,15 +104,13 @@ jobs:
           git diff --exit-code -- tokens/resolved.json \
             || { echo "::error::tokens/resolved.json is stale — run 'npm run theme:resolve' and commit it"; exit 1; }
 
-      - name: Registry index is up to date, and the registry builds
-        # registry.json and the release record (RELEASE.json, what a project's
-        # update check reads) are committed and must be what the build writes.
-        # The built items in r/ are not committed: they are built here and
-        # published from here.
-        run: |
-          npm run registry:build
-          git diff --exit-code -- registry.json RELEASE.json \
-            || { echo "::error::registry.json or RELEASE.json is stale — run 'npm run registry:build' and commit both"; exit 1; }
+      - name: The registry builds
+        # Nothing it writes is committed: the index (registry.json), the
+        # release record (RELEASE.json and releases/, what a project's update
+        # check reads), the assembled skills (built/skills/) and the items
+        # (r/) are built here, checked by the steps below and published from
+        # here.
+        run: npm run registry:build
 
       - name: Registry items carry the kit version
         # package.json `version` is the only source of truth; the build stamps
@@ -146,7 +144,7 @@ jobs:
         run: npm run docs:check
 
       - name: Does this run publish? Only a release does
-        # The version is read in the five places a release writes it, in this
+        # The version is read in the three places a release writes it, in this
         # tree and in the commit before the push (the base, on a pull
         # request). A pull request never publishes: it is told what its merge
         # would. A tree whose places disagree fails here.

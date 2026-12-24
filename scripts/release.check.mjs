@@ -344,7 +344,8 @@ test("a release merged and not yet tagged waits for its tag", () => {
 
 /** A temporary clone of a bare origin, on `main` at 0.5.1 tagged v0.5.1,
     then a merge commit; a stand-in `gh` that answers from a state file and
-    records each call, and a stand-in `npm` that writes the version. */
+    records each call, and a stand-in `npm` that writes the version, and
+    refuses any other command. */
 function repository(t) {
   const root = mkdtempSync(join(tmpdir(), "ds-release-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -363,10 +364,6 @@ function repository(t) {
   const v = "0.5.1";
   writeFileSync(join(work, "package.json"), `${JSON.stringify({ name: "k", version: v }, null, 2)}\n`);
   writeFileSync(join(work, "package-lock.json"), `${JSON.stringify({ name: "k", version: v, packages: { "": { version: v } } }, null, 2)}\n`);
-  writeFileSync(join(work, "registry.json"), `${JSON.stringify({ items: [{ meta: { version: v } }] })}\n`);
-  writeFileSync(join(work, "RELEASE.json"), `${JSON.stringify({ version: v })}\n`);
-  mkdirSync(join(work, "releases"));
-  writeFileSync(join(work, "releases", "a.json"), "{}\n");
   writeFileSync(join(work, "CHANGELOG.md"), CHANGELOG);
   sh(work, "add", "-A");
   sh(work, "commit", "--quiet", "-m", "release 0.5.1");
@@ -411,7 +408,10 @@ if (args[0] === "version") {
   const [a, b, c] = p.version.split(".").map(Number);
   p.version = { major: [a + 1, 0, 0], minor: [a, b + 1, 0], patch: [a, b, c + 1] }[args[1]].join(".");
   fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\\n");
-}
+  const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+  lock.version = lock.packages[""].version = p.version;
+  fs.writeFileSync("package-lock.json", JSON.stringify(lock, null, 2) + "\\n");
+} else { console.error("npm: not stood in for: " + args.join(" ")); process.exit(1); }
 `,
   );
   chmodSync(join(bin, "gh"), 0o755);
@@ -446,6 +446,8 @@ if (args[0] === "version") {
       const r = spawnSync("git", ["--git-dir", origin, "log", "-1", "--format=%s", "refs/heads/release"], { encoding: "utf8" });
       return r.status === 0 ? r.stdout.trim() : null;
     },
+    filesOfRelease: () =>
+      sh(root, "--git-dir", origin, "diff-tree", "--no-commit-id", "--name-only", "-r", "refs/heads/release").split("\n"),
     changelogOnRelease: () => sh(root, "--git-dir", origin, "show", `refs/heads/release:CHANGELOG.md`),
   };
 }
@@ -466,6 +468,7 @@ test("run: a fix opens the release pull request; a second run updates it, not a 
   const first = repo.run();
   assert.match(first.outputs, /^pushed=true$/m);
   assert.equal(repo.release(), "Release 0.5.2");
+  assert.deepEqual(repo.filesOfRelease(), ["CHANGELOG.md", "package-lock.json", "package.json"]);
   const changelog = repo.changelogOnRelease();
   assert.match(changelog, /^## \[0\.5\.2\] — \d{4}-\d\d-\d\d\n\n### Fixed\n\n- A change \(\[#2\]/m);
   assert.ok(!changelog.includes("Before the tag"), "a pull request merged before the tag is not read");
