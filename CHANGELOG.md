@@ -43,6 +43,141 @@ before it stay as they were written.
 
 ## [Unreleased]
 
+## [0.15.0] — 2026-12-24
+
+### Action needed
+
+#### tokens: Small parts may bounce, within 350 ms ([#116](https://github.com/french-tech-homies/design-system/pull/116))
+
+Regenerate your theme after this update: it gains `--md-sys-motion-easing-expressive-fast-spatial`, the curve on which a few small parts may bounce. For a look with no bounce, write a flat curve for it in your `DESIGN.md`'s reference block, such as `cubic-bezier(0.4, 0, 0.2, 1)`.
+
+#### components: Date picker months slide the way you go ([#118](https://github.com/french-tech-homies/design-system/pull/118))
+
+- Right to left, the arrows of `DatePicker`'s calendar are now mirrored: each points the way it goes. This is a change of look; a screenshot of a right-to-left picker needs a new baseline.
+- For 100 ms after a change of month or view, the old one is still on the page, `inert` and `aria-hidden`. A test that finds a day or a year by a selector or by its text may meet two: find it by its role, or wait for the old one to go.
+- If you edited `date-picker-styles.ts`, take the new one and put your edit back: `DatePicker.tsx` needs its new slots `stage`, `view`, `leaving` and `days`.
+
+#### components: The packages adopters install are current, and a Tabs panel always leaves ([#119](https://github.com/french-tech-homies/design-system/pull/119))
+
+Nothing has to be edited for this release. When your own lockfile takes tailwind-merge 3.7, a `px-*` or `mx-*` you pass to a kit component replaces that component's `ps-*`, `pe-*` or `ms-*`, where before both stayed. Two places can look different: `px-*` in `classNames.leading` of an `xsmall` or `small` `SplitButton` now replaces both its side paddings, and `mx-*` on a `Divider` with `variant="inset"` now replaces its inset. To change one side only, pass `ps-*`, `pe-*`, `ms-*` or `me-*`. A `Tree` row keeps its indent: the classes you pass do not reach it.
+
+#### components: Sheets and drawers can be flicked closed ([#121](https://github.com/french-tech-homies/design-system/pull/121))
+
+- **A bottom sheet's drag handle now works.** Until now dragging it did nothing. A drag or a flick on it now changes the sheet's height or closes it, so `onHeightChange` and `onClose` may be called where they were not before.
+- **The standard bottom sheet now slides** as it opens and closes, over 300 ms. Until now it jumped.
+- **A swipe closes the modal navigation drawer**, by touch or pen, and calls `onClose`.
+- To keep a modal sheet from being swiped closed, pass `modalProps={{ isDismissable: false }}`. A sheet with `showDragHandle={false}` cannot be swiped. If you added a drag of your own to either component, remove it.
+
+#### components: Snackbars and badges leave, not vanish ([#122](https://github.com/french-tech-homies/design-system/pull/122))
+
+A closed snackbar and a cleared badge stay on the page for 200 ms, the snackbar as an inert copy (`data-slot="snackbar-leaving"`), the badge `aria-hidden` as before. A browser test that reads either by its text must wait for it to go, or find the snackbar by its role or by `data-slot="snackbar"`.
+
+#### scripts: The repository's tools are on their current majors, Vitest aside ([#125](https://github.com/french-tech-homies/design-system/pull/125))
+
+After the update, write `@google/design.md` as `0.5.0` in your `package.json`: the CLI writes it with a caret. Then run `npx designmd lint DESIGN.md`. An inline-code reference such as `@/path/file.md` or `@../file.md`, which points outside the folder of your `DESIGN.md`, is now an error: point it inside the folder, or write it without the `@`.
+
+#### components: IconButton takes a project's look, through one provider ([#126](https://github.com/french-tech-homies/design-system/pull/126))
+
+**Action needed if your recipe replaces one of Material's `Button` variants** (`filled`, `tonal`, `outlined`, `elevated`, `text` or `fab` under `variants.variant` in `extendButtonRecipe`). Such a variant now loses all of Material's rules for that name, where 0.14.0 kept them: its `color="error"` colours, its toggle colours, an outline's width at the two larger sizes, the FAB's sizes, and the transparent ground of a disabled `text` or `outlined` button. Add the ones you want to `compoundVariants`, for example:
+
+```tsx
+compoundVariants: [
+  { variant: "filled", color: "error", class: { base: "bg-error text-on-error", stateLayer: "bg-on-error" } },
+  { variant: "filled", selection: "unselected", class: { base: "bg-surface-container text-on-surface-variant", stateLayer: "bg-on-surface-variant" } },
+],
+```
+
+The console names a variant asked for `color="error"` with no rule for it; it does not name the others. A recipe that only adds new names has nothing to do.
+
+#### components: Chips glide to make room, with Motion ([#127](https://github.com/french-tech-homies/design-system/pull/127))
+
+- `motion` (`^15.0.3`) is a new package, brought by the `chip` item.
+- A filter chip removed from a `ChipGroup` stays on the page for 200 ms, `inert`. A test that expects it gone at once must wait, and code that looks for the next chip to focus must pass over it: `[data-slot=chip]:not([inert])`.
+- Put removable input chips in a `ChipSet`, as direct children with a `key`, for them to glide and leave. Your own container keeps working as before.
+- If you list the files Tailwind scans, add `<ui>/ds/glide.tsx`.
+
+#### components: FAB menu and nav indicator grow and bounce ([#128](https://github.com/french-tech-homies/design-system/pull/128))
+
+- The closed FAB of a `FabMenu` now has Material's corners (12, 16 or 28dp by size) and is no longer round. The plain FAB (`Button variant="fab"`) has not changed.
+- A closed `FabMenu`'s items stay on the page, inert, for up to 350 ms while they leave. A test that reads them right after closing the menu must wait for them to go.
+
+#### components: Buttons and the switch bounce when used ([#129](https://github.com/french-tech-homies/design-system/pull/129))
+
+- A selected icon-button toggle is now square, no longer round. To keep it round, name a `round` of your own in `extendIconButtonRecipe`.
+- Look for `rounded-shape-full` on a `Button` or an `IconButton`, in a `className`, a recipe's `shape` or `defineButtonShape`. Where the corner changes under a press or a selection, write `rounded-(--button-corner-full)` in its place, or the button flashes square as it bounces. An `IconButton` given `rounded-shape-full` by `className` is such a case: remove the class.
+- A `Button` or `IconButton` whose `className` or recipe makes it more than 1.5 times its size's height, or any taller inside a connected group or a split button, sets `[--button-corner-full:…]` to stay fully round.
+- An icon button given its own corners by `className` also gives its `data-pressed:` and `data-selected:` corners.
+- A `Button` or `IconButton` whose `className` changes another property (`opacity`, `translate`) names its own transition: the kit's no longer covers every property.
+
+#### components: Fields, select and pickers take a project's look ([#130](https://github.com/french-tech-homies/design-system/pull/130))
+
+Three exports are renamed, as every other recipe is named. Search for the old names if you import them:
+
+- `fieldStyles` is `fieldRecipe` (`components/field-styles.ts`)
+- `datePickerStyles` is `datePickerRecipe` (`components/date-picker-styles.ts`)
+- `pickerDialogStyles` is `pickerDialogRecipe` (`components/picker-dialog-styles.ts`)
+
+If you edited one of these files, put back your edit from the diff, never the whole old file: the components ask the new one for parts the old one lacks. Two kinds of line in `field-styles.ts` have to be written again: the filled field's active indicator is now the bottom border of a layer over the box (`border-b`, not a height and a background), and paddings read measures (`--field-inset`, `--field-padding-top`, …). An edit that only changed a shape, a colour or a default can move to `extendFieldRecipe`, and no update touches it again.
+
+#### components: Actions and selection controls take a project's look ([#132](https://github.com/french-tech-homies/design-system/pull/132))
+
+- **A `className` on a `Chip` now applies.** It was dropped on every chip but the one with two buttons. Look for `<Chip className=…>`: a class there that did nothing now draws.
+- **A FAB's corners move from the variant `fab` to the shape `fab`.** If your `extendButtonRecipe` replaces `variants.variant.fab` with corners in it, they no longer win: give them as `variants: { shape: { fab: "rounded-[4px]" } }`.
+- `ButtonGroupContext` no longer takes `variant: "split"`, and `connectedItemStyles`, `splitItemStyles`, `standardPressedButtonStyles` and `standardPressedIconButtonStyles` are no longer exported from `ButtonGroup.tsx`. Use `extendButtonGroupRecipe` or `extendSplitButtonRecipe`.
+- `pressMotion.colors` is gone from `motion.ts`. Use `pressMotion.colorsTime` with `pressMotion.dip`.
+- The two halves of a `SplitButton` say `data-shape="custom"`, no longer `round`.
+
+#### components: Navigation rail items glide as it expands ([#133](https://github.com/french-tech-homies/design-system/pull/133))
+
+- A collapsed `NavigationRail` given another width by `className` must use `isNarrow` (80dp) or the default (96dp) instead: its icons and labels are placed for those two widths, and would sit off centre. An expanded rail can still be widened with `className`.
+- A `NavigationRail` no longer shrinks in a flex row too narrow for it. Give what is beside it `min-w-0` if the row now overflows.
+
+#### components: List, table and tree rows glide into place ([#134](https://github.com/french-tech-homies/design-system/pull/134))
+
+- **A page with a `GridList`, a `Table` or a `Tree` now loads Motion**: about 12.4 kB gzipped with the page, and 39.3 kB after it has drawn. Pages with chips already did.
+- **Give each row a stable `id`**, never its index, or its rows cannot glide.
+- **A test that reads a tree's rows right after a level closes must wait**: the closed rows stay on the page for 200 ms, `inert`.
+
+#### components: Tags, cards and server-drawn parts take a project's look ([#135](https://github.com/french-tech-homies/design-system/pull/135))
+
+- `Tag`, `Card`, `Badge`, `Divider`, `EmptyState`, `Skeleton`, `ListItem`, `MenuItem`, `DialogContent` and `TopAppBar` are now client components. Server pages that use them, pass them icons or a `renderImage`, or call `hasBadge` still work. The cost, measured on a page of tags and cards in a Next app: 29.0 KB more script, gzipped, where nothing else on the page runs in the browser, and 2.6 KB beside a kit `Button`.
+- `DialogContent.tsx` no longer exports `styles`. Use `dialogContentRecipe`, or `extendDialogContentRecipe` to change it.
+- Props that were typed and never read are gone from the types: `hasLeadingElement`, `hasTrailingElement` and `lines` on `ListItem`, `hasLeadingIcon` and `hasTrailingIcon` on `MenuItem`, `hasIcon` on `DialogContent`. Remove them where you pass them.
+- `EmptyState`'s `media` is now sized by a box around it: a drawing of your own must apply the `className` it is given to fill that box.
+- A selector of yours on `[data-slot="typography"]` inside these components no longer matches: each text part now has a `data-slot` of its own, such as `tag-label` or `list-item-headline`.
+
+#### components: Surfaces, feedback and navigation take a project's look ([#141](https://github.com/french-tech-homies/design-system/pull/141))
+
+- **A disabled Tab is dimmer**: its label and icon are `on-surface` at 38 %. There is nothing to do; a project with pictures of a disabled tab redraws them.
+- **`menuStyles` is no longer exported from `components/Menu.tsx`.** Search your code for it. Where you used it for a menu surface of your own, write `menuRecipe().base()` in its place. Where you edited it to restyle the menus, extend the recipe with `extendMenuRecipe` and give it to `RecipesProvider` as `menu`: `Menu` and `ContextMenu` both follow it.
+
+### Added
+
+- tokens: Small parts may bounce, within 350 ms ([#116](https://github.com/french-tech-homies/design-system/pull/116))
+- components: Date picker months slide the way you go ([#118](https://github.com/french-tech-homies/design-system/pull/118))
+- components: The packages adopters install are current, and a Tabs panel always leaves ([#119](https://github.com/french-tech-homies/design-system/pull/119))
+- components: Sheets and drawers can be flicked closed ([#121](https://github.com/french-tech-homies/design-system/pull/121))
+- components: Snackbars and badges leave, not vanish ([#122](https://github.com/french-tech-homies/design-system/pull/122))
+- components: IconButton takes a project's look, through one provider ([#126](https://github.com/french-tech-homies/design-system/pull/126))
+- components: Chips glide to make room, with Motion ([#127](https://github.com/french-tech-homies/design-system/pull/127))
+- components: FAB menu and nav indicator grow and bounce ([#128](https://github.com/french-tech-homies/design-system/pull/128))
+- components: Buttons and the switch bounce when used ([#129](https://github.com/french-tech-homies/design-system/pull/129))
+- components: Fields, select and pickers take a project's look ([#130](https://github.com/french-tech-homies/design-system/pull/130))
+- components: The loading indicator takes a project's choice of shapes ([#131](https://github.com/french-tech-homies/design-system/pull/131))
+- components: Actions and selection controls take a project's look ([#132](https://github.com/french-tech-homies/design-system/pull/132))
+- components: Navigation rail items glide as it expands ([#133](https://github.com/french-tech-homies/design-system/pull/133))
+- components: List, table and tree rows glide into place ([#134](https://github.com/french-tech-homies/design-system/pull/134))
+- components: Tags, cards and server-drawn parts take a project's look ([#135](https://github.com/french-tech-homies/design-system/pull/135))
+- components: The FAB menu takes a project's look, through a recipe ([#136](https://github.com/french-tech-homies/design-system/pull/136))
+- components: A loading button draws the project's loading indicator ([#139](https://github.com/french-tech-homies/design-system/pull/139))
+- components: Surfaces, feedback and navigation take a project's look ([#141](https://github.com/french-tech-homies/design-system/pull/141))
+- components: A button or a FAB grows into a surface in place ([#142](https://github.com/french-tech-homies/design-system/pull/142))
+
+### Fixed
+
+- scripts: The repository's tools are on their current majors, Vitest aside ([#125](https://github.com/french-tech-homies/design-system/pull/125))
+- stories: The chip motion reader's own test passes every time ([#138](https://github.com/french-tech-homies/design-system/pull/138))
+
 ## [0.14.0] — 2026-12-23
 
 ### Action needed
