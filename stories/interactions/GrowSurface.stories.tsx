@@ -168,6 +168,11 @@ export const GrowsFromItsTrigger: Story = {
       const label = trigger.querySelector('[data-slot="button-label"]');
       const words = label && wordsAt(label);
       const hasIcon = trigger.querySelector("svg") !== null;
+      const corner = getComputedStyle(trigger).borderTopLeftRadius;
+      const expectTheFabsCorner = async (layer: Element, when: string) => {
+        if (name === "FAB")
+          await expect([corner, getComputedStyle(layer).borderTopLeftRadius], `the FAB's corner, ${when}`).toEqual(["16px", "16px"]);
+      };
       const expectTheRow = async (panel: HTMLElement, when: string) => {
         const title = partOf(panel, "grow-surface-title");
         const cross = partOf(panel, "icon-button-icon");
@@ -186,6 +191,7 @@ export const GrowsFromItsTrigger: Story = {
         held.at(0);
         await expectSameBox(boxOf(layer), from, `${name}, opening`);
         await expect(getComputedStyle(layer).backgroundColor).toBe(own.backgroundColor);
+        await expectTheFabsCorner(layer, "opening");
         await expectTheRow(panel, "opening");
         // The trigger is what the surface is drawn as now, and is not seen twice.
         await expect(own.opacity).toBe("0");
@@ -203,6 +209,7 @@ export const GrowsFromItsTrigger: Story = {
         await expectSameBox(boxOf(layer), boxOf(panel), `${name}, folding`);
         held.at("end");
         await expectSameBox(boxOf(layer), from, `${name}, folded`);
+        await expectTheFabsCorner(layer, "folded");
         await expectTheRow(panel, "folded");
       } finally {
         held.release();

@@ -107,7 +107,7 @@ const words = (classes: string) => classes.split(/\s+/).filter(Boolean);
 
 /** The classes Material's recipe gives `part` for its corners and its colour
  *  in `state`, read from the recipe. The corner's measure
- *  (`--fab-menu-corner`) is not among them: it is a size's rule, which a
+ *  (`--fab-corner`) is not among them: it is a size's rule, which a
  *  project's shape keeps, and draws nothing where no class reads it. */
 function materialLook(part: "fab" | "item", state: "open" | "closed") {
   const all = words(fabMenuRecipe({ state })[part]());
