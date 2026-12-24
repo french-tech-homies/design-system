@@ -205,7 +205,8 @@ layout renders `<Identity>`.
   prop reaches its buttons.
 - **A FAB's corners are `Button`'s shape `fab`**, which a default shape does
   not change: `variants: { shape: { fab: cut } }` gives it to the FAB and the
-  extended FAB.
+  extended FAB. A FAB's own read `--fab-corner`, which its size sets (12, 16 or
+  28dp in Material's), in `Button` and `FabMenu` alike.
 - **A component with no axis is changed through its parts**, by `slots`. A
   class added to a part wins over the kit's of the same property and state, so
   a state's effect is left out by the class that undoes it
