@@ -119,10 +119,10 @@ function digests(files) {
  * the CI does. On another system the rest differs with it, and is not listed.
  */
 export function differences(here, image) {
-  const found = ["image", "system", "playwright", "chromium"]
-    .filter((key) => here[key] !== image[key])
-    .map((key) => `${key}: ${here[key]}, not ${image[key]}`);
-  if (here.system !== image.system) return found;
+  const not = (keys) =>
+    keys.filter((key) => here[key] !== image[key]).map((key) => `${key}: ${here[key]}, not ${image[key]}`);
+  if (here.system !== image.system) return not(["image", "system"]);
+  const found = not(["image", "playwright", "chromium"]);
   for (const kind of ["fonts", "fontconfig"]) {
     const paths = [...new Set([...Object.keys(image[kind]), ...Object.keys(here[kind])])];
     const of = (what, keep) => {
@@ -142,6 +142,16 @@ export function differences(here, image) {
 export function placeFor(differs, dockerRuns) {
   if (!differs.length) return "here";
   return dockerRuns ? "docker" : "nowhere";
+}
+
+/**
+ * The environment the story tests draw in on this machine: the caller's, in
+ * the image's locale. Chromium takes its language, and fontconfig the font it
+ * falls back to, from the locale, and a date field is drawn by it.
+ */
+export function drawingEnv(env) {
+  const { LANGUAGE: _language, FC_LANG: _fcLang, ...rest } = env;
+  return { ...rest, LANG: "C.UTF-8", LC_ALL: "C.UTF-8", CI: "1", MD3_SCREENSHOTS: "1" };
 }
 
 /** What `docker info` lists, or null where Docker is not there or not running. */
@@ -165,8 +175,7 @@ function run(here, args) {
 
   if (place === "here") {
     console.log(`Story tests with screenshots, on this machine: it matches ${here.image}`);
-    const env = { ...process.env, CI: "1", MD3_SCREENSHOTS: "1" };
-    return spawnSync("npx", ["vitest", "run", ...args], { cwd: root, env, stdio: "inherit" }).status ?? 1;
+    return spawnSync("npx", ["vitest", "run", ...args], { cwd: root, env: drawingEnv(process.env), stdio: "inherit" }).status ?? 1;
   }
 
   console.error(`This machine does not draw as ${here.image} does:\n${differs.map((line) => `  ${line}\n`).join("")}`);

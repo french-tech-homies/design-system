@@ -45,7 +45,8 @@ jobs:
     timeout-minutes: 15
     # Every step runs in the Playwright image for the version package.json
     # pins: the Chromium and the fonts the screenshot baselines were made with
-    # (`npm run screenshots:update` makes them in this same image).
+    # (`npm run screenshots:update` makes them on a machine that matches this
+    # image, else in it, through Docker).
     # `npm run storybook:check` holds this tag to the pin.
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble

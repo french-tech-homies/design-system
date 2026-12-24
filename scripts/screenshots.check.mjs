@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 import { compare, comparedStories, listed } from "./check-screenshots.mjs";
 import { failures } from "./screenshots-report.mjs";
-import { differences, imageFor, machine, placeFor, userFor } from "./screenshots.mjs";
+import { differences, drawingEnv, imageFor, machine, placeFor, userFor } from "./screenshots.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -72,7 +72,7 @@ test(
 
 for (const [name, here, about] of [
   ["a matching machine", image, []],
-  ["another system", { image: image.image, system: "darwin arm64" }, ["system", "playwright", "chromium"]],
+  ["another system", { image: image.image, system: "darwin arm64" }, ["system"]],
   ["no browser", { ...image, chromium: "none" }, ["chromium"]],
   ["another Playwright", { ...image, playwright: "1.0.0" }, ["playwright"]],
   ["a record of another image", { ...image, image: "playwright:next" }, ["image"]],
@@ -88,6 +88,13 @@ for (const [name, here, about] of [
     assert.equal(placeFor(differs, false), about.length ? "nowhere" : "here");
   });
 }
+
+test("this machine draws in the image's locale, whatever the caller's", () => {
+  const caller = { LANG: "fr_FR.UTF-8", LC_ALL: "fr_FR.UTF-8", LANGUAGE: "fr", FC_LANG: "fr", MD3_STORY_TABS: "2" };
+  assert.deepEqual(drawingEnv(caller), {
+    LANG: "C.UTF-8", LC_ALL: "C.UTF-8", CI: "1", MD3_SCREENSHOTS: "1", MD3_STORY_TABS: "2",
+  });
+});
 
 // The commands the script may start stand in a folder that is the whole PATH:
 // with no fc-list there, the machine has none of the image's fonts.
