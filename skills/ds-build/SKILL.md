@@ -186,8 +186,8 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     buttons and the switch, the FAB menu, the bottom navigation indicator, and
     chips making room. Only their corners, widths and positions do, each named
     in the transition, never `transition-all`. Colour, opacity and the press
-    dip never bounce, nor does anything else: a dialog, a sheet, a pop-up, a
-    tab, a rail item, a row, a calendar month.
+    dip never bounce, nor does anything else: a dialog, a sheet, a surface that
+    grows in place, a pop-up, a tab, a rail item, a row, a calendar month.
   - **Four parts may repeat**, to say that something is under way:
     `LoadingIndicator`, the indeterminate `ProgressIndicator`, `Skeleton` and
     the loading `Button`'s spinner. All four are still under reduced motion.
@@ -196,6 +196,11 @@ file, `<kit>/tokens/bridge-shadcn.css`, where the entry CSS imports it. `bg-prim
     nothing for it, and open the dialog from the press (`onPress`), since one
     opened more than 300 ms after it only fades in. Lay no entrance of your
     own over a kit overlay.
+  - **A `GrowSurface` moves by itself**, out of the button or the FAB beside it
+    in its `GrowTrigger` and back into it. A folded one stays on the page for
+    200 ms: a test waits for it to go. An open one takes no pointer for its
+    first 500 ms, so that a double click does not answer it: a test that clicks
+    in it waits for that too.
   - **A swipe closes a bottom sheet and the modal navigation drawer**: the
     sheet by its drag handle, the drawer by touch or pen, anywhere on it. Both
     then call `onClose`. `modalProps={{ isDismissable: false }}` stops it on a
@@ -312,6 +317,23 @@ opacity follows the state.
   confirm make it submit the form; while it `isLoading` the dialog is not
   dismissed.
 
+- **A short form or a question, asked where its button stands**, is a
+  `GrowSurface` in a `GrowTrigger`, beside a `Button` of any variant, a FAB or an
+  extended FAB. The button grows into it; the page behind has no scrim and stays
+  in use. Which of the four to take:
+  - `GrowSurface`: one or two fields, or a short confirmation of what can be
+    undone or done again. Not closed by a press outside.
+  - `ModalDialog`: a decision that cannot be taken back, or that must stop the
+    page.
+  - `Popover`: what opens beside a control that stays there.
+  - `FabMenu`: two to six actions. One action is never a menu: it is an extended
+    FAB, which may grow.
+
+  A FAB keeps its row as the form's head (`head="trigger"`, the default); a
+  confirmation has its `title` alone (`head="title"`) and its own Cancel. A
+  button with `slot="close"` closes it with no handler, from a server page too.
+  A sent form closes it through `isOpen` on the `GrowTrigger`.
+
 ## Where the focus goes
 
 React Aria returns the focus to what opened an overlay. The rest is the
@@ -413,7 +435,7 @@ One rule: **an edit of a kit file is allowed, priced and rarely needed.**
   `Segment`, `Pressable`, `Breadcrumb`, `Checkbox`, `Radio`, their groups,
   `Switch`, `Slider`, the fields, `ImageField`, the search,
   `Tag`, `Badge`, `EmptyState`, `ListItem`, `MenuItem`, `DialogContent`,
-  `TopAppBar`;
+  `TopAppBar`, `GrowSurface`;
   a part's name is a prop, and a release that renames one lists it as a
   break), a wrapper component in the project, a new component beside the
   kit. Edit a kit file last, and write

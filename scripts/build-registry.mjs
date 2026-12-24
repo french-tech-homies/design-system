@@ -511,6 +511,15 @@ const components = [
     deps: ["utils", "motion", "render-props"],
   }),
   item({
+    name: "grow-surface",
+    title: "Grow surface",
+    description:
+      "A button, a FAB or an extended FAB that grows, where it stands, into a surface holding a short form or a confirmation, on React Aria Popover and Dialog: not modal, no scrim, focus kept in and given back.",
+    files: [file("components/GrowSurface.tsx")],
+    dependencies: [RAC],
+    deps: ["utils", "recipe", "recipes-provider", "motion", "icons", "icon-button"],
+  }),
+  item({
     name: "breadcrumbs",
     title: "Breadcrumbs",
     description:

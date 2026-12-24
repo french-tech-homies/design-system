@@ -113,6 +113,13 @@ export {
   type FileTriggerProps,
 } from "./components/FileTrigger";
 export {
+  GrowSurface,
+  GrowTrigger,
+  type GrowSurfacePlacement,
+  type GrowSurfaceProps,
+  type GrowTriggerProps,
+} from "./components/GrowSurface";
+export {
   Popover,
   PopoverTrigger,
   type PopoverProps,

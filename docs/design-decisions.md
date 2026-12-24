@@ -74,6 +74,25 @@
   the dialog. As the panel mounts and as it leaves, `MorphLayer` measures both
   boxes and writes the transform on the panel; the classes do the rest. A
   control that is gone, hidden or scrolled away is not gone back to.
+- **A surface that grows in place changes size, where a dialog is scaled.**
+  `GrowLayer` (`motion.ts`) takes the measures `MorphLayer` does, and moves the
+  drawn layer's `inset` from the trigger's box to its own. A scale would
+  stretch the outline and squeeze the row the head keeps from the trigger. The
+  layer carries the look at rest too, so its corners, `corner-shape`, colour,
+  outline and shadow are plain transitions, and no class is said twice.
+- **`GrowSurface` is React Aria's popover, not modal, placed by the kit.** The
+  popover gives the portal, so a card that clips does not cut the surface, its
+  states, Escape and the way back of the focus; the `Dialog` in it keeps the
+  focus inside. But React Aria puts a pop-up beside its trigger, and closes one
+  that is not modal as soon as a box holding its trigger scrolls. So it is given
+  a detached element for a trigger, and the kit writes the place over the real
+  one.
+- **A press outside does not fold a `GrowSurface` back**, where it closes a
+  `Popover`. The page stays in use while it is open, so such a press is meant
+  for the page, and what was typed in a form is not lost to it. For its first
+  half second the surface takes no pointer: a button that grows into its own
+  confirmation may put the confirming button under the pointer, and a double
+  click would press both.
 - **A swipe leaves by the overlay's own exit.** A bottom sheet and a modal
   navigation drawer share one hook, `useSwipe` (`motion.ts`). It starts in the
   capture phase, since React Aria's buttons stop `pointerdown` from bubbling.

@@ -103,7 +103,8 @@ Other scales, one utility family each:
   `emphasized-decelerate` over `medium-2`, exit with `emphasized-accelerate`
   over `short-4`. An overlay takes its classes from `motion.ts`: one that
   is a dialog or a sheet beside the page grows from its trigger through
-  `MorphLayer`, and a pop-up beside its trigger takes `popUpMotion`,
+  `MorphLayer`, a surface that grows in place, over its trigger, takes
+  `GrowLayer` and `growMotion`, and a pop-up beside its trigger takes `popUpMotion`,
   `short-4` in and `short-3` out. A compact control, one a person presses that
   is not a row, a menu item or a tab, takes `pressMotion` and `pressArea` from
   there too, writes its outline's width in `--press-outline` beside its border

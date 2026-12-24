@@ -938,6 +938,36 @@
       }
     },
     {
+      "name": "grow-surface",
+      "type": "registry:ui",
+      "title": "Grow surface",
+      "description": "A button, a FAB or an extended FAB that grows, where it stands, into a surface holding a short form or a confirmation, on React Aria Popover and Dialog: not modal, no scrim, focus kept in and given back.",
+      "dependencies": [
+        "react-aria-components@^1.20.0"
+      ],
+      "registryDependencies": [
+        "@ds/utils",
+        "@ds/recipe",
+        "@ds/recipes-provider",
+        "@ds/motion",
+        "@ds/icons",
+        "@ds/icon-button",
+        "@ds/license"
+      ],
+      "files": [
+        {
+          "path": "components/GrowSurface.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ds/components/GrowSurface.tsx"
+        }
+      ],
+      "meta": {
+        "kit": "french-tech-homies/design-system",
+        "version": "0.14.0",
+        "license": "MIT"
+      }
+    },
+    {
       "name": "breadcrumbs",
       "type": "registry:ui",
       "title": "Breadcrumbs",
@@ -2519,6 +2549,7 @@
         "@ds/tree",
         "@ds/drop-zone",
         "@ds/popover",
+        "@ds/grow-surface",
         "@ds/breadcrumbs",
         "@ds/badge",
         "@ds/avatar",
