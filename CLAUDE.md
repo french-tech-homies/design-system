@@ -47,7 +47,8 @@ are its own is listed once: `README.md`, "The kit's own".
   and never updated. They import the kit as `@/registry/ds/ui/ds`.
 - `stories/`: the catalog, titled `MD3/<Category>/<Component>`, and
   `stories/interactions/`, the behaviour tests, of what the kit adds and not
-  of React Aria. Every story is a test, run once, under Material. The Editorial preset is an example and is not tested.
+  of React Aria. Every story is a test, run once, under Material. The
+  Editorial preset is an example and is not tested.
 - `screenshots/`: the committed baseline of each catalog and identity story,
   `material/<story-id>.dark.png`, one a story, in dark, compared by the story
   tests inside the Playwright image or on a machine that matches it
