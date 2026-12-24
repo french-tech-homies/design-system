@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tabs: [1, 2, 3, 4, 6]
+        tabs: [4, 6]
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host --init
@@ -37,5 +37,5 @@ jobs:
           npm run test-storybook || code=$?
           wall=$SECONDS
           kill $sampler
-          echo "MEASURE tabs $MD3_STORY_TABS wall ${wall}s base ${base}MB peak $(sort -n /tmp/used | tail -1 | cut -d' ' -f1)MB maxload $(cut -d' ' -f2 /tmp/used | sort -n | tail -1) exit $code"
+          echo "MEASURE tabs $MD3_STORY_TABS wall ${wall}s base ${base}MB peak $(sort -n /tmp/used | tail -1 | cut -d' ' -f1)MB maxload $(cut -d' ' -f2 /tmp/used | sort -n | tail -1) exit $code nproc $(nproc) memory $(free -m | awk '/^Mem/{print $2}')MB"
           exit $code

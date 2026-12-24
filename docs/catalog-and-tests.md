@@ -88,6 +88,11 @@ Material's defaults on React Aria's states, and a project's look over those
 defaults (the `Project identity` stories). CI runs the same command; a regression
 fails the build.
 
+It runs one story file at a time, in one tab, since each tab costs memory.
+`MD3_STORY_TABS=2 npm run test-storybook` runs two side by side; the CI, which
+has its machine to itself, asks for more. What each count costs is measured in
+`vitest.config.ts`.
+
 Two things are not tested:
 
 - **The Editorial preset** (`tokens/preset-editorial.css`). It is an example of
