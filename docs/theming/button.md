@@ -9,7 +9,8 @@ What a recipe is, how it is given and what every one follows:
 
 - **A FAB's corners are `Button`'s shape `fab`**, which a default shape does
   not change: `variants: { shape: { fab: cut } }` gives it to the FAB and the
-  extended FAB.
+  extended FAB. A FAB's own read `--fab-corner`, which its size sets (12, 16 or
+  28dp in Material's), in `Button` and `FabMenu` alike.
 
 A FAB's corners are the shape `fab`, and win over corners written in a variant
 `fab` of the project's.

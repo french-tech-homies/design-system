@@ -499,10 +499,15 @@ const ownFab = extendButtonRecipe(
   { variants: { variant: { fab: { base: "bg-tertiary text-on-tertiary", stateLayer: "bg-on-tertiary" } } } },
   cutFab,
 );
+// The same variant on Material's shapes.
+const ownFabAlone = extendButtonRecipe({
+  variants: { variant: { fab: { base: "size-14 bg-tertiary p-0 text-on-tertiary" } } },
+});
 const cutButtonsAlone = extendButtonRecipe({ defaultVariants: { shape: "cut" } }, recipe);
 
 /** A FAB's corners are the shape `fab`: a project's replaces the FAB's and the
- *  extended FAB's, and its default shape reaches neither. */
+ *  extended FAB's, and its default shape reaches neither. A project's variant
+ *  `fab` changes no corner. */
 export const TheFab: Story = {
   render: () => (
     <Row>
@@ -523,14 +528,15 @@ export const TheFab: Story = {
           Own extended
         </Button>
       </ButtonRecipeContext.Provider>
+      <ButtonRecipeContext.Provider value={ownFabAlone}>
+        <Button variant="fab" icon={Download} aria-label="Own" />
+      </ButtonRecipeContext.Provider>
     </Row>
   ),
   play: async ({ canvasElement }) => {
-    for (const name of ["Material's", "Material's extended"]) {
-      const { borderTopLeftRadius, borderTopRightRadius } = style(named(canvasElement, name));
-      await expect(borderTopLeftRadius).toBe(borderTopRightRadius);
-      await expect(borderTopLeftRadius).not.toBe("12px");
-    }
+    // A variant of the project's own keeps the corner, which is the size's.
+    for (const name of ["Material's", "Material's extended", "Own"])
+      await expect(style(named(canvasElement, name)).borderRadius, name).toBe("16px");
     for (const name of ["Cut", "Cut extended"]) {
       const fab = named(canvasElement, name);
       await expect(style(fab).borderRadius).toBe("0px 12px");

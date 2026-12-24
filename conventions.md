@@ -383,14 +383,19 @@ of them:
    `MD3/<Category>/<Component>`, showing at least three visually distinct
    variants. This is the visual catalog: each of these is looked at as a
    picture.
-2. **An interaction test wherever there is behaviour.** If the component
-   responds to a keystroke, a press or a selection, it needs a story with a
-   `play` function proving it. Those live in `stories/interactions/`, titled
+2. **An interaction test where the kit adds behaviour**, and only there.
+   React Aria is trusted: that its keys, focus, selection and ARIA work is not
+   tested again, so a component that only passes its props on needs none. What
+   the kit adds does: a key it handles, a state it holds, a default it changes,
+   a name or a text it gives, a focus or a state it draws. Each is one story with a
+   `play` function proving that one behaviour. Those live in
+   `stories/interactions/`, titled
    `MD3/Interactions/<Group>`, deliberately apart from the catalog — a story
    whose point is a keystroke has nothing to show, and mixing them would put
    noise among the pictures. Name each one after what it proves
-   (`SelectEscapeCloses`, not `Test3`), and **assert the keyboard path**: a
-   control that only works with a mouse is broken. Portalled surfaces
+   (`MenuTypeAheadGoesToAnItem`, not `Test3`), and **assert the keyboard
+   path** of what the kit adds: a behaviour that only works with a mouse is
+   broken. Portalled surfaces
    (popovers, menus, modals) are not inside `canvasElement` — reach them with
    `screen`, not `within(canvasElement)`.
 3. **axe clean.** Every story is checked, under Material, the kit's own
@@ -424,7 +429,7 @@ another identity, in the catalog's toolbar, and is not tested.
 Nothing: every component Material 3 describes is in the kit.
 When adding one: follow the anatomy above, name variants after Material, cite
 its page in the doc comment, clear the
-quality bar (story, interaction test, axe), and keep
+quality bar (story, interaction test where the kit adds behaviour, axe), and keep
 `README.md`'s component table, "Components", current. A component Material 3
 does not describe is not on this list: it joins the kit only through the
 group in `README.md`, "The kit's own".
@@ -434,7 +439,7 @@ kit. Where the coverage corpus asks for one again and again, it is a block:
 a file under `blocks/<name>/`, built from the kit's components, that a
 project copies into its own components and edits. It clears the same bar
 (stories under `stories/blocks/`, titled `MD3/Blocks/<Name>`, a keyboard
-test, axe, the focus walk, pictures), imports the kit as
+test of the behaviour it adds, axe, the focus walk, pictures), imports the kit as
 `@/registry/ds/ui/ds`, and opens with a comment that says what it is, which
 kit components it needs and what it borrows from Material. See
 `docs/what-this-kit-is.md`, "Blocks".

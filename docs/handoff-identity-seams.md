@@ -208,7 +208,7 @@ invisible `::before` of a larger button in a standard group).
 | Before | After |
 |---|---|
 | State layers tinted from two colour tables beside the recipe, their state classes joined in code | Two parts, `fabStateLayer` and `itemStateLayer`, tinted by each `color` value |
-| Corners in each size's value (`fabCorners`), and again in the open one | A `shape` axis whose `round` reads `--fab-menu-corner`: a rule keyed by the size sets it, and the open menu's rule sets it again |
+| Corners in each size's value (`fabCorners`), and again in the open one | A `shape` axis whose `round` reads `--fab-corner`: a rule keyed by the size sets it, and the open menu's rule sets it again |
 | Open and closed as booleans, `isOpen` and `isShown` | A `state` axis (`open`, `closed`) that rules alone name |
 | The movement in the fixed classes | A `motion` axis: `grow`, and `none`, which opens and closes at once |
 | The dip inside the movement's classes | A `press` axis, as `Button`'s |

@@ -8,7 +8,6 @@ import Button from "@french-tech-homies/design-system/components/Button";
 import { ComboBox, ComboBoxItem } from "@french-tech-homies/design-system/components/ComboBox";
 import { DropZone } from "@french-tech-homies/design-system/components/DropZone";
 import { FileTrigger } from "@french-tech-homies/design-system/components/FileTrigger";
-import { NumberField } from "@french-tech-homies/design-system/components/NumberField";
 import { PhoneField } from "@french-tech-homies/design-system/components/PhoneField";
 import { Select, SelectItem } from "@french-tech-homies/design-system/components/Select";
 import { TextField } from "@french-tech-homies/design-system/components/TextField";
@@ -24,8 +23,8 @@ import { realPointer } from "./real-pointer";
  * These live apart from the component stories on purpose: the component
  * stories are the visual catalog (each one is looked at as a picture), and
  * a story whose point is a keystroke has nothing to show.
- * Keyboard paths are what is asserted — a control that only works with a
- * mouse is broken.
+ * They test what the kit adds to React Aria, and not React Aria itself
+ * (`conventions.md`, "The quality bar"), and work it by the keyboard.
  */
 const meta = {
   title: "MD3/Interactions/Fields",
@@ -433,37 +432,6 @@ export const SelectAndComboBoxFollowTheirOwnTokens: Story = {
   },
 };
 
-/** Arrow keys step by `step`; the value clamps at `maxValue`. */
-export const NumberFieldSteps: Story = {
-  render: () => (
-    <NumberField
-      label="Quantity"
-      defaultValue={2}
-      minValue={1}
-      maxValue={4}
-      steppers
-      className="w-80"
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: /quantity/i });
-
-    await userEvent.click(field);
-    await userEvent.keyboard("{ArrowUp}");
-    await expect(field).toHaveValue("3");
-    await userEvent.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
-    await expect(field).toHaveValue("4"); // clamped at maxValue
-
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
-    await expect(field).toHaveValue("1"); // clamped at minValue
-
-    // The steppers are out of the tab order — the keyboard path is the arrows.
-    const decrement = canvas.getByRole("button", { name: /decrease/i });
-    await expect(decrement).toHaveAttribute("tabindex", "-1");
-  },
-};
-
 /** The phone field formats as you type and holds an E.164 value. */
 export const PhoneFieldFormatting: Story = {
   render: () => (
@@ -524,7 +492,9 @@ const categories = [
   { id: "desserts", name: "Desserts" },
 ];
 
-/** Typing filters the list; ArrowDown + Enter commits the highlighted option. */
+/** Typing filters the list; ArrowDown + Enter commits the highlighted option.
+    The kit's part: it hands the options over so that React Aria filters
+    them, and gives each its text. */
 export const ComboBoxFilterAndSelect: Story = {
   render: () => (
     <ComboBox label="Category" items={categories} className="w-80">
