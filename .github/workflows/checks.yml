@@ -175,6 +175,7 @@ jobs:
       - name: Interaction tests, axe and screenshots over the catalog
         env:
           MD3_SCREENSHOTS: "1"
+          MD3_STORY_TABS: "4"
         run: npm run test-storybook
 
       # After the story tests, and whatever they said: a new story with no

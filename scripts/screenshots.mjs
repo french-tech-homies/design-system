@@ -82,6 +82,8 @@ function run(image, args) {
       "-e", "HOME=/tmp/home",
       "-e", "CI=1",
       "-e", "MD3_SCREENSHOTS=1",
+      // Handed on only where the caller set it: one tab otherwise.
+      "-e", "MD3_STORY_TABS",
       "-v", `${root}:/work`,
       "-v", `${modules}:/work/node_modules`,
       "-w", "/work",

@@ -1,0 +1,41 @@
+# TEMPORARY: measures the story tests at each tab count. Removed before merge.
+name: Measure story tabs
+on:
+  pull_request:
+jobs:
+  measure:
+    name: ${{ matrix.tabs }} tabs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tabs: [1, 2, 3, 4, 6]
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host --init
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Story tests, memory sampled every second
+        env:
+          MD3_SCREENSHOTS: "1"
+          MD3_STORY_TABS: ${{ matrix.tabs }}
+        run: |
+          echo "MEASURE nproc $(nproc)"; free -m
+          base=$(free -m | awk '/^Mem/{print $3}')
+          (while sleep 1; do echo "$(free -m | awk '/^Mem/{print $3}') $(awk '{print $1}' /proc/loadavg)"; done > /tmp/used) &
+          sampler=$!
+          code=0; SECONDS=0
+          npm run test-storybook || code=$?
+          wall=$SECONDS
+          kill $sampler
+          echo "MEASURE tabs $MD3_STORY_TABS wall ${wall}s base ${base}MB peak $(sort -n /tmp/used | tail -1 | cut -d' ' -f1)MB maxload $(cut -d' ' -f2 /tmp/used | sort -n | tail -1) exit $code"
+          exit $code

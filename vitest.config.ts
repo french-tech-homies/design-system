@@ -7,6 +7,7 @@ import type { BrowserCommand } from "vitest/node";
 import { defineConfig } from "vitest/config";
 
 import { PICTURED_PRESET } from "./scripts/pictured.mjs";
+import { storyTabs } from "./scripts/story-tabs.mjs";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -106,7 +107,7 @@ export default defineConfig({
     // for if that ever gets too slow — but set it *here*, not on the CLI:
     // the browser pool reads it off the project's own config, so a
     // `--maxWorkers` flag silently leaves the run unbounded.
-    fileParallelism: false,
+    maxWorkers: storyTabs(process.env),
     // Storybook's add-on turns the test server's file writing off unless this
     // file sets it, and a failed comparison then ends in "Couldn't write file
     // to fs" and leaves no actual or diff picture.
