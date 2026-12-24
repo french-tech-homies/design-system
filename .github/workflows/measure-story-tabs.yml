@@ -1,16 +1,22 @@
-# TEMPORARY: measures the story tests at each tab count. Removed before merge.
+# TEMPORARY: measures the story tests' shards and tabs. Removed before merge.
 name: Measure story tabs
 on:
   pull_request:
 jobs:
   measure:
-    name: ${{ matrix.tabs }} tabs
+    name: ${{ matrix.args }} at ${{ matrix.tabs }} tabs, ${{ matrix.rep }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        tabs: [4, 6]
+        args: ["--shard=1/2", "--shard=2/2"]
+        tabs: [2, 3]
+        rep: [1, 2]
+        include:
+          - { args: "stories/navigation stories/actions stories/interactions/Actions", tabs: 8, rep: 1 }
+          - { args: "stories/navigation stories/actions stories/interactions/Actions", tabs: 8, rep: 2 }
+          - { args: "stories/navigation stories/actions stories/interactions/Actions", tabs: 8, rep: 3 }
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host --init
@@ -29,13 +35,20 @@ jobs:
           MD3_SCREENSHOTS: "1"
           MD3_STORY_TABS: ${{ matrix.tabs }}
         run: |
-          echo "MEASURE nproc $(nproc)"; free -m
-          base=$(free -m | awk '/^Mem/{print $3}')
           (while sleep 1; do echo "$(free -m | awk '/^Mem/{print $3}') $(awk '{print $1}' /proc/loadavg)"; done > /tmp/used) &
           sampler=$!
           code=0; SECONDS=0
-          npm run test-storybook || code=$?
+          npm run test-storybook -- ${{ matrix.args }} > /tmp/out 2>&1 || code=$?
           wall=$SECONDS
           kill $sampler
-          echo "MEASURE tabs $MD3_STORY_TABS wall ${wall}s base ${base}MB peak $(sort -n /tmp/used | tail -1 | cut -d' ' -f1)MB maxload $(cut -d' ' -f2 /tmp/used | sort -n | tail -1) exit $code nproc $(nproc) memory $(free -m | awk '/^Mem/{print $2}')MB"
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/out | grep -E "FAIL|Error:|pixels|Test Files|  Tests|Duration|❯ .*tsx:" | sort -u | head -40
+          echo "MEASURE ${{ matrix.args }} tabs $MD3_STORY_TABS wall ${wall}s peak $(sort -n /tmp/used | tail -1 | cut -d' ' -f1)MB maxload $(cut -d' ' -f2 /tmp/used | sort -n | tail -1) exit $code"
+          node scripts/screenshots-report.mjs > /dev/null
           exit $code
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: measured-${{ strategy.job-index }}
+          path: .vitest-attachments/screenshots/
+          if-no-files-found: ignore
+          retention-days: 3

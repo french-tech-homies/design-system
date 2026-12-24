@@ -7,8 +7,13 @@ name: Checks
 # @imports — see docs/troubleshooting.md) with every story
 # passing its interaction test and axe.
 #
+# Three jobs, the first two side by side: `checks` (everything but the story
+# tests, and the site), `stories` (the story tests, cut into shards, each on a
+# runner of its own) and `verdict`, which passes only when both did and carries
+# the name what waits on this workflow knows.
+#
 # Called by pages.yml on a push to main: the site it publishes is the `_site`
-# this job assembled, after every step above it passed on the same commit.
+# `checks` assembled, and only once every job here passed on the same commit.
 # Only a release publishes: the step "Does this run publish?" decides, and
 # pages.yml deploys on its word alone. See CONTRIBUTING.md, "Publishing this
 # repository".
@@ -35,9 +40,9 @@ on:
 
 jobs:
   checks:
-    name: Tokens, registry & Storybook
+    name: Tokens, registry & the Storybook build
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 15
     # Every step runs in the Playwright image for the version package.json
     # pins: the Chromium and the fonts the screenshot baselines were made with
     # (`npm run screenshots:update` makes them in this same image).
@@ -164,41 +169,13 @@ jobs:
         run: npm run lint && npm run typecheck
 
       - name: Build Storybook
-        id: build
         run: npm run build-storybook -- --quiet
 
-      # The quality net. Every story is a test: it renders, its `play`
-      # function runs if it has one, and axe checks the result, once, under
-      # the shipped Material tokens. Then a catalog or identity story's page
-      # is compared, in dark, to its baseline in screenshots/. The image already holds Chromium. The bar
-      # for a new component is in conventions.md.
-      - name: Interaction tests, axe and screenshots over the catalog
-        env:
-          MD3_SCREENSHOTS: "1"
-          MD3_STORY_TABS: "4"
-        run: npm run test-storybook
-
-      # After the story tests, and whatever they said: a new story with no
-      # baseline is drawn by them (its `-reference.png`, kept below), so a
+      # A new story with no baseline fails here, and is drawn by its shard of
+      # `stories` (its `-reference.png`, in that shard's artifact), so a
       # session without Docker has its pictures to commit.
       - name: Every catalog story's screenshot is committed, and nothing else is
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-screenshots.mjs storybook-static/index.json
-
-      # A failed comparison's expected, actual and diff images, kept with the
-      # run and listed in its summary, for the reviewer and the owner.
-      - name: Gather the screenshots that changed
-        if: failure()
-        run: node scripts/screenshots-report.mjs
-
-      - name: Keep the screenshots that changed
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: .vitest-attachments/screenshots/
-          if-no-files-found: ignore
-          retention-days: 14
 
       - name: Assemble the site
         # Storybook builds with relative asset paths, so it serves correctly
@@ -219,3 +196,78 @@ jobs:
         with:
           path: _site
           retention-days: 7
+
+  # The quality net. Every story is a test: it renders, its `play` function
+  # runs if it has one, and axe checks the result, once, under the shipped
+  # Material tokens. Then a catalog or identity story's page is compared, in
+  # dark, to its baseline in screenshots/. The bar for a new component is in
+  # conventions.md.
+  stories:
+    name: Stories ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # Each shard says what it found, whatever the other did.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    # The same image as `checks`, which says why.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host --init
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The shard's files run side by side in MD3_STORY_TABS tabs: what each
+      # count costs on this runner is measured in vitest.config.ts.
+      - name: Interaction tests, axe and screenshots over the catalog
+        env:
+          MD3_SCREENSHOTS: "1"
+          MD3_STORY_TABS: "2"
+        run: npm run test-storybook -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+      # A failed comparison's expected, actual and diff images, kept with the
+      # run and listed in its summary, for the reviewer and the owner.
+      - name: Gather the screenshots that changed
+        if: failure()
+        run: node scripts/screenshots-report.mjs
+
+      - name: Keep the screenshots that changed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.shard }}
+          path: .vitest-attachments/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The one job to wait on, by a name that stays whatever the jobs above
+  # become. `always()`, or a failed job above would leave it skipped, and
+  # GitHub counts a skipped check as passed.
+  verdict:
+    name: Tokens, registry & Storybook
+    needs: [checks, stories]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job above passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          STORIES: ${{ needs.stories.result }}
+        run: |
+          echo "checks: $CHECKS, stories: $STORIES"
+          [ "$CHECKS" = success ] && [ "$STORIES" = success ]

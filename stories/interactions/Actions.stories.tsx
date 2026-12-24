@@ -737,7 +737,8 @@ export const SplitButtonKeyboard: Story = {
     await expect(trailing).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(menu).not.toBeInTheDocument());
-    await expect(trailing).toHaveFocus();
+    // React Aria hands the focus back in the frame after the menu is gone.
+    await waitFor(() => expect(trailing).toHaveFocus());
     await expect(trailing).toHaveAttribute("aria-expanded", "false");
 
     // An item acts from the keyboard.
