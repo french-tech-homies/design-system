@@ -10,7 +10,7 @@
  * picture of a story that had no baseline yet as `…-reference.png`; this puts
  * the expected one, the committed baseline, beside them as `…-expected.png`,
  * and lists the stories in the job's summary. The CI uploads the folder as
- * the run's `screenshots` artifact. A picture made on purpose and approved
+ * the run's `screenshots-<shard>` artifact. A picture made on purpose and approved
  * there may become the baseline as it is: renamed to `<name>.png` under
  * `screenshots/<preset>/`.
  */
@@ -48,7 +48,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ? [
         `### ${failed.length} screenshot${failed.length === 1 ? "" : "s"} changed`,
         "",
-        "Each one's `-expected`, `-actual` and `-diff` images are in this run's `screenshots` artifact.",
+        "Each one's `-expected`, `-actual` and `-diff` images are in this run's `screenshots-<shard>` artifact.",
         "A change made on purpose: `npm run screenshots:update -- <story file>`, and commit the pictures.",
         "",
         ...lines,

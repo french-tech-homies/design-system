@@ -24,8 +24,11 @@ const read = (file) => readFileSync(join(root, file), "utf8");
 
 test("the baselines are made in the image the CI compares in", () => {
   const image = imageFor(JSON.parse(read("package.json")));
-  const ci = read(".github/workflows/checks.yml").match(/^\s+image:\s*(\S+)\s*$/m)?.[1];
-  assert.equal(ci, image, "checks.yml's container is not the image package.json's playwright pins");
+  const ci = [...read(".github/workflows/checks.yml").matchAll(/^\s+image:\s*(\S+)\s*$/gm)];
+  assert.ok(ci.length, "checks.yml names no container image");
+  for (const [, container] of ci) {
+    assert.equal(container, image, "a container of checks.yml is not the image package.json's playwright pins");
+  }
 });
 
 test("the image follows the Playwright that is installed", () => {
