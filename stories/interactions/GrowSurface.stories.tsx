@@ -785,3 +785,64 @@ export const StaysInTheWindow: Story = {
     }
   },
 };
+
+/** How much wider than its window the page is, and whether the panel is on it,
+    read on each frame until it is stopped. */
+function samplePageWidth() {
+  const seen: { over: number; withPanel: boolean }[] = [];
+  const page = document.documentElement;
+  let next = requestAnimationFrame(function read() {
+    seen.push({ over: page.scrollWidth - page.clientWidth, withPanel: panelNow() !== null });
+    next = requestAnimationFrame(read);
+  });
+  return { seen, stop: () => cancelAnimationFrame(next) };
+}
+
+/** From a button at the page's end, its row travels at its full width, and the
+    page is never wider than its window: read while it plays, since the width of
+    a page is not read again under `hold`. */
+export const NeverWidensThePage: Story = {
+  render: () => (
+    <div className="flex h-100 items-start justify-end">
+      <Grows
+        className="w-115"
+        title="Add a catalog"
+        button={<Button icon={Plus}>Add a catalog</Button>}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    if (!("__vitest_browser__" in globalThis)) return;
+    const { page } = await import("vitest/browser");
+    const trigger = buttonIn(canvasElement, "Add a catalog");
+    let sampler: ReturnType<typeof samplePageWidth> | undefined;
+    const expectNeverWider = async (move: () => Promise<unknown>, what: string) => {
+      sampler = samplePageWidth();
+      await move();
+      sampler.stop();
+      const { seen } = sampler;
+      await expect(
+        seen.filter(({ withPanel }) => withPanel).length,
+        `frames read, ${what}`,
+      ).toBeGreaterThanOrEqual(3);
+      await expect(Math.max(...seen.map(({ over }) => over)), `px too wide, ${what}`).toBe(0);
+    };
+    try {
+      for (const width of [1707, 390]) {
+        await page.viewport(width, 900);
+        await expectNeverWider(async () => {
+          await userEvent.click(trigger);
+          await arrived(panelOf());
+        }, `opening at ${width} px`);
+        await expectNeverWider(async () => {
+          await userEvent.keyboard("{Escape}");
+          await departed();
+        }, `closing at ${width} px`);
+        await expectFolded(trigger);
+      }
+    } finally {
+      sampler?.stop();
+      await page.viewport(1200, 900);
+    }
+  },
+};
