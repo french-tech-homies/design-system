@@ -124,7 +124,7 @@ change. Name it in `colors` with `-key` after its name:
 colors:
   seed: "#4d518a"
   success-key: "#3d8f4f"
-  success: "#7ee08f" # optional: this role exactly, in the written scheme
+  success: "#2e7d3e" # optional: this role exactly, in the written scheme
 ```
 
 The generator derives four roles from the key, in light and in dark, as
