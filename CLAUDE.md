@@ -250,7 +250,9 @@ npm run storybook:stop       # says the port is free
   declaration that exists and adds none. So a new declaration (a token, a
   mapping) is added to it by hand, at the value `DESIGN.md` gives; a value is
   never changed by hand, and `npm run theme:generate` must then leave the
-  file as it is.
+  file as it is. The one thing the generator adds is the marked block at the
+  end of a project's `theme.v4.css` that maps its static colours
+  (`<name>-key`), and the kit's own file has none.
 - **What is said of one component goes in the component's own file**, so two
   branches that change two components never meet: its skill lines in
   `skills/<skill>/parts/<component>.md`, its theming entry in

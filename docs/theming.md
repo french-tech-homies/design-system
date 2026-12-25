@@ -464,7 +464,8 @@ kit's `tokens/theme.v4.css` is the template your copy is written from, so
 regenerate after a kit update.
 
 **The contract is `skills/ds-identity/design-md.md`**: what the kit reads in the
-front matter (`scheme`, `seed`, the six `*-key` colours, the 49 role names,
+front matter (`scheme`, `seed`, the six `*-key` colours, the 49 role names, a
+project's own `<name>-key` colours, each with its four roles,
 the 15 type roles, the 6 corners) and in the reference block (28 variables and
 `--md3-dark-mode`), how colour names that are not the kit's are mapped by an
 agent, what is ignored and listed as a warning, what is refused, the font
