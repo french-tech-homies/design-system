@@ -43,6 +43,22 @@ before it stay as they were written.
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-26
+
+### Action needed
+
+#### tokens: a project's own named colour gives its four roles in both schemes ([#151](https://github.com/french-tech-homies/design-system/pull/151))
+
+Look under `colors` in your `DESIGN.md` for a name ending in `-key` that is not one of `primary-key`, `secondary-key`, `tertiary-key`, `neutral-key`, `neutral-variant-key` and `error-key`. Until now it was ignored and listed as a warning. It now becomes a colour of your own, with four roles in the theme, and the generator refuses the file if its value is not a hex. Rename or remove it if that is not what you mean. The generator's last line names the static colours it wrote, so a misspelt Material key shows there.
+
+### Added
+
+- tokens: a project's own named colour gives its four roles in both schemes ([#151](https://github.com/french-tech-homies/design-system/pull/151))
+
+### Fixed
+
+- components: GrowSurface never widens the page while it grows ([#149](https://github.com/french-tech-homies/design-system/pull/149))
+
 ## [0.16.0] — 2026-12-24
 
 ### Action needed
