@@ -15,6 +15,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import tailwind from "@tailwindcss/postcss";
 import postcss from "postcss";
 
 import {
@@ -415,11 +416,19 @@ test("the command exits non-zero on a refusal and writes nothing", () => {
   writeFileSync(source, seedOnly);
   const written = run();
   assert.equal(written.status, 0, written.stderr);
+  assert.equal(written.stdout.includes("static"), false);
   assert.deepEqual(readdirSync(out).sort(), [
     "DESIGN.resolved.md",
     "theme.css",
     "theme.v4.css",
   ]);
+
+  // A misspelt Material key shows here: it is a colour of the project's own.
+  writeFileSync(
+    source,
+    designMd("scheme: light", SEED, '  primry-key: "#3d6c3d"'),
+  );
+  assert.match(run().stdout, /static.*primry/);
 });
 
 test("the command creates the --out folder a project names, when it is missing", () => {
@@ -1368,6 +1377,263 @@ test("warnings from theme.v4.css are in the resolved file's list too", () => {
   );
 });
 
+/* ---- a colour of the project's own ------------------------------------- */
+
+const YOURS = '  yours-key: "#f5e61a"';
+/** What the generated theme.v4.css says once, where a static colour is. */
+const STATIC_BLOCK = "/* Static colours";
+/** A static colour's roles → the accent roles they are derived as. */
+const staticRoles = (name) => ({
+  [name]: "primary",
+  [`on-${name}`]: "on-primary",
+  [`${name}-container`]: "primary-container",
+  [`on-${name}-container`]: "on-primary-container",
+});
+
+test("a static colour gives its four roles in both schemes, as the same hex gives primary's", () => {
+  const { theme, themeCss, warnings } = generateTheme(
+    designMd("scheme: light", SEED, YOURS),
+    kitV4,
+  );
+  const asPrimary = generateTheme(
+    designMd("scheme: light", SEED, '  primary-key: "#f5e61a"'),
+    kitV4,
+  ).themeCss;
+  const plain = generateTheme(seedOnly, kitV4).themeCss;
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(
+    theme.colors.statics.map(({ name }) => name),
+    ["yours"],
+  );
+  for (const selector of [":root", ".dark"]) {
+    for (const [role, accent] of Object.entries(staticRoles("yours"))) {
+      const value = cssRole(themeCss, selector, role);
+      assert.ok(value, `${role} under ${selector}`);
+      assert.equal(value, cssRole(asPrimary, selector, accent), role);
+    }
+    // The theme's own roles do not move.
+    for (const role of Object.keys(ROLES)) {
+      assert.equal(
+        cssRole(themeCss, selector, role),
+        cssRole(plain, selector, role),
+        role,
+      );
+    }
+  }
+});
+
+test("a static colour's two pairs hold the contrast threshold in both schemes, as theme.css writes them", () => {
+  /** WCAG's contrast of two `hsl(H S% L%)` texts. */
+  const luminance = (text) => {
+    const [h, s, l] = text.match(/\d+/g).map(Number);
+    const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+    const [r, g, b] = [0, 8, 4].map((n) => {
+      const k = (n + h / 30) % 12;
+      const channel = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (one, other) => {
+    const [dark, light] = [luminance(one), luminance(other)].sort(
+      (a, b) => a - b,
+    );
+    return (light + 0.05) / (dark + 0.05);
+  };
+  for (const hex of [
+    "#f5e61a",
+    "#c4a8ff",
+    "#808080",
+    "#000000",
+    "#ffffff",
+    "#0000ff",
+  ]) {
+    const { themeCss, warnings } = generateTheme(
+      designMd("scheme: light", SEED, `  yours-key: "${hex}"`),
+      kitV4,
+    );
+    assert.deepEqual(warnings, []);
+    for (const selector of [":root", ".dark"]) {
+      for (const role of ["yours", "yours-container"]) {
+        const ratio = contrast(
+          cssRole(themeCss, selector, `on-${role}`),
+          cssRole(themeCss, selector, role),
+        );
+        assert.ok(
+          ratio >= CONTRAST_THRESHOLD,
+          `${hex}, on-${role} under ${selector}: ${ratio.toFixed(2)}`,
+        );
+      }
+    }
+  }
+});
+
+test("a static role that is written wins in the written scheme, with its key named", () => {
+  const pin = '  yours: "#f5e61a"';
+  const derived = generateTheme(
+    designMd("scheme: dark", SEED, YOURS),
+    kitV4,
+  ).themeCss;
+  // The order of the two lines does not matter.
+  for (const lines of [
+    [YOURS, pin],
+    [pin, YOURS],
+  ]) {
+    const { themeCss, warnings } = generateTheme(
+      designMd("scheme: dark", SEED, ...lines),
+      kitV4,
+    );
+    assert.deepEqual(warnings, []);
+    assert.equal(cssRole(themeCss, ".dark", "yours"), hsl("#f5e61a"));
+    assert.notEqual(cssRole(derived, ".dark", "yours"), hsl("#f5e61a"));
+    for (const [selector, role] of [
+      [":root", "yours"],
+      [".dark", "on-yours"],
+      [".dark", "yours-container"],
+    ]) {
+      assert.equal(
+        cssRole(themeCss, selector, role),
+        cssRole(derived, selector, role),
+      );
+    }
+  }
+  const alone = generateTheme(designMd("scheme: dark", SEED, pin), kitV4);
+  assert.deepEqual(kinds(alone.warnings), [["ignored", "colors.yours"]]);
+  assert.equal(alone.themeCss.includes("yours"), false);
+});
+
+test("a written static role with poor contrast is listed, and the theme is still written", () => {
+  const { themeCss, warnings } = generateTheme(
+    designMd("scheme: dark", SEED, YOURS, '  on-yours: "#f0e020"'),
+    kitV4,
+  );
+  assert.deepEqual(kinds(warnings), [
+    ["contrast", "colors.on-yours on colors.yours"],
+  ]);
+  assert.equal(cssRole(themeCss, ".dark", "on-yours"), hsl("#f0e020"));
+});
+
+test("a name that is a role's, a utility's or a key's is not taken for a static colour, and is listed", () => {
+  const plain = generateTheme(seedOnly, kitV4);
+  for (const key of [
+    "surface-key", // a Material role
+    "on-x-key", // reads as an ink
+    "on-key",
+    "x-container-key", // reads as a container
+    "ring-key", // declared by the theme
+    "title-medium-key", // `text-title-medium` is a size
+    "lg-key",
+    "white-key", // Tailwind's own colour
+    "seed-key", // its fill would be `seed`, the kit's
+    "primary-key-key", // its fill would be `primary-key`
+    "Brand_Pink-key", // not a name of the form
+  ]) {
+    // The value is not read either: `none` is no hex.
+    for (const value of ['"#ff66aa"', "none"]) {
+      const { themeCss, themeV4Css, warnings } = generateTheme(
+        designMd("scheme: light", SEED, `  ${key}: ${value}`),
+        kitV4,
+      );
+      assert.deepEqual(kinds(warnings), [["ignored", `colors.${key}`]]);
+      assert.equal(themeCss, plain.themeCss, key);
+      assert.equal(themeV4Css, plain.themeV4Css, key);
+    }
+  }
+  // A name every object has is a name like another, pinned or not.
+  const odd = generateTheme(
+    designMd(
+      "scheme: light",
+      SEED,
+      '  constructor-key: "#f5e61a"',
+      '  constructor: "#112233"',
+    ),
+    kitV4,
+  );
+  assert.deepEqual(
+    kinds(odd.warnings),
+    // The derived ink of a light scheme is white: it holds on the pin.
+    [],
+  );
+  assert.equal(cssRole(odd.themeCss, ":root", "constructor"), hsl("#112233"));
+});
+
+test("a static colour that is not a hex is refused, by its token", () => {
+  for (const [lines, token] of [
+    [["  yours-key: red"], /colors\.yours-key/],
+    [[YOURS, "  on-yours: white"], /colors\.on-yours/],
+  ]) {
+    assert.throws(
+      () => generateTheme(designMd("scheme: light", SEED, ...lines), kitV4),
+      (error) => error instanceof DesignMdError && token.test(error.message),
+    );
+  }
+});
+
+test("a file that names no static colour gets the 49 roles and the template's mapping", () => {
+  const { themeCss, themeV4Css } = generateTheme(seedOnly, kitV4);
+  assert.equal(themeV4Css.includes(STATIC_BLOCK), false);
+  assert.equal(count(themeV4Css, "@theme inline {"), 1);
+  const roles = new Set(
+    [...themeCss.matchAll(/^ *--md-sys-color-([a-z-]+):/gm)].map(([, r]) => r),
+  );
+  assert.deepEqual([...roles], Object.keys(ROLES));
+});
+
+test("the static colours' mapping is written once, and leaves with the colour", () => {
+  const text = designMd("scheme: light", SEED, YOURS);
+  const once = generateTheme(text, kitV4).themeV4Css;
+  assert.equal(count(once, STATIC_BLOCK), 1);
+  assert.equal(generateTheme(text, once).themeV4Css, once);
+  assert.equal(
+    generateTheme(seedOnly, once).themeV4Css,
+    generateTheme(seedOnly, kitV4).themeV4Css,
+  );
+});
+
+test("--md3-dark-mode: system puts the static roles under the system's dark query", () => {
+  const { themeCss } = generateTheme(
+    withRoot("  --md3-dark-mode: system;").replace(SEED, `${SEED}\n${YOURS}`),
+    kitV4,
+  );
+  for (const role of Object.keys(staticRoles("yours"))) {
+    assert.deepEqual(
+      declaredUnder(themeCss, `--md-sys-color-${role}`).map(([path]) => path),
+      [":root", "@media (prefers-color-scheme: dark) > :root"],
+      role,
+    );
+  }
+});
+
+test("Tailwind compiles a static colour's utilities onto its variables", async () => {
+  const { themeCss, themeV4Css } = generateTheme(
+    designMd("scheme: light", SEED, YOURS),
+    kitV4,
+  );
+  const { css } = await postcss([tailwind({ base: here })]).process(
+    [
+      '@import "tailwindcss" source(none);',
+      themeCss,
+      themeV4Css,
+      '@source inline("bg-yours text-on-yours bg-yours-container text-on-yours-container");',
+    ].join("\n"),
+    { from: join(here, "fixture.css") },
+  );
+  for (const [utility, property, role] of [
+    ["bg-yours", "background-color", "yours"],
+    ["text-on-yours", "color", "on-yours"],
+    ["bg-yours-container", "background-color", "yours-container"],
+    ["text-on-yours-container", "color", "on-yours-container"],
+  ]) {
+    const found = [];
+    postcss.parse(css).walkRules(`.${utility}`, (rule) => {
+      rule.walkDecls(property, ({ value }) => found.push(value));
+    });
+    assert.deepEqual(found, [`var(--md-sys-color-${role})`], utility);
+  }
+});
+
 /* ---- the kit's own file ------------------------------------------------ */
 
 // The kit's DESIGN.md: the source of the default theme it ships. A project's
@@ -1406,6 +1672,15 @@ test("round trip: the resolved DESIGN.md generates the same theme", () => {
     seedOnly,
     designMd("scheme: dark", SEED, '  primary: "#ff0000"'),
     designMd("scheme: light", SEED, '  primary: "#ffee00"'),
+    // Two static colours, one of them written with poor contrast.
+    designMd(
+      "scheme: dark",
+      SEED,
+      '  on-alive: "#c0a0f0"',
+      YOURS,
+      '  alive-key: "#c4a8ff"',
+      '  ring-key: "#112233"',
+    ),
     fontFeature,
     withRoot(
       "  --md3-dark-mode: system;",
